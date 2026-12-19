@@ -22,6 +22,8 @@ export const UNREVIEWED_HI: string[] = [
   "claim.pnrNote",
   "claim.pnrPlaceholder",
   "result.tiers",
+  "result.fareBox.basis",
+  "result.page",
   "result.fareBox",
   "result.either",
   "result.airport",

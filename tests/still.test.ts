@@ -92,12 +92,13 @@ describe("the result screen", () => {
     expect(src.indexOf('<Fold id="why"')).toBeLessThan(src.indexOf('className="still"'));
     expect(src.indexOf('className="still"')).toBeLessThan(src.indexOf("<TrustLine kind={allVerified"));
   });
-  it("says the refund once, in the Certain tier, and no longer repeats it here", () => {
-    expect(src).toMatch(/tiers\.certain\.length > 0/);
+  it("says the refund once, as the first row of what she can ask for, and no longer repeats it here", () => {
+    expect(src).toMatch(/askRows\(decision, view, s\)/);
     expect(src).not.toMatch(/still\.refund/);
   });
-  it("'Airline replied?' is a button, not a card", () => {
-    expect(src).toMatch(/<Button type="button" variant="secondary" className="btn--auto" onClick=\{\(\) => navigate\("\/reply"\)\}>\s*\{s\.reply\.open\}/);
+  it("'Airline replied?' is a text link in the claim card, not a card", () => {
+    expect(src).toMatch(/<Link to="\/reply" className="res-link">\s*\{P\.replied\}/);
+    expect(en.result.page.replied).toBe("Airline replied?");
     expect(en.reply.open).toBe("Airline replied?");
   });
 });

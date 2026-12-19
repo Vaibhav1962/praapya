@@ -88,14 +88,14 @@ describe("the button row", () => {
 });
 
 describe("where the preview sits on the result screen", () => {
-  it("only on a sample, directly after the airport steps and before the cards", () => {
-    expect(result).toMatch(/\{sample && !nothingOwed && <ClaimPreview \/>\}/);
-    const donow = result.indexOf('<section className="donow"');
+  it("only on a sample, after what she can ask for and before the Details fold", () => {
+    expect(result).toMatch(/\{sample && !nothingOwed && \(\s*<div id="claim-preview">\s*<ClaimPreview \/>/);
+    const asks = result.indexOf('<h2 id="ask-title"');
     const preview = result.indexOf("<ClaimPreview />");
-    const cards = result.indexOf('className="nextcards"');
-    expect(donow).toBeGreaterThan(-1);
-    expect(preview).toBeGreaterThan(donow);
-    expect(cards).toBeGreaterThan(preview);
+    const details = result.indexOf('<Fold id="details"');
+    expect(asks).toBeGreaterThan(-1);
+    expect(preview).toBeGreaterThan(asks);
+    expect(details).toBeGreaterThan(preview);
   });
 
   it("the real claim screen still turns a sample away", () => {

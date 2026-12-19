@@ -130,8 +130,7 @@ describe("keepTogether: non-breaking spaces, display only", () => {
     }
   });
 
-  it("is applied on the pass and the result screen", () => {
-    expect(readFileSync("web/src/ui/Pass.tsx", "utf8")).toMatch(/keepTogether\(view\.passCondition\)/);
+  it("is applied on the result screen", () => {
     expect(readFileSync("web/src/screens/Result.tsx", "utf8")).toMatch(/keepTogether\(/);
   });
 });

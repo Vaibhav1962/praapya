@@ -232,7 +232,7 @@ export const en = {
   },
   board: {
     status: { on_time: "On time", delayed: "Delayed", cancelled: "Cancelled", denied_boarding: "Boarding denied" },
-    nothingOwed: "Nothing owed",
+    nothingOwed: "Nothing to claim yet",
   },
   confirm: {
     title: "Check what Praapya read",
@@ -323,9 +323,9 @@ export const en = {
       status: { owed: "Owed", conditional: "Conditional", no_cash: "No cash", nothing_yet: "Not yet" },
     },
     noCashTitle: "This flight doesn’t pay cash.",
-    weather: "Weather cancellations don’t pay cash. Here’s what you’re still owed.",
+    weather: "Weather cancellations don’t pay cash. Here’s what the rules still give you.",
     basedOnReason: "This is based on the reason the airline gave: “{reason}”.",
-    outsideOther: "Cancellations for causes beyond the airline’s control don’t pay cash. Here’s what you’re still owed.",
+    outsideOther: "Cancellations for causes beyond the airline’s control don’t pay cash. Here’s what the rules still give you.",
     proof: {
       hint: "Tap a line to see the exact rule behind it.",
       show: "Show rule",
@@ -351,9 +351,10 @@ export const en = {
       label: "Base fare + fuel (₹)",
       hint: "Add it and “up to” becomes the exact amount.",
       line: "{amount} or your fare, whichever is less ({tier})",
+      basis: "The limit comes from {tier}: the lower of the amount for your flight’s length and your base fare plus fuel.",
     },
     either: {
-      title: "Before you say yes to a new flight",
+      title: "Before you accept a new flight",
       reading: "Praapya’s reading of 3.3.2",
       body: "If you accept the alternate flight, the cash may not follow. If you take the refund, the rules put the amount on top of it, subject to the reason.",
     },
@@ -375,6 +376,28 @@ export const en = {
     details: {
       title: "Details",
       answer: "The facts behind the answer, what would change it, the limits and the rules version.",
+    },
+    page: {
+      heading: "What the rules say about your flight",
+      nowTitle: "Right now",
+      reasonLine: "Ask for the reason in writing",
+      askTitle: "What you can ask for",
+      always: "Applies whatever the reason",
+      goodTitle: "Good to know",
+      goodAnswer: "Vouchers, how the reason is read, and the contact-details rule.",
+      claimTitle: "Your claim",
+      refundPlusUpTo: "Refund + up to {amount}",
+      refundPlusExact: "Refund + {amount}",
+      upTo: "Up to {amount}",
+      exact: "{amount}",
+      noCash: "No cash on these facts",
+      letter: "Write the claim letter",
+      letterSample: "See the claim letter",
+      replied: "Airline replied?",
+      rules: "Rules version {version}.",
+      contactAssumed: "You got the airline’s message, so this assumes it had your phone number or email (CAR 3.3.3). If that is not right, you can change it.",
+      contactChange: "Change it",
+      nothingYet: "Nothing yet",
     },
     enterFare: "Enter your fare to see the exact amount",
     still: {
@@ -434,12 +457,12 @@ export const en = {
     joinConditions: " and ",
     notYetAt: "Not yet. Unlocks once the delay reaches {duration}.",
     notYetOver: "Not yet. Unlocks once the delay is more than {duration}.",
-    notOwed: "Not owed: {reason}",
+    notOwed: "The rules don’t give this: {reason}",
     notPromised: "The rules don’t say this is owed here.",
-    notOwedLaterAt: "Not owed, even once the delay reaches {duration}: {reason}",
-    notOwedLaterOver: "Not owed, even once the delay is more than {duration}: {reason}",
+    notOwedLaterAt: "The rules don’t give this, even once the delay reaches {duration}: {reason}",
+    notOwedLaterOver: "The rules don’t give this, even once the delay is more than {duration}: {reason}",
     nothing: {
-      title: "Why nothing is owed",
+      title: "Why the rules give nothing here",
     },
     changes: {
       title: "What would change this",
@@ -599,7 +622,7 @@ export const en = {
   evidence: {
     title: "Evidence",
     answer: "Facts from other sources. They take no part in the answer.",
-    note: "Facts from other sources, shown as they are. They never change what you’re owed or any amount.",
+    note: "Facts from other sources, shown as they are. They never change what the rules give you or any amount.",
     cancelled: {
       title: "IndiGo’s published list of cancelled flights",
       snapshotNote: "A snapshot of IndiGo’s list, copied by hand. It is not the live list. For today’s status, use the live list.",

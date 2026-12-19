@@ -92,9 +92,10 @@ describe("the either/or block", () => {
 
   it("is labelled Praapya's reading and is an option, not advice", () => {
     expect(en.result.either.reading).toBe("Praapya’s reading of 3.3.2");
-    expect(en.result.either.title).toBe("Before you say yes to a new flight");
+    expect(en.result.either.title).toBe("Before you accept a new flight");
     expect(en.result.either.body).toMatch(/may not follow/);
     expect(en.result.either.body).not.toMatch(/\byou should\b|\bmust\b|\bdon’t accept\b/i);
+    expect(en.result.either.body.split(/(?<=\.)\s+/)).toHaveLength(2); // two sentences
     const src = read("web/src/screens/Result.tsx");
     expect(src).toContain("R.either.reading");
     expect(src).toMatch(/DGCA_SOURCE_URL/);
@@ -195,12 +196,12 @@ describe("the letter: booking reference, the reason in writing, cash or bank tra
 
 describe("each fact once", () => {
   const src = read("web/src/screens/Result.tsx");
-  it("the page carries no disclaimer of its own (it is in the footer), no 'What the labels mean', and no developer wording above Details", () => {
-    expect(src).not.toMatch(/s\.disclaimer/);
+  it("the claim card ends with the rules version and the 'isn't legal advice' line, and nothing developer-facing is above Details", () => {
+    expect(src).toMatch(/res-claim__legal[\s\S]{0,160}s\.disclaimer/);
     expect(src).not.toMatch(/kinds\.legend/);
     expect(read("web/src/ui/Shell.tsx")).toContain("s.foot.disclaimer");
     const top = src.slice(0, src.indexOf('<Fold id="details"'));
-    expect(top).not.toMatch(/rules_version|source\[source\]|rowsAnswer/);
+    expect(top).not.toMatch(/source\[source\]|rowsAnswer|limits\.version/);
   });
   it("the labels: only the clause chip is shown on a line; 'Praapya’s reading' and 'Not in the rules' appear as plain text", () => {
     const tag = read("web/src/ui/KindTag.tsx");
@@ -209,9 +210,13 @@ describe("each fact once", () => {
     expect(en.kinds.quiet).toEqual({ suggestion: "Praapya’s reading", not_covered: "Not in the rules" });
   });
   it("the fixed phrases of the brief are exact", () => {
-    expect(en.result.tiers.certainTitle).toBe("Certain");
-    expect(en.result.tiers.possibleTitle).toBe("Possible");
-    expect(en.result.airport.title).toBe("At the airport now");
+    expect(en.result.page.nowTitle).toBe("Right now");
+    expect(en.result.page.askTitle).toBe("What you can ask for");
+    expect(en.result.page.goodTitle).toBe("Good to know");
+    expect(en.result.page.claimTitle).toBe("Your claim");
+    expect(en.result.page.letter).toBe("Write the claim letter");
+    expect(en.result.page.replied).toBe("Airline replied?");
+    expect(en.result.page.refundPlusUpTo).toBe("Refund + up to {amount}");
     expect(en.result.details.title).toBe("Details");
   });
 });

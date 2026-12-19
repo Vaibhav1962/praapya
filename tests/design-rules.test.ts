@@ -46,20 +46,13 @@ describe("rounded and soft", () => {
   });
 });
 
-describe("the tear", () => {
-  const pass = css(join(SRC, "ui/pass.css"));
-
-  it("is one 400 ms transform on a stub with round notches", () => {
-    expect(pass).toMatch(/transition:\s*transform 400ms/);
-    expect(pass).toMatch(/\.pass__stub::before,\s*\.pass__stub::after\s*\{[^}]*border-radius:\s*50%/);
-    expect(pass).toMatch(/\.pass--torn \.pass__stub\s*\{[^}]*transform:/);
-    // The card waits for the tear before it grows (Result.tsx), for as long as the transform runs.
-    expect(readFileSync(join(SRC, "screens/Result.tsx"), "utf8")).toMatch(/flushSync\(\(\) => navigate\("\/card"\)\)\);\s*\}, 400\)/);
-  });
-
-  it("the card carries the same view-transition name as the stub, so one grows into the other", () => {
-    expect(css(join(SRC, "screens/card.css"))).toMatch(/\.card\s*\{[^}]*view-transition-name:\s*stub/);
-    expect(pass).toMatch(/view-transition-name:\s*stub/);
+describe("the result page has one decorative thing: the board", () => {
+  const result = readFileSync(join(SRC, "screens/Result.tsx"), "utf8");
+  it("has no pass, stub, barcode or tear: the stub and its CSS are gone, and the card opens by a plain navigation", () => {
+    expect(result).not.toMatch(/<Pass|tearing|setTorn|startViewTransition/);
+    expect(() => readFileSync(join(SRC, "ui/Pass.tsx"), "utf8")).toThrow();
+    expect(() => readFileSync(join(SRC, "ui/pass.css"), "utf8")).toThrow();
+    expect(result).toContain('navigate("/card")');
   });
 });
 

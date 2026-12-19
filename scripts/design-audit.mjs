@@ -1,9 +1,9 @@
 // The design audit. Builds the app, serves the build, opens it in a headless Chromium and checks the rendered
-// screens (not the source) against the rules below, at 360 px, 1280 px and 2560 px wide, in English and in Hindi. Prints every
+// screens (not the source) against the rules below, at 360 px, 768 px, 1280 px and 2560 px wide, in English and in Hindi. Prints every
 // finding and exits 1 if there is any. Run it with `npm run audit`.
 //
 //   npm run audit                 the whole audit
-//   npm run audit -- --width 360  one width (360, 1280 or 2560); also --lang en|hi, --screen <part of a screen name>
+//   npm run audit -- --width 360  one width (360, 768, 1280 or 2560); also --lang en|hi, --screen <part of a screen name>
 //   npm run audit:self-test       puts one known violation of every rule into a page and checks the audit reports it
 //   npm run audit -- --verbose    also print the notes (see "Notes, not findings")
 //   npm run audit -- --screenshots docs/screens    also save a picture of the start, confirm, result, counter card and
@@ -37,6 +37,11 @@
 //  board              A board's tiles are the board's own colours (Night board, Sodium tiles on Night raised; or
 //                     the light board's Night on White), the tiles are hidden from screen readers (aria-hidden), and the
 //                     board carries the same words as an aria-label (the board is role="img") or as plain text.
+//  result-once        On the result page the flight number, the route and the amount each appear once in the visible text
+//                     (the board shows the flight and route; the claim card shows the amount). Checked before folds open.
+//  result-type        The result page uses at most four type sizes, none under 13 px (the board's tiles are the board's own).
+//  result-primary     One primary button on the result page, in view without scrolling (within 640 px at phone width, 720 px wide).
+//  result-wording     No "owed", "certain" or promise words in the visible text of the result page.
 //  page-error         The page threw an error, logged a console error or a request failed while the audit was on it.
 //
 // WHAT IT DOES NOT CHECK: anything that needs a person (is the wording right, is the amount right, does a Deadline-red
@@ -65,7 +70,7 @@ import { ensureWebDeps } from "./ensure-web-deps.mjs";
 const repo = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export const CONFIG = {
-  widths: [360, 1280, 2560],
+  widths: [360, 768, 1280, 2560],
   langs: ["en", "hi"],
   /** The smallest touch target, in px (the --target token). */
   minTarget: 44,
@@ -301,7 +306,7 @@ function auditPage(cfg) {
 
   // ---- tiles and boards
   const tiles = vis.filter((el) => el.matches(".board__tile, .flap__tile"));
-  const BOARDS = ".board, .dboard, .ticket__row";
+  const BOARDS = ".board, .dboard, .ticket__row, .res-board";
   const DEV = /[\u0900-\u097F]/;
   const hasLatin = /[A-Za-z0-9]/;
   for (const t of tiles) {
@@ -324,7 +329,7 @@ function auditPage(cfg) {
       const b = rectOf(board);
       const r = rectOf(t);
       if (r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5) add("tile-fit", t, "the tile sticks out of its board");
-    } else add("board", t, "a tile is not inside a board (.board, .dboard or .ticket__row)");
+    } else add("board", t, "a tile is not inside a board (.board, .dboard, .ticket__row or .res-board)");
   }
   const byBoard = new Map();
   for (const t of tiles) {
@@ -373,6 +378,80 @@ function auditPage(cfg) {
   const sizes = tiles.map((t) => px(getComputedStyle(t).fontSize));
 
   return { findings, notes, smallestTile: sizes.length ? Math.min(...sizes) : null };
+}
+
+
+/**
+ * Rules for the result page only (the `.res` element). Runs in the browser, BEFORE the folds are opened, so it sees what a
+ * person sees on arrival: the flight number, the route and the amount each once; at most four type sizes; one primary
+ * button, in view without scrolling; and no "owed", "certain" or promise words. Self-contained, like auditPage.
+ */
+function resultRules() {
+  const findings = [];
+  const root = document.querySelector(".res");
+  if (!root) return findings;
+  const tag = (el) => (el.tagName || "").toLowerCase() + (el.getAttribute("data-st") ? `[data-st=${el.getAttribute("data-st")}]` : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/)[0] : "");
+  const add = (rule, el, detail) => findings.push({ rule, where: tag(el), detail });
+  const compact = (t) => t.replace(/\s+/g, "");
+  const shown = (el) => {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (el.closest("details:not([open])") && !el.closest("summary")) return false; // inside a fold that is closed
+    return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && !el.closest(".visually-hidden, [hidden], [inert]");
+  };
+
+  // The letter preview on a replay day is a different document and may repeat the facts: it is left out of the count.
+  const preview = root.querySelector("#claim-preview");
+  const keep = preview ? preview.style.display : "";
+  if (preview) preview.style.display = "none";
+  const text = root.innerText;
+  if (preview) preview.style.display = keep;
+  const flat = compact(text);
+
+  const once = (el, what, needle) => {
+    if (!needle) return;
+    const n = flat.split(compact(needle)).length - 1;
+    if (n !== 1) add("result-once", el, `${what} "${needle}" is on the page ${n} times in the visible text, not once`);
+  };
+  const flight = root.querySelector(".frow__flight");
+  if (flight) once(flight, "the flight number", flight.textContent || "");
+  const route = root.querySelector(".frow__route");
+  if (route) once(route, "the route", route.textContent || "");
+  const amount = root.querySelector(".res-claim__amount");
+  const money = amount && (amount.textContent || "").match(/₹\s?[\d,]+/);
+  if (amount && money) once(amount, "the amount", money[0]);
+
+  // Four type sizes, none under 13 px. The board's tiles are the board's own.
+  const sizes = new Map();
+  for (const el of root.querySelectorAll("*")) {
+    if (el.closest(".res-board, svg") || !shown(el)) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const f = Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10;
+    if (!sizes.has(f)) sizes.set(f, el);
+  }
+  if (sizes.size > 4) add("result-type", root, `the page uses ${sizes.size} type sizes (${[...sizes.keys()].sort((a, b) => a - b).join(", ")} px); four is the limit`);
+  for (const [f, el] of sizes) if (f < 13) add("result-type", el, `text is ${f}px; the smallest size on this page is 13px`);
+
+  // One primary button, in view without scrolling at 360x640 and 1280x720 (a bar fixed to the screen is always in view).
+  const primaries = [...root.querySelectorAll(".btn--primary")].filter(shown);
+  if (primaries.length > 1) add("result-primary", primaries[1], `${primaries.length} primary buttons; there is one`);
+  if (primaries.length === 1) {
+    const b = primaries[0];
+    let fixed = false;
+    for (let e = b; e; e = e.parentElement) if (getComputedStyle(e).position === "fixed") fixed = true;
+    const limit = window.innerWidth < 1024 ? 640 : 720;
+    const r = b.getBoundingClientRect();
+    if (!fixed && r.bottom + window.scrollY > limit) add("result-primary", b, `the primary button ends ${Math.round(r.bottom + window.scrollY)}px down; it must be within ${limit}px`);
+  }
+
+  // Wording: the rules give / you can ask for / depends on the reason. No "owed", "certain" or promises.
+  const bad = /\bowed\b|\bcertain\b|\bcertainly\b|guarantee|you will (win|get|receive)|you are entitled/i;
+  for (const el of root.querySelectorAll("p, li, span, h2, h3, button, a, label")) {
+    if (el.closest("#claim-preview") || !shown(el)) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && bad.test(n.textContent))) continue;
+    add("result-wording", el, `"${(el.textContent || "").trim().slice(0, 60)}" uses wording the page does not use (owed, certain, a promise)`);
+  }
+  return findings;
 }
 
 // ------------------------------------------------------------------------------------------------ build and serve
@@ -613,10 +692,14 @@ function screens(base) {
 }
 
 async function auditScreen(page, name, cfg) {
-  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+  // The result page's own rules look at the page as it arrives, so they run before the folds are opened.
   await page.evaluate(() => document.fonts.ready);
+  const resultFindings = await page.evaluate(resultRules);
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
   await wait(150);
-  return page.evaluate(auditPage, cfg);
+  const r = await page.evaluate(auditPage, cfg);
+  r.findings.push(...resultFindings);
+  return r;
 }
 
 // ------------------------------------------------------------------------------------------------ self-test
@@ -655,16 +738,27 @@ async function selfTest(browser, base) {
         </div>
       </div>
       <div class="owed-row" data-st="claim-unlabelled">a claim line with no label</div>
+      <main class="res" data-st="res" style="display:block">
+        <span class="frow__flight" data-st="once-flight">6E 2134</span>
+        <p>Your flight 6E 2134 is cancelled.</p>
+        <p class="res-claim__amount" data-st="once-amount">Up to \u20B910,000</p>
+        <p>\u20B910,000 is the figure.</p>
+        <p style="font-size:30px">thirty</p><p style="font-size:26px">twenty-six</p><p style="font-size:22px">twenty-two</p><p style="font-size:19px">nineteen</p><p style="font-size:11px">eleven</p>
+        <button class="btn btn--primary">one</button><button class="btn btn--primary" data-st="primary">two</button>
+        <p data-st="wording">You are owed this, certain.</p>
+      </main>
       <div class="board board--dark" data-st="board-silent"><div class="board__rows" style="--tile:20px"><span class="board__tile" data-st="tile-visible">Q</span></div></div>`;
     document.body.appendChild(host);
   });
   const cfg = { ...CONFIG };
-  const { findings } = await page.evaluate(auditPage, cfg);
+  const { findings: pageFindings } = await page.evaluate(auditPage, cfg);
+  const findings = [...pageFindings, ...(await page.evaluate(resultRules))];
   const expect = [
     ["touch-target", "touch"], ["horizontal-scroll", "scroll"], ["contrast", "contrast"], ["contrast", "gradient"], ["palette", "sodium"], ["palette", "haze-fog"],
     ["shadow", "shadow"], ["shadow", "textshadow"], ["corner", "corner"],
     ["tile-unit", "tile-two"], ["tile-unit", "tile-lower"], ["tile-unit", "tile-torn"], ["tile-unit", "tile-virama"], ["tile-unit", "tile-mixed"],
     ["tile-fit", "tile-over"], ["tile-text", "tile-small"], ["claim-label", "claim-unlabelled"], ["board", "tile-visible"], ["board", "board-silent"],
+    ["result-once", "once-flight"], ["result-once", "once-amount"], ["result-type", "res"], ["result-primary", "primary"], ["result-wording", "wording"],
   ];
   let missed = 0;
   for (const [rule, st] of expect) {

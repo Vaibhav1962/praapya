@@ -1,0 +1,419 @@
+/*
+  The result page, in the order of the passenger's questions: the board, then what to do right now, what she can ask
+  for, and her claim. Wide (1024 px and up): the board across the top, under it a main column and a sticky "Your claim"
+  card. Phone: one column in the same order, and the claim's amount and button become a bar at the bottom of the screen.
+
+  Four type sizes: the amount (--t-amount), headings and row titles (--t-section), body (--t-body) and small (--t-small:
+  chips, hints, the legal line). One card style: one radius, one shadow. One divider: a hairline. No box inside a box.
+  The departures board is the only decorative thing on the page.
+*/
+.res {
+  --bar: 0px;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  gap: var(--s-5);
+}
+
+html[lang="hi"] .res {
+  line-height: var(--lh-body-hi);
+}
+
+.res p,
+.res li,
+.res label,
+.res input,
+.res button,
+.res summary,
+.res a {
+  font-size: inherit;
+}
+
+.res .small,
+.res .res-chip,
+.res .res-claim__hint,
+.res .res-claim__legal,
+.res .proof__head,
+.res .proof__meta,
+.res .fold__answer,
+.res .kind {
+  font-size: var(--t-small);
+}
+
+.res-h,
+.res .fold__title,
+.res-row__title,
+.res-callout__title {
+  font-family: var(--font-body);
+  font-size: var(--t-section);
+  font-weight: 700;
+  line-height: var(--lh-head);
+}
+
+html[lang="hi"] .res-h,
+html[lang="hi"] .res-row__title,
+html[lang="hi"] .res-callout__title {
+  line-height: var(--lh-head-hi);
+}
+
+/* ---- One card style ---- */
+.res-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---- The board, full width ---- */
+.res-board {
+  padding: var(--s-4);
+  background: var(--night-deep);
+  color: var(--sodium);
+  border-radius: var(--radius-lg);
+}
+
+.res-board:empty {
+  display: none;
+}
+
+/* ---- Columns ---- */
+.res-cols {
+  display: grid;
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.res-main {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .res-cols {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--s-6);
+  }
+  .res-claim {
+    position: sticky;
+    top: var(--s-4);
+  }
+}
+
+/* ---- Right now ---- */
+.res-now {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+
+.res-now__counter {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .res-now__counter {
+    width: auto;
+  }
+}
+
+.res-now__reason {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+
+.res-callout {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  max-width: 60ch;
+}
+
+.res-callout p {
+  margin: 0;
+}
+
+.res-callout__title {
+  margin: 0;
+}
+
+.res-callout__src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+
+/* ---- Links and chips ---- */
+.res-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  font-weight: 600;
+  color: var(--night);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.res-chip {
+  display: inline-block;
+  padding: 2px var(--s-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--night);
+}
+
+/* ---- What you can ask for ---- */
+.res-ask {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.res-h {
+  margin: 0;
+}
+
+.res-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.res-row + .res-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.res-row__tap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "text chip go";
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-4) var(--s-5);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.res-row__tap:focus-visible,
+.res-link:focus-visible,
+.res-claim__go:focus-visible,
+.res-now__counter:focus-visible {
+  outline: 3px solid var(--night);
+  outline-offset: 2px;
+}
+
+.res-row__text {
+  grid-area: text;
+  display: grid;
+  gap: var(--s-1);
+}
+
+.res-row__when {
+  color: var(--haze);
+}
+
+.res-row__go {
+  grid-area: go;
+  display: inline-flex;
+}
+
+.res-row__tap > .res-chip {
+  grid-area: chip;
+}
+
+/* Phone: the clause chip goes under the words, so the words have the row's width. */
+@media (max-width: 639px) {
+  .res-row__tap {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "text go"
+      "chip chip";
+    padding-inline: var(--s-4);
+  }
+  .res-row__tap > .res-chip {
+    justify-self: start;
+    white-space: normal;
+  }
+  .res-rows .proof {
+    padding-inline: var(--s-4);
+  }
+}
+
+.res-row__chev {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .res-row__chev {
+    transition: transform 150ms ease-out;
+  }
+}
+
+.res-row__tap[aria-expanded="true"] .res-row__chev {
+  transform: rotate(180deg);
+}
+
+/* The clause under a row: the row's card is the only box, so the clause has none of its own. */
+.res-rows .proof {
+  margin: 0;
+  padding: 0 var(--s-5) var(--s-4);
+  background: none;
+  border-radius: 0;
+}
+
+.res-good {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Your claim ---- */
+.res-claim {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+
+.res-claim__sum {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.res-claim__label {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--t-section);
+  font-weight: 700;
+}
+
+.res .res-claim__amount {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--t-amount);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+html[lang="hi"] .res .res-claim__amount {
+  line-height: 1.5;
+}
+
+.res-claim__when {
+  margin: 0;
+  color: var(--haze);
+}
+
+.res-claim__fare {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.res-claim__fare-label {
+  font-weight: 700;
+}
+
+.res-claim__fare .row__input {
+  width: 100%;
+  padding: 0 var(--s-3);
+  background: var(--white);
+  border: 1.5px solid var(--hairline-strong);
+  text-align: left;
+  font-size: var(--t-body);
+}
+
+.res-claim__hint {
+  margin: 0;
+  color: var(--haze);
+}
+
+.res-claim__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+  margin: 0;
+}
+
+.res-claim__legal {
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--hairline);
+  color: var(--haze);
+}
+
+/* Wide: the card's parts stand in a column in the order: amount, fare box, button, link, legal line. */
+@media (min-width: 1024px) {
+  .res-claim__bar {
+    display: contents;
+  }
+  .res-claim__sum {
+    order: 1;
+  }
+  .res-claim__fare {
+    order: 2;
+  }
+  .res-claim__go {
+    order: 3;
+  }
+  .res-claim__links {
+    order: 4;
+  }
+  .res-claim__legal {
+    order: 5;
+  }
+}
+
+/* Phone: the amount and the button are a bar at the bottom of the screen; the rest of the card is at the end of the page. */
+@media (max-width: 1023px) {
+  .res {
+    padding-bottom: 168px;
+  }
+  .res-claim {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .res-claim__bar {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    background: var(--white);
+    border-top: 1px solid var(--hairline);
+    box-shadow: var(--shadow-card);
+  }
+  .res-claim__label {
+    display: none;
+  }
+  .res .res-claim__amount {
+    font-family: var(--font-body);
+    font-size: var(--t-section);
+    line-height: var(--lh-head);
+  }
+  html[lang="hi"] .res .res-claim__amount {
+    line-height: var(--lh-head-hi);
+  }
+  .res-claim__go {
+    width: auto;
+    min-width: 132px;
+  }
+}

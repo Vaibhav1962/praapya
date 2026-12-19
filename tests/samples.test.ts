@@ -55,7 +55,7 @@ describe("the three start-screen samples", () => {
     expect(d.derived.cause.class).toBe("outside_control");
     expect(d.entitlements.find((e) => e.kind === "meals")).toMatchObject({ status: "not_owed", reasons: ["cause_outside_airline_control"] });
     expect(v.tone).toBe("none");
-    expect(v.rows.find((r) => r.kind === "meals")?.statusLine).toBe("Not owed: the cause is outside the airline’s control");
+    expect(v.rows.find((r) => r.kind === "meals")?.statusLine).toBe("The rules don’t give this: the cause is outside the airline’s control");
   });
 
   it("the 20-minute reschedule claims nothing: no cash, nothing open", () => {

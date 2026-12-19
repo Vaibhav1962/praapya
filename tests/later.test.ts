@@ -47,7 +47,7 @@ describe("what would change this", () => {
     const v = view("fog-delay");
     expect(v.changes.map((c) => [c.when, c.statusLine])).toEqual([
       ["If the delay is more than 6 hours", "Yours to claim"],
-      ["If the delay is more than 24 hours", "Not owed: the cause is outside the airline’s control"],
+      ["If the delay is more than 24 hours", "The rules don’t give this: the cause is outside the airline’s control"],
     ]);
   });
 
@@ -55,7 +55,7 @@ describe("what would change this", () => {
     const v = view("fog-delay");
     const hotel = v.rows.find((r) => r.kind === "hotel")!;
     expect(hotel.status).toBe("not_owed");
-    expect(hotel.statusLine).toBe("Not owed, even once the delay is more than 24 hours: the cause is outside the airline’s control");
+    expect(hotel.statusLine).toBe("The rules don’t give this, even once the delay is more than 24 hours: the cause is outside the airline’s control");
     expect(hotel.statusLine).not.toMatch(/unlock/i);
     expect(hotel.cite).toContain("1.5");
     // the refund row still says it is not yet, because after 6 hours it is owed
@@ -65,7 +65,7 @@ describe("what would change this", () => {
   it("names the three reasons nothing is owed for the fog delay, each from the engine", () => {
     const v = view("fog-delay");
     expect(v.rows.map((r) => r.status)).toEqual(["not_owed", "not_yet", "not_owed"]);
-    expect(v.rows[0]!.statusLine).toBe("Not owed: the cause is outside the airline’s control");
+    expect(v.rows[0]!.statusLine).toBe("The rules don’t give this: the cause is outside the airline’s control");
   });
 
   it("without the later outcomes the view is what it was: rows unchanged and no change items", () => {
@@ -88,6 +88,6 @@ describe("what would change this", () => {
   it("is in Hindi too, with the same limits", () => {
     const v = view("fog-delay", "hi");
     expect(v.changes).toHaveLength(2);
-    expect(v.rows.find((r) => r.kind === "hotel")!.statusLine).toMatch(/^नहीं मिलेगा, देरी/);
+    expect(v.rows.find((r) => r.kind === "hotel")!.statusLine).toMatch(/^देरी/);
   });
 });

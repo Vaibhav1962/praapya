@@ -45,7 +45,7 @@ describe("the honest cases are grey and say so plainly", () => {
     const v = view(cancellation({ noticeMin: 120, blockMin: 170, reason: "due to dense fog at Delhi" }));
     expect(v.tone).toBe("none");
     expect(v.passTitle).toBe("No cash");
-    expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what you’re still owed.");
+    expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what the rules still give you.");
     expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("Yours to claim");
     expect(v.rows.find((r) => r.kind === "airport_facilities")?.statusLine).toBe("The rules don’t say this is owed here.");
     expect(JSON.stringify(v)).not.toContain("₹");
@@ -53,13 +53,13 @@ describe("the honest cases are grey and say so plainly", () => {
 
   it("a cause beyond control that is not weather uses the general sentence", () => {
     const v = view(cancellation({ noticeMin: 120, blockMin: 170, reason: "air traffic control restrictions" }));
-    expect(v.noCashNote).toBe("Cancellations for causes beyond the airline’s control don’t pay cash. Here’s what you’re still owed.");
+    expect(v.noCashNote).toBe("Cancellations for causes beyond the airline’s control don’t pay cash. Here’s what the rules still give you.");
   });
 
   it("told 24 hours or more before: no cash, with the limit taken from the rules", () => {
     const v = view(cancellation({ noticeMin: 4320, blockMin: 170, reason: "operational reasons" }));
     expect(v.tone).toBe("none");
-    expect(v.passNote).toBe("Not owed: you were told 24 hours or more before departure");
+    expect(v.passNote).toBe("The rules don’t give this: you were told 24 hours or more before departure");
     expect(v.rows.find((r) => r.kind === "cash_compensation")?.cite).toBe("CAR 3.3.1, 3.3.2");
   });
 
@@ -72,7 +72,7 @@ describe("the honest cases are grey and say so plainly", () => {
   it("denied boarding rebooked within an hour: no cash", () => {
     const v = view(deniedBoarding({ altMin: 40, overbooked: true }));
     expect(v.tone).toBe("none");
-    expect(v.passNote).toBe("Not owed: your alternate flight leaves within 1 hour of the original");
+    expect(v.passNote).toBe("The rules don’t give this: your alternate flight leaves within 1 hour of the original");
   });
 });
 

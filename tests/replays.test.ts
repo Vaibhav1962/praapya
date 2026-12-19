@@ -144,7 +144,7 @@ describe("what the book shows for the Delhi fog morning", () => {
     expect(st.form.reason).toBe("dense fog at Delhi");
     expect(v.tone).toBe("none");
     expect(v.passTitle).toBe("No cash");
-    expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what you’re still owed.");
+    expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what the rules still give you.");
   });
 
   it("06:15 technical, 4 h 30 min: meals now (conditional on the cause), hotel only past 24 h", () => {
