@@ -27,8 +27,8 @@ describe("departures board lines", () => {
 
   it("shows only the amount the view carries, and none when the view has none", () => {
     expect(boardLines(view({ passAmount: "₹5,000" }))).toEqual(["₹5,000"]);
-    const none = boardLines(view({ tone: "none", passTitle: "Nothing is owed yet" }));
-    expect(none).toEqual(["Nothing is owed yet"]);
+    const none = boardLines(view({ tone: "none", passTitle: "Nothing to ask for yet" }));
+    expect(none).toEqual(["Nothing to ask for yet"]);
     expect(none.join(" ")).not.toMatch(/₹/);
   });
 

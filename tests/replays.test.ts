@@ -163,7 +163,7 @@ describe("what the book shows for the Delhi fog morning", () => {
 
   it("07:50 reason not given: refund certain, cash conditional", () => {
     const { v } = get("fog-4");
-    expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("Yours to claim");
+    expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("You can ask for this");
     expect(v.passAmount).toBe("Up to ₹10,000");
     expect(v.passCondition).toBeTruthy();
   });

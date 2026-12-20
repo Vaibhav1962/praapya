@@ -1,6 +1,6 @@
 # Praapya
 
-What you're owed when your flight doesn't fly, and a claim that goes out the moment you say so. Built for Winter Hacks 2026 (17 to 20 December).
+What the rules say you can ask for when your flight doesn't fly, and a claim that goes out the moment you say so. Built for Winter Hacks 2026 (17 to 20 December).
 
 **[Read the one-page write-up: WRITEUP.md](WRITEUP.md)** (the problem, what is built, each AWS service and why, what is not built, the limits). Feedback and problems: [GitHub Issues](https://github.com/Vaibhav1962/Praapya/issues).
 

@@ -65,7 +65,7 @@ describe("the three start-screen samples", () => {
     expect(d.entitlements.every((e) => !["owed", "conditional"].includes(e.status))).toBe(true);
     expect(d.entitlements.some((e) => e.kind === "cash_compensation")).toBe(false);
     expect(v.tone).toBe("none");
-    expect(v.passTitle).toBe("Nothing is owed yet");
+    expect(v.passTitle).toBe("Nothing to ask for yet");
     expect(v.passAmount).toBeUndefined();
   });
 

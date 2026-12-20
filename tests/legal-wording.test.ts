@@ -31,6 +31,34 @@ describe("user-facing strings promise nothing", () => {
   });
 });
 
+// The rules say X; you can ask for it. Never "owed", never "certain", never an entitlement stated as a fact about her case.
+const BANNED = [/\bowe[sd]?\b/i, /\bcertain(ly)?\b/i, /you will win/i, /\bguarantee[sd]?\b/i, /\bentitled to\b/i, /check what i am owed/i, /what you are owed so far/i];
+
+describe("no 'owed', 'certain', 'guaranteed' or 'entitled to' in what a person reads", () => {
+  for (const [name, tree] of [["en", en], ["hi", hi]] as const) {
+    it(`${name}: no UI string uses them`, () => {
+      for (const [path, text] of strings(tree)) for (const re of BANNED) expect(text, `${name}.${path} matches ${re}`).not.toMatch(re);
+    });
+  }
+  it("the two retitled lines are exactly as asked", () => {
+    expect(en.start.check).toBe("See what the rules say");
+    expect(en.result.title).toBe("What you can ask for");
+    expect(en.confirm.liveTitle).toBe("What you can ask for");
+  });
+  it("the README and the WRITEUP do not use them either (a line that names the banned words to say a test scans for them is allowed)", () => {
+    for (const f of ["README.md", "WRITEUP.md"]) {
+      const lines = readFileSync(f, "utf8").split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (/a test scans/i.test(line)) return;
+        for (const re of BANNED) expect(line, `${f}:${i + 1} matches ${re}`).not.toMatch(re);
+      });
+    }
+  });
+  it("the letter's own wording is the rules' wording: no 'owed' in any letter the app builds", () => {
+    expect(readFileSync("web/src/lib/letter.ts", "utf8").replace(/\bnew Set\(\["owed", "conditional"\]\)/g, "")).not.toMatch(/"[^"\n]*\bowed\b[^"\n]*"/);
+  });
+});
+
 describe("the disclaimer", () => {
   it("is the exact text in the footer string", () => {
     expect(en.foot.disclaimer.replace(/’/g, "'")).toBe(DISCLAIMER);

@@ -102,7 +102,7 @@ describe("keepTogether: non-breaking spaces, display only", () => {
   });
 
   it("changes spaces only, and only to non-breaking ones", () => {
-    for (const t of ["Owed unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)", "With a full refund. Or another flight, if you accept one.", "नकद नहीं", "Yes"]) {
+    for (const t of ["Applies unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)", "With a full refund. Or another flight, if you accept one.", "नकद नहीं", "Yes"]) {
       expect(keepTogether(t).replaceAll(NBSP, " ")).toBe(t);
     }
   });

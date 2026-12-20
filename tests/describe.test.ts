@@ -15,7 +15,7 @@ describe("the pass for a conditional cash entitlement", () => {
     const v = view(sample);
     expect(v.tone).toBe("owed");
     expect(v.passTitle).toBe("Compensation");
-    expect(v.passCondition).toBe("Owed unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
+    expect(v.passCondition).toBe("Applies unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
     expect(v.passAmount).toBe("Up to ₹10,000");
     expect(v.passNote).toBe("With a full refund. Or another flight, if you accept one.");
   });
@@ -46,8 +46,8 @@ describe("the honest cases are grey and say so plainly", () => {
     expect(v.tone).toBe("none");
     expect(v.passTitle).toBe("No cash");
     expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what the rules still give you.");
-    expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("Yours to claim");
-    expect(v.rows.find((r) => r.kind === "airport_facilities")?.statusLine).toBe("The rules don’t say this is owed here.");
+    expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("You can ask for this");
+    expect(v.rows.find((r) => r.kind === "airport_facilities")?.statusLine).toBe("The rules don’t say this applies here.");
     expect(JSON.stringify(v)).not.toContain("₹");
   });
 
@@ -80,7 +80,7 @@ describe("delays and denied boarding", () => {
   it("a delay below the meals limit says what unlocks and when", () => {
     const v = view(delay({ delayMin: 135, blockMin: 180, checkedIn: true }));
     expect(v.tone).toBe("none");
-    expect(v.passTitle).toBe("Nothing is owed yet");
+    expect(v.passTitle).toBe("Nothing to ask for yet");
     expect(v.rows.find((r) => r.kind === "meals")?.statusLine).toBe("Not yet. Unlocks once the delay reaches 3 hours.");
     expect(v.rows.find((r) => r.kind === "hotel")?.statusLine).toBe("Not yet. Unlocks once the delay is more than 24 hours.");
   });

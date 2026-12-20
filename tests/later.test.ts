@@ -40,13 +40,13 @@ describe("what would change this", () => {
 
   it("for the 20-minute reschedule: meals and hotel would become conditional on the cause, the refund owed", () => {
     const v = view("short-reschedule");
-    expect(v.changes.map((c) => c.statusLine)).toEqual([expect.stringMatching(/^Owed unless/), "Yours to claim", expect.stringMatching(/^Owed unless/)]);
+    expect(v.changes.map((c) => c.statusLine)).toEqual([expect.stringMatching(/^Applies unless/), "You can ask for this", expect.stringMatching(/^Applies unless/)]);
   });
 
   it("for the 4 h 30 fog delay: another flight or refund would be owed past 6 hours, but a hotel would still not be owed", () => {
     const v = view("fog-delay");
     expect(v.changes.map((c) => [c.when, c.statusLine])).toEqual([
-      ["If the delay is more than 6 hours", "Yours to claim"],
+      ["If the delay is more than 6 hours", "You can ask for this"],
       ["If the delay is more than 24 hours", "The rules don’t give this: the cause is outside the airline’s control"],
     ]);
   });
