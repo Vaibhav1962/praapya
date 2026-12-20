@@ -10,7 +10,7 @@
   Praapya design tokens: the one place a colour, size, space, shape or timing is defined. Colourful but calm: every
   entitlement has its own colour and that colour follows it everywhere; nothing is coloured for decoration.
 
-    sky      refund, another flight, the primary button, a focus ring
+    sky      (the accent, a light red; the name is kept from the first palette) refund, another flight, the primary button, a focus ring
     marigold compensation (cash)
     leaf     meals, hotel, care, and "checked against DGCA"
     lilac    conditions
@@ -21,18 +21,18 @@
 */
 :root {
   /* Neutrals */
-  --canvas: #fbfbfd;
+  --canvas: #faf6ea;
   --surface: #ffffff;
   --ink: #1b1f3b; /* primary text, never pure black */
-  --muted: #5c6280; /* secondary text */
+  --muted: #5f5a4a; /* secondary text */
   --faint: #8a8fa8; /* tertiary: white backgrounds only, 14px and up, never for text that must be read */
-  --line: #e6e8f0; /* the 1px edge of a surface */
-  --field-border: #d5d8e3; /* the edge of an input and a secondary button */
+  --line: #eae4d3; /* the 1px edge of a surface */
+  --field-border: #d9d2bc; /* the edge of an input and a secondary button */
 
   /* Entitlement colours: tint (backgrounds) and deep (text, icons) */
-  --sky-tint: #e8f1ff;
-  --sky: #2556d9;
-  --sky-press: #1d46b3;
+  --sky-tint: #fff0ee;
+  --sky: #c73845;
+  --sky-press: #a82c39;
   --coral-text: #b73c28;
   --marigold-tint: #fff3d6;
   --marigold: #9a6200;
@@ -52,8 +52,8 @@
   --board-muted: #b8bdd6;
 
   /* Focus, and the one shadow */
-  --focus-ring: rgba(37, 86, 217, 0.35);
-  --shadow-pass: 0 24px 48px -24px rgba(37, 86, 217, 0.35);
+  --focus-ring: rgba(199, 56, 69, 0.35);
+  --shadow-pass: 0 24px 48px -24px rgba(199, 56, 69, 0.35);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

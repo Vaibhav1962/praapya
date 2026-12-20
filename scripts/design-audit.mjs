@@ -276,7 +276,7 @@ function auditPage(cfg) {
   });
   probe.remove();
   const layers = (v) => v.split(/,\s*(?![^()]*\))/);
-  const shadowOk = (v) => v === "none" || tokenShadows.includes(v) || v.includes("rgba(37, 86, 217, 0.35) 0px 24px 48px -24px") || layers(v).every((l) => /\binset\b/.test(l) || /\s0px 0px 0px \d+(\.\d+)?px$/.test(l.trim()));
+  const shadowOk = (v) => v === "none" || tokenShadows.includes(v) || v.includes("rgba(199, 56, 69, 0.35) 0px 24px 48px -24px") || layers(v).every((l) => /\binset\b/.test(l) || /\s0px 0px 0px \d+(\.\d+)?px$/.test(l.trim()));
   const radii = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"];
   for (const el of vis) {
     for (const pseudo of [null, "::before", "::after"]) {

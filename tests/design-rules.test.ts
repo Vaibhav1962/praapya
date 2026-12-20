@@ -20,8 +20,8 @@ describe("one look: ink and four calm colours, cards without shadows, sentence c
   const tokens = css(join(SRC, "tokens.css"));
   it("the palette is the one asked for, in one file", () => {
     const want: Record<string, string> = {
-      "--canvas": "#fbfbfd", "--surface": "#ffffff", "--ink": "#1b1f3b", "--muted": "#5c6280", "--faint": "#8a8fa8", "--line": "#e6e8f0", "--field-border": "#d5d8e3",
-      "--sky-tint": "#e8f1ff", "--sky": "#2556d9", "--marigold-tint": "#fff3d6", "--marigold": "#9a6200", "--marigold-fill": "#f5b82e",
+      "--canvas": "#faf6ea", "--surface": "#ffffff", "--ink": "#1b1f3b", "--muted": "#5f5a4a", "--faint": "#8a8fa8", "--line": "#eae4d3", "--field-border": "#d9d2bc",
+      "--sky-tint": "#fff0ee", "--sky": "#c73845", "--marigold-tint": "#fff3d6", "--marigold": "#9a6200", "--marigold-fill": "#f5b82e",
       "--leaf-tint": "#e6f6ee", "--leaf": "#1f7a50", "--lilac-tint": "#f0ecff", "--lilac": "#5b45c4", "--coral-tint": "#ffe9e5", "--coral": "#c2412c",
     };
     for (const [name, value] of Object.entries(want)) expect(tokens, name).toMatch(new RegExp(`${name}:\\s*${value};`));
@@ -35,7 +35,7 @@ describe("one look: ink and four calm colours, cards without shadows, sentence c
     expect(tokens).toMatch(/--radius-pill:\s*999px;/);
   });
   it("the boarding pass is the only thing that casts a shadow", () => {
-    expect(tokens).toMatch(/--shadow-pass:\s*0 24px 48px -24px rgba\(37,\s*86,\s*217,\s*0\.35\)/);
+    expect(tokens).toMatch(/--shadow-pass:\s*0 24px 48px -24px rgba\(199,\s*56,\s*69,\s*0\.35\)/);
     for (const f of files) {
       const hits = [...css(f).matchAll(/(box-shadow|text-shadow|drop-shadow)\s*:?\s*([^;)]*)/g)].filter((m) => m[2]!.trim() !== "none");
       for (const m of hits) expect(f.endsWith("pass.css") && m[2]!.includes("--shadow-pass"), `${f} has a shadow: ${m[0]}`).toBe(true);

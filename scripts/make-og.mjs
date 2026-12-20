@@ -35,7 +35,7 @@ const fonts = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${int
 
 const og = `<!doctype html><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;background:#ffffff;color:${c.ink};font-family:Inter,sans-serif;position:relative}
+body{width:1200px;height:630px;background:${c.canvas};color:${c.ink};font-family:Inter,sans-serif;position:relative}
 .brand{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:16px;font:700 40px Bricolage}
 .pass{position:absolute;left:150px;top:150px;width:900px;height:380px;background:#fff;border-radius:16px;box-shadow:0 24px 48px -24px rgba(37,86,217,.35);overflow:hidden;border:1px solid ${c.line}}
 .top{height:150px;background:${c["sky-tint"]};padding:28px 40px;display:flex;justify-content:space-between}
