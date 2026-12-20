@@ -43,14 +43,16 @@ describe("a title per screen", () => {
 
 describe("page colour, icon and share card", () => {
   it("the theme colour is the page colour", () => {
-    const paper = tokens.match(/--paper:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase();
+    const paper = tokens.match(/--canvas:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase();
     expect(html.match(/name="theme-color" content="(#[0-9a-fA-F]{6})"/)![1]!.toLowerCase()).toBe(paper);
   });
-  it("the icon is the logo mark in the app's orange and ink", () => {
+  it("the icon is the logo mark in the app's sky blue and white", () => {
     expect(html).toMatch(/rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
     const svg = read("web/public/favicon.svg").toLowerCase();
-    expect(svg).toContain(tokens.match(/--yellow:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
-    expect(svg).toContain(tokens.match(/--ink:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
+    expect(svg).toContain(tokens.match(/--sky:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
+    expect(svg).toContain("#ffffff");
+    expect(html).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
+    expect(readFileSync("web/public/apple-touch-icon.png").readUInt32BE(16)).toBe(180);
   });
   it("has an Open Graph title, description and image, and the image is a real 1200 x 630 PNG", () => {
     for (const p of ["og:title", "og:description", "og:image", "og:image:alt"]) expect(html).toContain(`property="${p}"`);
@@ -98,8 +100,8 @@ describe("Hindi on a phone, and tile text", () => {
     const block = css.match(/@media \(max-width: 480px\) \{\s*html\[lang="hi"\] \.top__link[^}]*\}/)![0];
     for (const sel of ['.top__link', '.lang-switch__opt', '.btn']) expect(block).toContain(`html[lang="hi"] ${sel}`);
     expect(block).toContain("font-size: var(--t-lead)");
-    expect(tokens).toMatch(/--t-lead:\s*18px/);
-    expect(tokens).toMatch(/--t-body:\s*16px/);
+    expect(tokens).toMatch(/--t-lead:\s*20px/);
+    expect(tokens).toMatch(/--t-body:\s*17px/);
   });
   it("the audit holds board tile text to 11 px", () => {
     expect(read("scripts/design-audit.mjs")).toMatch(/minTileText: 14/);

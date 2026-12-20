@@ -10,8 +10,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--night);
+  background: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--t-body);
   font-weight: 400;
@@ -39,8 +39,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
-  font-weight: 700;
-  font-stretch: 87.5%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: var(--lh-head);
   text-align: left;
 }
@@ -53,6 +53,19 @@ html[lang="hi"] h3 {
 
 h1 {
   font-size: var(--t-title);
+  font-weight: 700;
+}
+
+@media (min-width: 720px) {
+  h1 {
+    font-size: var(--t-h1);
+  }
+}
+
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3 {
+  letter-spacing: 0;
 }
 
 p {
@@ -73,17 +86,14 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--night);
+  outline: 3px solid var(--sky);
   outline-offset: 2px;
 }
 
-/* On paper and white the ring is ink; on ink it is yellow. A ring is never lost against its background. */
-
-.on-night :focus-visible,
-.hero :focus-visible,
-.top--dark :focus-visible,
-.foot :focus-visible {
-  outline-color: var(--sodium);
+/* On the dark card and the dark board the ring is light, so it is never lost against its background. */
+.counter :focus-visible,
+.board :focus-visible {
+  outline-color: var(--marigold-fill);
 }
 
 .visually-hidden {
@@ -111,6 +121,19 @@ textarea {
   *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reduced motion: every page shows its end state at once. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
 }

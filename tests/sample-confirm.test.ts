@@ -61,7 +61,7 @@ describe("the words", () => {
 
 describe("where the cap is shown, the prompt is too", () => {
   it("the Confirm screen's live board, the result and the counter screen", () => {
-    expect(read("web/src/screens/Confirm.tsx")).toMatch(/live\.passCap && \([\s\S]*?s\.result\.enterFare/);
+    expect(read("web/src/screens/Confirm.tsx")).toMatch(/live\?\.passCap && \([\s\S]*?s\.result\.enterFare/);
     // The result has the fare box itself, right under the answer: typing there updates the amount.
     expect(read("web/src/screens/Result.tsx")).toMatch(/id="r-fare"[\s\S]*?setField\("fare"/);
     // The counter card has no fare box: the fare is typed on the result (and the confirm screen), never on the card.
@@ -70,7 +70,9 @@ describe("where the cap is shown, the prompt is too", () => {
   });
   it("the prompt on the other screens opens Confirm with the fare box focused", () => {
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/focus === "fare"/);
-    expect(read("web/src/screens/Confirm.tsx")).toContain('getElementById("f-fare")?.focus()');
+    expect(read("web/src/screens/Confirm.tsx")).toContain('getElementById("f-fare")?.click()');
+    // Add or Edit turns the value into its field and puts the cursor in it.
+    expect(read("web/src/ui/EditValue.tsx")).toMatch(/querySelector<HTMLElement>\("input, select"\)\?\.focus\(\)/);
   });
 });
 
@@ -78,7 +80,7 @@ describe("the paste screen has no sample content", () => {
   const src = read("web/src/screens/Paste.tsx");
   it("has no sample chips and no invented departures board; the box is empty unless the person chose the sample", () => {
     expect(src).not.toMatch(/sampleList|runSample|DepartureBoard|departureRows|pp__samples/);
-    // empty on a fresh visit: the claim starts with no message. The sample goes in only from "Try it with this message" on the home page or the "Use the sample message" link.
+    // empty on a fresh visit: the claim starts with no message. The sample goes in only from "Try it with a sample message" on the home page or the "Use a sample message" link.
     expect(src).toContain("prefill ? heroMessage() : claim.message");
     expect(src).toContain("s.start.useSample");
     expect(src).toContain("s.start.messagePlaceholder");

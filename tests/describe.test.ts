@@ -171,7 +171,7 @@ describe("conditional wording is never dropped, in either language", () => {
   it("English and Hindi have the same keys at every level", () => {
     const keys = (o: unknown, p = ""): string[] =>
       typeof o === "object" && o !== null ? Object.entries(o).flatMap(([k, v]) => keys(v, `${p}${p ? "." : ""}${k}`)) : [p];
-    expect(keys(hi)).toEqual(keys(en));
+    expect(keys(hi).sort()).toEqual(keys(en).sort());
   });
 });
 

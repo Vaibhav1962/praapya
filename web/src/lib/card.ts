@@ -23,6 +23,9 @@ export interface Bi {
 export interface Where {
   from?: string;
   to?: string;
+  /** The same places written in each language ("Delhi", "दिल्ली"), so the Hindi card never mixes scripts. */
+  fromBi?: Bi;
+  toBi?: Bi;
   /** The date as "Fri 18 Dec", per language. */
   date?: Bi;
 }
@@ -82,7 +85,9 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile, where: W
 
   // The headline: what happened, with the route and the date in brackets when they are known.
   const whereText = (s: Strings, lang: "en" | "hi") => {
-    const parts = [where.from && where.to ? fill(s.card.route, { from: where.from, to: where.to }) : "", where.date?.[lang] ?? ""].filter(Boolean);
+    const from = where.fromBi?.[lang] ?? where.from;
+    const to = where.toBi?.[lang] ?? where.to;
+    const parts = [from && to ? fill(s.card.route, { from, to }) : "", where.date?.[lang] ?? ""].filter(Boolean);
     return parts.length > 0 ? fill(s.card.where, { parts: parts.join(", ") }) : "";
   };
   const headlineWith = (withWhere: boolean) =>

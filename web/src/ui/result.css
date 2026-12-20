@@ -873,20 +873,6 @@ html[lang="hi"] .kind {
   padding-left: 0;
   margin: 0;
 }
-.result .pass__main {
-  padding: var(--s-4);
-  gap: var(--s-2);
-}
-.result .pass__barcode,
-.result .pass__flight,
-.result .pass__route,
-.result .pass__when {
-  display: none;
-}
-.result .pass__stub {
-  align-content: center;
-  gap: var(--s-2);
-}
 .farebox {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -926,19 +912,8 @@ html[lang="hi"] .kind {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* The clause chips are on the tier lines, and the counter card button is in the airport steps, so the pass does not repeat them. */
-.result .pass__cites {
-  display: none;
-}
 @media (max-width: 899px) {
-  .result .pass__stub {
-    display: none;
-  }
-  .result .pass__main {
-    border-bottom: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
-  }
-  .result .farebox__hint {
+      .result .farebox__hint {
     display: none;
   }
   .result .either {

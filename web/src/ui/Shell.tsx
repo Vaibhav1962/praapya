@@ -22,12 +22,12 @@ export function stepOf(path: string): number {
   return ({ "/paste": 1, "/check": 2, "/result": 3, "/claim": 4, "/follow-up": 5 } as Record<string, number>)[path] ?? 0;
 }
 
-/** The mark: an orange rounded square with a P, and a ticket notch on each side. */
+/** The mark: a sky rounded square with a P, and a ticket notch on each side. */
 function LogoMark() {
   return (
     <svg className="logo__mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
-      <path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="var(--sodium)" />
-      <text x="18" y="25.5" textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--night)" fontFamily="var(--font-heading)">
+      <path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="var(--sky)" />
+      <text x="18" y="25.5" textAnchor="middle" fontSize="21" fontWeight="700" fill="#ffffff" fontFamily="var(--font-heading)">
         P
       </text>
     </svg>
@@ -38,6 +38,8 @@ export function Shell() {
   const { s, lang, setLang } = useLang();
   const { sample, ladder, clearAll } = useClaim();
   const [cleared, setCleared] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [menu, setMenu] = useState(false);
   const { pathname, key, state } = useLocation();
   const navigate = useNavigate();
   const tracking = !sample && Boolean(ladder.sent.customer_care);
@@ -50,6 +52,13 @@ export function Shell() {
     const stub = (state as { from?: string } | null)?.from === "card" ? document.querySelector(".pass__stub") : null;
     if (stub) stub.scrollIntoView({ block: "center", behavior: "instant" });
     else window.scrollTo(0, 0);
+    setMenu(false);
+    // A new screen is announced to a screen reader and a keyboard: focus moves to its heading, without a scroll.
+    const h1 = document.querySelector<HTMLElement>("main h1");
+    if (h1) {
+      h1.tabIndex = -1;
+      h1.focus({ preventScroll: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   // The tab's title names the screen, in the language the person is reading, and follows a language change.
@@ -74,7 +83,16 @@ export function Shell() {
                 <span className="logo__name">{s.appName}</span>
               </Link>
               <div className="top__right">
-                <nav className="top__nav" aria-label={s.appName}>
+                <button type="button" className="top__menu" aria-expanded={menu} aria-controls="top-nav" onClick={() => setMenu((v) => !v)}>
+                  {s.nav.menu}
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                    <path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                  </svg>
+                </button>
+                <nav id="top-nav" className={`top__nav${menu ? " top__nav--open" : ""}`} aria-label={s.nav.main}>
+                  <NavLink to="/how" className="top__link">
+                    {s.nav.how}
+                  </NavLink>
                   <NavLink to="/days" className="top__link">
                     {s.nav.replay}
                   </NavLink>
@@ -125,14 +143,16 @@ export function Shell() {
         {!bare && (
           <footer className="foot">
             <div className="foot__in">
-              <p>{s.foot.disclaimer}</p>
-              <p>{s.foot.law}</p>
-              <p>
+              <div className="foot__about">
+                <p>{s.foot.disclaimer}</p>
+                <p className="foot__tag" lang="hi">
+                  {s.foot.tagline}
+                </p>
+              </div>
+              <nav className="foot__links" aria-label={s.appName}>
                 <Link to="/how" className="foot__link">
-                  {s.how.title}
+                  {s.nav.how}
                 </Link>
-              </p>
-              <p className="foot__links">
                 <Link to="/privacy" className="foot__link">
                   {s.foot.privacy}
                 </Link>
@@ -142,29 +162,40 @@ export function Shell() {
                 <a href={FEEDBACK_URL} className="foot__link" target="_blank" rel="noopener noreferrer">
                   {s.foot.feedback}
                 </a>
-              </p>
-              <p>
-                <button
-                  type="button"
-                  className="foot__link foot__clear"
-                  onClick={() => {
-                    clearAll();
-                    setCleared(true);
-                    navigate("/");
-                  }}
-                >
-                  {s.foot.clear}
-                </button>
-                {cleared && (
-                  <span className="foot__cleared" role="status">
-                    {s.foot.cleared}
+                {asking ? (
+                  <span className="foot__ask" role="group" aria-label={s.foot.clear}>
+                    <span>{s.foot.clearAsk}</span>
+                    <span className="foot__ask-actions">
+                      <button
+                        type="button"
+                        className="btn btn--primary btn--auto btn--small"
+                        onClick={() => {
+                          clearAll();
+                          setAsking(false);
+                          setCleared(true);
+                          window.setTimeout(() => setCleared(false), 2000);
+                          navigate("/");
+                        }}
+                      >
+                        {s.foot.clearYes}
+                      </button>
+                      <button type="button" className="btn btn--secondary btn--auto btn--small" onClick={() => setAsking(false)}>
+                        {s.foot.clearNo}
+                      </button>
+                    </span>
                   </span>
+                ) : (
+                  <button type="button" className="foot__link foot__clear" onClick={() => setAsking(true)}>
+                    {s.foot.clear}
+                  </button>
                 )}
-              </p>
-              <p className="foot__tag" lang="hi">
-                {s.foot.tagline}
-              </p>
+              </nav>
             </div>
+            {cleared && (
+              <div className="toast" role="status">
+                {s.foot.cleared}
+              </div>
+            )}
           </footer>
         )}
       </div>

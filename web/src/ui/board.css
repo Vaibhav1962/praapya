@@ -2,12 +2,13 @@
 .board {
   container-type: inline-size;
   padding: var(--s-4);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 
-.board--dark {
-  background: var(--night-deep);
-  color: var(--sodium);
+/* One board on every page: dark panel, dark tiles, warm letters, a faint split line across each tile. */
+.board {
+  background: var(--board-bg);
+  color: var(--board-text);
 }
 
 .board--compact {
@@ -24,22 +25,22 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--haze-on-night);
+  color: var(--board-muted);
 }
 
 /* The tile is as large as lets the longest phrase sit on one line, never smaller than 16px (14px type) and never larger than the size's cap. */
 .board__rows {
-  --tile: clamp(17px, calc(100cqw / var(--units, 20)), 30px);
+  --tile: clamp(14px, calc(100cqw / var(--units, 20)), 30px);
   display: grid;
   gap: calc(var(--tile) * 0.45);
 }
 
 .board--hero .board__rows {
-  --tile: clamp(17px, calc(100cqw / var(--units, 20)), 34px);
+  --tile: clamp(14px, calc(100cqw / var(--units, 20)), 34px);
 }
 
 .board--compact .board__rows {
-  --tile: clamp(17px, calc(100cqw / var(--units, 20)), 22px);
+  --tile: clamp(14px, calc(100cqw / var(--units, 20)), 22px);
 }
 
 /* A line breaks only between phrases; a phrase too long for the line breaks between its words; a word never breaks. */
@@ -49,16 +50,17 @@
   gap: calc(var(--tile) * 0.5) calc(var(--tile) * 1.4);
 }
 
+/* A phrase is one unit: it never wraps inside. If it does not fit, the tiles shrink (14px at the least); the copy is kept short enough. */
 .board__phrase {
   display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--tile) * 0.3) calc(var(--tile) * 0.9);
+  flex-wrap: nowrap;
+  gap: calc(var(--tile) * 0.9);
 }
 
 .board__word {
   display: inline-flex;
   flex-wrap: nowrap;
-  gap: calc(var(--tile) * 0.1);
+  gap: 2px;
 }
 
 .board__tile {
@@ -68,11 +70,14 @@
   height: calc(var(--tile) * 1.4);
   padding: 0 calc(var(--tile) * 0.08);
   border-radius: 4px;
+  background-color: var(--board-tile);
+  color: var(--board-text);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: calc(var(--tile) * 0.86);
   line-height: 1;
-  background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in srgb, var(--night-deep) 70%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--night-deep) 70%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  /* The split line across the middle of the tile: a faint light line, never a dark strike through the letter. */
+  background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--board-split) calc(50% - 0.5px), var(--board-split) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 
 /* A Devanagari word is one tile, its letters joined as in the script. */
@@ -90,17 +95,6 @@
     height: calc(var(--tile) * 2);
     font-size: calc(var(--tile) * 1.35);
   }
-}
-
-.board--dark .board__tile {
-  background-color: var(--night-raised);
-}
-
-.board--never-used .board__tile {
-  background-color: var(--white);
-  outline: 1px solid var(--hairline);
-  outline-offset: -1px;
-  background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--hairline) calc(50% - 0.5px), var(--hairline) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 
 .board__row--dim {
@@ -126,6 +120,6 @@
 
 /* The board's CANCELLED status: the one place the red is used. White letters on red tiles. */
 .board__row--cancelled .board__tile {
-  background-color: var(--cancel-red);
+  background-color: var(--coral);
   color: var(--surface);
 }

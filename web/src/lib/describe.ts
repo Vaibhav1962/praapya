@@ -71,6 +71,8 @@ export interface ResultView {
   noCashBasis?: string;
   /** On the grey pass: the thing that is still owed (the refund or another flight). */
   stillOwed?: string;
+  /** An answer with no cash at all (a delay carries meals and care, not compensation): said outright on the pass, with what is still open. */
+  noCashPass?: { title: string; why: string; still: string[] };
   /** What a board says when the answer is no cash: what the rules do not give, then what they still give. Never a positive line. */
   boardNoCash?: string;
   rows: RowView[];
@@ -275,10 +277,15 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
       view.passNote = fill(r.notOwed, { reason: reasonText(cashE.reasons, s, lang, lim) });
     }
   } else if (firstOpen) {
+    // No cash entitlement exists for this event (a delay): the pass says so outright, then what is still open.
+    const still = o.entitlements.filter((e) => OPEN.has(e.status)).map((e) => titleFor(e, s, lang, lim));
+    const hasMeals = o.entitlements.some((e) => e.kind === "meals" && OPEN.has(e.status));
     view = {
       tone: "owed",
       passStatus: firstOpen.status === "conditional" ? "conditional" : "owed",
       passTitle: titleFor(firstOpen, s, lang, lim),
+      noCashPass: { title: r.pass.noCashCase, why: o.event === "delay" ? r.pass.noCashDelayWhy : r.pass.noCashWhy, still },
+      boardNoCash: hasMeals ? r.pass.noCashMeals : r.pass.noCashRefund,
       passCite: cite(firstOpen, s),
       ...(firstOpen.status === "conditional"
         ? { passCondition: fill(r.owedIf, { conditions: conditionText(firstOpen.conditions, s) }), passConditionShort: conditionShort(firstOpen.conditions, s) }

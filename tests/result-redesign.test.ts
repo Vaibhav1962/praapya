@@ -90,14 +90,14 @@ describe("the either/or block", () => {
     expect(quote).toContain("compensation in addition to the full refund");
   });
 
-  it("is labelled Praapya's reading and is an option, not advice", () => {
-    expect(en.result.either.reading).toBe("Praapya’s reading of 3.3.2");
+  it("is an option, not advice, and carries no developer-facing chip", () => {
+    expect(en.result.either).not.toHaveProperty("reading");
     expect(en.result.either.title).toBe("Before you accept a new flight");
     expect(en.result.either.body).toMatch(/may not follow/);
     expect(en.result.either.body).not.toMatch(/\byou should\b|\bmust\b|\bdon’t accept\b/i);
     expect(en.result.either.body.split(/(?<=\.)\s+/)).toHaveLength(2); // two sentences
     const src = read("web/src/screens/Result.tsx");
-    expect(src).toContain("R.either.reading");
+    expect(src).not.toContain("either.reading");
     expect(src).toMatch(/DGCA_SOURCE_URL/);
   });
 });
@@ -189,7 +189,8 @@ describe("the letter: booking reference, the reason in writing, cash or bank tra
   it("one action row: Open in Gmail, Copy (no download)", () => {
     const claim = read("web/src/screens/Claim.tsx");
     const g = claim.indexOf("<GmailOpen");
-    expect(claim.slice(g)).toMatch(/c\.copy[\s\S]*?<\/GmailOpen>/);
+    expect(claim.slice(g)).toMatch(/\{copyBtn\}[\s\S]*?<\/GmailOpen>/);
+    expect(claim).toMatch(/const copyBtn[\s\S]*?c\.copy/);
     expect(claim).not.toMatch(/download/i);
     expect(claim).not.toMatch(/\{c\.send\}/);
   });
@@ -197,7 +198,7 @@ describe("the letter: booking reference, the reason in writing, cash or bank tra
 
 describe("each fact once", () => {
   const src = read("web/src/screens/Result.tsx");
-  it("the claim card ends with the rules version and the 'isn't legal advice' line, and nothing developer-facing is above Details", () => {
+  it("the claim card ends with the 'isn't legal advice' line, and nothing developer-facing is above Details", () => {
     expect(src).toMatch(/pass__legal[\s\S]{0,160}s\.disclaimer/);
     expect(src).not.toMatch(/kinds\.legend/);
     expect(read("web/src/ui/Shell.tsx")).toContain("s.foot.disclaimer");

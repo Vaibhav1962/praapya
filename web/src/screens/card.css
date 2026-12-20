@@ -8,12 +8,12 @@
   the fare box beside it); "what to ask for" is a grid of cards on the right. Text lines never run wider than a reading width.
 */
 .counter {
-  --reading: 36ch;
+  --reading: 40ch;
   display: grid;
   gap: var(--s-4);
   align-content: start;
   min-height: 100vh;
-  padding: var(--s-3) var(--s-4) var(--s-5);
+  padding: var(--s-3) var(--s-5) var(--s-6);
   background: var(--ink);
   color: var(--surface);
 }
@@ -28,7 +28,7 @@
   align-items: center;
   gap: var(--s-2);
   width: 100%;
-  max-width: 2000px;
+  max-width: 960px;
   margin-inline: auto;
   padding-block: var(--s-2);
   background: var(--ink);
@@ -92,10 +92,25 @@
   min-height: 56px;
   padding-inline: var(--s-3);
   gap: var(--s-2);
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: var(--ink);
+  background: var(--sky);
+  border-color: var(--sky);
+  color: var(--surface);
   font-size: var(--t-lead);
+}
+
+.counter__spin {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: var(--surface);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .counter__play-text {
@@ -113,7 +128,7 @@
   display: block;
   width: 4px;
   height: 100%;
-  background: var(--ink);
+  background: var(--surface);
   border-radius: 4px;
   transform: scaleY(0.35);
   animation: wave 0.9s ease-in-out infinite;
@@ -129,6 +144,10 @@
 
 .counter__wave i:nth-child(4) {
   animation-delay: 0.45s;
+}
+
+.counter__wave i:nth-child(5) {
+  animation-delay: 0.6s;
 }
 
 @keyframes wave {
@@ -153,7 +172,7 @@
   --k: 1;
   position: relative;
   width: 100%;
-  max-width: 2000px;
+  max-width: 960px;
   margin-inline: auto;
   padding: var(--s-4) 0 var(--s-5);
   background: transparent;
@@ -161,7 +180,7 @@
 }
 
 .card--large {
-  --k: 1.3;
+  --k: 1.25;
 }
 
 /* The facts across the top (what happened, the amount), the cards below. */
@@ -187,8 +206,8 @@
 
 .card__headline {
   font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: calc(var(--t-card-hi) * var(--k));
+  font-weight: 600;
+  font-size: calc(var(--t-h2) * var(--k));
   line-height: var(--lh-head);
   max-width: var(--reading);
 }
@@ -208,7 +227,7 @@ html[lang="hi"] .card__headline {
    Devanagari the marks above and below the line need the room, so the line is taller there and the highlight is the whole box. */
 .card__big {
   padding: var(--s-1) var(--s-3);
-  background: var(--sodium);
+  background: var(--marigold-fill);
   border-radius: var(--radius);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -234,10 +253,10 @@ html[lang="hi"] .card__big {
 }
 
 .card__amount-when {
-  font-size: calc(var(--t-card-tail-en) * var(--k));
-  font-weight: 600;
-  color: var(--muted-on-ink);
-  max-width: var(--reading);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  max-width: none;
 }
 
 /* ---- Right: what to ask for ---- */
@@ -252,7 +271,7 @@ html[lang="hi"] .card__big {
   color: var(--muted-on-ink);
 }
 
-/* One column on a phone, two equal columns from 720px. Every card in a row is as tall as the tallest, and an odd last card spans both columns, so there is no empty cell. */
+/* One column of large cards, at every width. */
 .card__cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -262,31 +281,55 @@ html[lang="hi"] .card__big {
   list-style: none;
 }
 
-@media (min-width: 720px) {
-  .card__cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-  .card__cards > .ask:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
 /* One card is one thing to ask for: the ask big, one muted line of why, one muted line of when, the clause behind a fold. */
 .ask {
   display: grid;
-  gap: var(--s-2);
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--s-4);
+  row-gap: var(--s-2);
   align-content: start;
   padding: var(--s-5);
-  background: transparent;
-  border: 1px solid var(--hairline-on-night);
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius-lg);
+}
+
+.ask > :not(.ask__icon) {
+  grid-column: 2;
+}
+
+.ask__icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius);
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+.ask--marigold .ask__icon {
+  background: var(--marigold-tint);
+  color: var(--marigold);
+}
+
+.ask--leaf .ask__icon {
+  background: var(--leaf-tint);
+  color: var(--leaf);
+}
+
+.ask__when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
 }
 
 .ask__ask {
   font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: calc(var(--t-card-hi) * 0.85 * var(--k));
+  font-weight: 600;
+  font-size: calc(var(--t-h3) * var(--k));
   line-height: var(--lh-head);
   max-width: var(--reading);
 }
@@ -370,7 +413,7 @@ html[lang="hi"] .ask__ask {
   display: grid;
   gap: var(--s-2);
   width: 100%;
-  max-width: 2000px;
+  max-width: 960px;
   margin-inline: auto;
 }
 

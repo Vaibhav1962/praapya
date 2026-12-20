@@ -2,7 +2,7 @@ import { useState } from "react";
 import { tracedSpans, type CheckResult } from "../../../checker/check";
 import { fill } from "../lib/format";
 import { useLang } from "../state/lang";
-import { TrustLine } from "./TrustLine";
+import { BadgeCheck } from "lucide-react";
 
 interface Props {
   text: string;
@@ -49,11 +49,18 @@ export function LetterView({ text, check, usedStandard, note }: Props) {
       <div className="checks" aria-live="polite">
         {usedStandard && <p className="note">{c.usedStandard}</p>}
         {check.ok ? (
-          <>
-            {n > 0 && <TrustLine kind="checked">{n === 1 ? c.checkNumbersOne : fill(c.checkNumbers, { n })}</TrustLine>}
-            {q > 0 && <TrustLine kind="checked">{q === 1 ? c.checkQuotesOne : fill(c.checkQuotes, { n: q })}</TrustLine>}
-            <TrustLine kind="checked">{c.checkDetails}</TrustLine>
-          </>
+          <ul className="checks__list">
+            {[
+              ...(n > 0 ? [n === 1 ? c.checkNumbersOne : fill(c.checkNumbers, { n })] : []),
+              ...(q > 0 ? [q === 1 ? c.checkQuotesOne : fill(c.checkQuotes, { n: q })] : []),
+              c.checkDetails,
+            ].map((line, i) => (
+              <li key={line} className="checks__row" style={{ ["--i" as string]: i }}>
+                <BadgeCheck size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
         ) : (
           <p className="error" role="alert">
             {c.blocked}

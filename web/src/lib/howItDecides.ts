@@ -10,7 +10,8 @@ import { summarize } from "./departures";
 import { fmtDate, fmtTime, type Lang } from "./format";
 import { previewLetter } from "./claimPreview";
 import type { Today } from "./parseMessage";
-import { runSample, sampleList, type Sample, type SampleRun } from "./samples";
+import { heroRun } from "./heroSample";
+import type { Sample, SampleRun } from "./samples";
 import type { FormKey, Source } from "./form";
 
 export interface FactRow {
@@ -35,9 +36,10 @@ const when = (local: string, lang: Lang) => (local ? `${fmtDate(local, lang)}, $
 
 /** The sample the page follows: the first one on the start screen, a cancellation that is told late. */
 export function walkthrough(today: Today, lang: Lang, s: Strings): Walkthrough | null {
-  const sample = sampleList()[0];
-  if (!sample) return null;
-  const run = runSample(sample, today);
+  // The page follows the same flight as the home page: 6E 2417 DEL-BOM, cancelled for operational reasons.
+  const hero = heroRun(today);
+  const sample: Sample = { id: "hero", label: { en: "6E 2417 DEL-BOM", hi: "6E 2417 DEL-BOM" }, message: hero.message, context: { arrival: hero.form.arr, contact: "yes" } };
+  const run = hero as unknown as SampleRun;
   if (run.decision.status !== "ok") return null;
   const decision = run.decision;
   const f = run.form;

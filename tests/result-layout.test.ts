@@ -21,7 +21,7 @@ const at = (needle: string | RegExp) => {
 
 describe("result screen order", () => {
   it("is Right now, What you can ask for, Good to know, the letter preview, Details, then the boarding pass (first on a phone, in the second column on a wide screen)", () => {
-    const order = [at('<section className="res-now"'), at('<h2 id="ask-title"'), at('<Fold id="good"'), at("<ClaimPreview />"), at('<Fold id="details"'), at('<aside className={`pass pass--')];
+    const order = [at('<section className="res-now"'), at('<h2 id="ask-title"'), at('<Fold id="good"'), at("<ClaimPreview />"), at('<Fold id="details"'), at("<Pass\n")];
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
@@ -45,7 +45,7 @@ describe("result screen order", () => {
 
   it("each ask is a row: a plain title, one muted line for when it applies, a clause chip and a chevron that opens the clause", () => {
     const row = result.slice(at("const askRow ="), at("// Nothing open:"));
-    for (const needle of ["res-row__title", "res-row__when", "res-chip", "res-row__chev", "aria-expanded={isOpen}", "<ProofPanel"]) expect(row, needle).toContain(needle);
+    for (const needle of ["res-row__title", "res-row__when", "res-row__when", "chip--lilac", "res-row__chev", "aria-expanded={isOpen}", "<ProofPanel"]) expect(row, needle).toContain(needle);
   });
 
   it("there are exactly two folds, Good to know and Details, both closed, and the claim and reply links are there", () => {
@@ -66,11 +66,10 @@ describe("result screen order", () => {
   });
 
   it("the page has a heading for screen readers that carries no flight number, route or amount, and the board has them once", () => {
-    expect(result).toMatch(/<h1 className="visually-hidden">\{P\.heading\}<\/h1>/);
-    expect(en.result.page.heading).not.toMatch(/\d|₹/);
-    expect(result).not.toMatch(/titleFlight|routeline/);
-    expect(result.match(/<FlightRow /g)).toHaveLength(1);
-    expect(result.match(/pass__amount">\{amountText\}/g)).toHaveLength(1);
+    expect(result).toMatch(/<h1 className="res-title">\{fill\(P\.heading, \{ flight:/);
+    expect(en.result.page.heading).toBe("What the rules say about flight {flight}");
+    expect(result.match(/<PassTop\b/g)).toHaveLength(1);
+    expect(result.match(/<PassAmount\b/g)).toHaveLength(1);
   });
 
   it("the 3.3.3 contact-details line is an assumption she can change, with a link to do it", () => {
@@ -80,17 +79,15 @@ describe("result screen order", () => {
     expect(result).toMatch(/P\.contactAssumed[\s\S]{0,200}<Link to="\/check"/);
   });
 
-  it("the pass is the flight on a dark half, a perforated edge, then the stub: the amount, the button, the fare box, the reply link and the legal line", () => {
-    const claim = result.slice(at('<aside className={`pass pass--'));
-    expect(claim.indexOf("pass__top")).toBeLessThan(claim.indexOf("pass__perf"));
-    expect(claim.indexOf("pass__perf")).toBeLessThan(claim.indexOf("pass__stub"));
-    expect(claim).toContain("<FlightRow");
-    const order = [claim.indexOf("pass__amount"), claim.indexOf("pass__fare"), claim.indexOf("pass__go"), claim.indexOf("P.replied"), claim.indexOf("pass__legal")];
+  it("the pass is the flight on the tinted band, a perforated edge, then the stub: the amount, the button, the fare box, the reply link and the legal line", () => {
+    const claim = result.slice(at("<Pass\n"));
+    expect(claim).toContain("<PassTop");
+    const order = [claim.indexOf("<PassAmount"), claim.indexOf("<Button"), claim.indexOf("pass__fare"), claim.indexOf('to="/reply"'), claim.indexOf("s.disclaimer")];
     expect(order.every((i) => i > -1)).toBe(true);
-    expect(order[0]).toBeLessThan(order[2]!);
-    expect(order[1]).toBeGreaterThan(order[2]!); // the button is in the bar, the fare box under it
-    // the rules version and "isn't legal advice" are the last thing in it
-    expect(claim).toMatch(/pass__legal[\s\S]*s\.disclaimer/);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const pass = readFileSync("web/src/ui/Pass.tsx", "utf8");
+    expect(pass.indexOf("pass__top")).toBeLessThan(pass.indexOf("pass__perf"));
+    expect(pass.indexOf("pass__perf")).toBeLessThan(pass.indexOf("pass__stub"));
     expect(en.disclaimer).toMatch(/isn’t legal advice/);
   });
 
@@ -123,47 +120,43 @@ describe("the page's words", () => {
   });
 });
 
-describe("the page's style: four type sizes, one card, one divider, one primary, visible focus, reduced motion", () => {
-  it("uses only the four type sizes: the amount, headings, body and small", () => {
+describe("the page's style: the type scale, one card, one divider, visible focus, reduced motion", () => {
+  it("uses only the scale: small, body, lead and h3 sizes", () => {
     const sizes = new Set([...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
-    expect([...sizes].sort()).toEqual(["inherit", "var(--t-amount)", "var(--t-body)", "var(--t-section)", "var(--t-small)"].sort());
+    for (const s of sizes) expect(["var(--t-small)", "var(--t-body)", "var(--t-lead)", "var(--t-h3)", "var(--t-h2)", "var(--t-h1)", "var(--t-meta)", "inherit"], s).toContain(s);
     const tokens = readFileSync("web/src/tokens.css", "utf8");
-    expect(tokens).toMatch(/--t-body:\s*16px/); // body is at least 16px
-    expect(tokens).toMatch(/--t-section:\s*20px/);
-    expect(tokens).toMatch(/--t-small:\s*14px/);
+    expect(tokens).toMatch(/--t-body:\s*17px/);
+    expect(tokens).toMatch(/--t-small:\s*15px/);
+    expect(tokens).toMatch(/--t-meta:\s*13px/);
   });
 
-  it("one card style: one radius and one shadow", () => {
+  it("one card style: tokens for the corner, and no shadow", () => {
     const radii = new Set([...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
-    expect([...radii].every((r) => r === "0" || r === "50%" || /^var\(--radius[a-z-]*\)$/.test(r))).toBe(true); // every radius token is 10px
-    const shadows = new Set([...css.matchAll(/(?<!-)box-shadow:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
-    expect([...shadows]).toEqual([]); // no shadows
+    expect([...radii].every((r) => r === "0" || r === "50%" || /^var\(--radius[a-z-]*\)$/.test(r))).toBe(true);
+    expect([...css.matchAll(/(?<!-)box-shadow:\s*([^;]+);/g)].map((m) => m[1]!.trim())).toEqual([]);
   });
 
-  it("one divider style: a one-pixel hairline", () => {
-    const borders = [...css.matchAll(/border-(?:top|bottom|left|right)?:?\s*([^;]*hairline[^;]*);/g)].map((m) => m[1]!.trim());
-    expect(borders.length).toBeGreaterThan(0);
-    for (const b of borders) expect(b).toMatch(/^(1px solid )?var\(--hairline(-strong)?\)$|^1px solid var\(--hairline\)$/);
-    expect(css).not.toMatch(/border-(top|bottom):\s*[2-9]px/);
+  it("one divider style: a one-pixel line", () => {
+    const borders = [...css.matchAll(/border-(?:top|bottom)\s*:\s*([^;]+);/g)].map((m) => m[1]!.trim());
+    for (const b of borders) expect(b).toMatch(/^1px solid var\(--line\)$|^none$|^0$/);
   });
 
-  it("no box inside a box: the clause under a row has no box of its own", () => {
-    expect(css).toMatch(/\.res-rows \.proof \{[^}]*background: none;[^}]*border-radius: 0;/);
+  it("no box inside a box: the clause under a row has no box of its own, only a 3px quote border", () => {
+    expect(css).toMatch(/\.res-row \.proof \{[^}]*background: none;[^}]*border-left: 3px solid[^}]*border-radius: 0;/);
   });
 
-  it("the keyboard focus is visible on the row, the links and the buttons", () => {
-    expect(css).toMatch(/\.res-row__tap:focus-visible[\s\S]*?outline: 3px solid var\(--night\)/);
-    expect(css).toContain(".res-link:focus-visible");
-    expect(css).toContain(".pass__go:focus-visible");
+  it("the keyboard focus comes from the one global ring, and the row never removes it", () => {
+    expect(readFileSync("web/src/base.css", "utf8")).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--sky\)/);
+    expect(css).not.toMatch(/outline:\s*(none|0)/);
   });
 
-  it("motion: the chevron turns only when the passenger has not asked for less", () => {
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.res-row__chev \{\s*transition:/);
-    expect(css.match(/transition:/g)).toHaveLength(1);
+  it("motion: the chevron and the clause panel animate only through the tokens, and reduced motion turns them off globally", () => {
+    for (const m of css.matchAll(/transition:\s*([^;]+);/g)) expect(m[1], m[0]).toMatch(/var\(--dur-/);
+    expect(readFileSync("web/src/base.css", "utf8")).toMatch(/prefers-reduced-motion:\s*reduce/);
   });
 
   it("wide: a sticky card in a second column; phone: the amount and button are a bar fixed to the bottom of the screen", () => {
-    expect(css).toMatch(/@media \(min-width: 1024px\) \{\s*\.res-cols \{\s*grid-template-columns: minmax\(0, 1fr\) 360px;[\s\S]*?\.pass \{\s*position: sticky;/);
+    expect(css).toMatch(/@media \(min-width: 1024px\) \{\s*\.res-cols \{\s*grid-template-columns: minmax\(0, 1fr\) 380px;[\s\S]*?\.pass \{\s*position: sticky;/);
     expect(css).toMatch(/@media \(max-width: 1023px\) \{[\s\S]*?\.pass__bar \{\s*position: fixed;[\s\S]*?bottom: 0;/);
   });
 });

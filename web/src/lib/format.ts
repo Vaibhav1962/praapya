@@ -50,6 +50,16 @@ export function fmtDate(s: string, lang: Lang): string {
   return `${get("weekday")} ${get("day")} ${get("month")}`;
 }
 
+/** "Mon 21 Dec" in English, "सोमवार, 21 दिसंबर" in Hindi: the whole words, in one script. */
+export function fmtCardDate(s: string, lang: Lang): string {
+  const w = wall(s);
+  if (!w) return "";
+  if (lang === "en") return fmtDate(s, "en");
+  const parts = new Intl.DateTimeFormat("hi-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).formatToParts(new Date(Date.UTC(w.y, w.mo - 1, w.d)));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("weekday")}, ${get("day")} ${get("month")}`;
+}
+
 /** "Mon 21 Dec 2026, 06:40": the weekday, the date with its year, and the time. */
 export function fmtWhen(s: string, lang: Lang): string {
   const w = wall(s);
@@ -67,6 +77,16 @@ const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "Ju
 export function fmtLongDate(s: string): string {
   const w = wall(s);
   return w ? `${w.d} ${LONG_MONTHS[w.mo - 1]} ${w.y}` : "";
+}
+
+/** "6h 30m", "1h", "45m": the short form a status chip and a board use. */
+export function fmtShortDuration(minutes: number, lang: Lang): string {
+  const total = Math.max(0, Math.round(minutes));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  const [hs, ms] = lang === "hi" ? ["घं", "मि"] : ["h", "m"];
+  if (h === 0) return `${m}${lang === "hi" ? " " : ""}${ms}`;
+  return m === 0 ? `${h}${lang === "hi" ? " " : ""}${hs}` : `${h}${lang === "hi" ? " " : ""}${hs} ${m}${lang === "hi" ? " " : ""}${ms}`;
 }
 
 /** "3 hours 20 minutes", "1 hour", "45 minutes". */

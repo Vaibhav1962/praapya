@@ -10,7 +10,7 @@ import { summarize } from "../web/src/lib/departures";
 import { PROVIDER } from "../web/src/lib/extract";
 import { walkthrough } from "../web/src/lib/howItDecides";
 import { buildLetter } from "../web/src/lib/letter";
-import { runSample, sampleList } from "../web/src/lib/samples";
+import { heroRun } from "../web/src/lib/heroSample";
 import { en } from "../web/src/strings/en";
 import { hi } from "../web/src/strings/hi";
 
@@ -26,7 +26,7 @@ describe("the walkthrough's figures are the code's own", () => {
     it(`(${lang}) facts, rules, clauses, checker counts and answer equal their sources`, () => {
       const w = walkthrough(today, lang, s)!;
       expect(w).not.toBeNull();
-      const run = runSample(sampleList()[0]!, today);
+      const run = heroRun(today);
       expect(w.run.message).toBe(run.message);
       if (run.decision.status !== "ok") throw new Error("sample not ok");
 
@@ -38,7 +38,7 @@ describe("the walkthrough's figures are the code's own", () => {
       expect(byKey.flightNumber!.value).toBe(run.facts.flightNumber);
       expect(byKey.reason!.value).toBe(run.facts.reason);
       for (const f of w.facts) expect(f.source).toBe(run.sources[f.key] ?? "entered");
-      expect(byKey.arr!.source).toBe("entered");
+      expect(byKey.flightNumber!.value).toBe("6E 2417");
 
       // Step 3: the rules file's own version and counts, and the clauses the outcome really cites.
       const clauses = Object.values(defaultRules.clauses);
@@ -65,7 +65,7 @@ describe("the walkthrough's figures are the code's own", () => {
     });
   }
 
-  it("the sample is the first one on the start screen: a late cancellation, with its condition open", () => {
+  it("the sample is the home page's: flight 6E 2417, a cancellation with its condition open", () => {
     const w = walkthrough(today, "en", en)!;
     expect(w.run.decision.event).toBe("cancellation");
     expect(w.answer.tiles).toEqual(["Refund +", "Up to ₹10,000"]);

@@ -11,6 +11,20 @@ const POLL_MS = 4000;
  * watched). It never blocks the page and shows nothing without a server record. The demo badge shows whenever the
  * server reports demo timing.
  */
+/** True when the server says its waits are the 10-second demo ones. */
+export function useDemoTiming(): boolean {
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    if (!LADDER_API) return;
+    let live = true;
+    void LADDER_API.demo().then((d) => live && setDemo(d));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return demo;
+}
+
 export function LadderPanel({ claimId, airline }: { claimId: string; airline: string }) {
   const { s, lang } = useLang();
   const f = s.follow;
@@ -42,11 +56,6 @@ export function LadderPanel({ claimId, airline }: { claimId: string; airline: st
   const n = record ? LADDER_STAGES.indexOf(record.stage) + 1 : 0;
   return (
     <div className="ladder__record">
-      {demo && (
-        <p className="ladder__demo" role="status">
-          {f.demoBadge}
-        </p>
-      )}
       {record && (
         <p className="small" role="status">
           {record.nextStepAt

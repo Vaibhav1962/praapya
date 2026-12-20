@@ -7,7 +7,7 @@ import { chooseEscalation, type EscalationInput, type EscalationStep } from "../
 import { fill, fmtDate, fmtTime, fmtLongDate } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { buildIcs } from "../lib/ics";
-import { LadderPanel } from "../ui/LadderPanel";
+import { LadderPanel, useDemoTiming } from "../ui/LadderPanel";
 import { LADDER_API, WORD_FOR_REPLY } from "../lib/ladderApi";
 import { buildLadder, GAP_DAYS, markSent, nowLocal, recordReply, STEP_ORDER, type Reply, type StepKey, type StepView } from "../lib/ladder";
 import { mailtoHref } from "../lib/letter";
@@ -30,6 +30,7 @@ export function Followup() {
   const { facts, decision } = useEvaluation();
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
+  const demo = useDemoTiming();
 
   const entry = airlineEntry(form.airline);
   const now = nowLocal();
@@ -48,7 +49,7 @@ export function Followup() {
       case "ready":
         return f.status.ready;
       case "waiting":
-        return fill(f.status.waiting, { date: fmtDate(st.dueAt!, lang) });
+        return demo ? f.status.waitingDemo : fill(f.status.waiting, { date: fmtDate(st.dueAt!, lang) });
       case "blocked":
         return f.status.blocked;
       case "last":
@@ -106,7 +107,10 @@ export function Followup() {
 
   return (
     <main className="sheet">
-      <h1>{isPortal ? f.titleFiled : f.title}</h1>
+      <header className="track__head">
+        <h1>{f.title}</h1>
+        {demo && <span className="chip chip--marigold">{f.demoBadge}</span>}
+      </header>
       <p>{sentSummary}</p>
       {next?.dueAt && (
         <Button type="button" variant="secondary" onClick={calendar}>
@@ -127,13 +131,11 @@ export function Followup() {
         <ol className="ladder">
           {steps.map((st) => (
             <li key={st.key} className={`ladder__step ladder__step--${st.status}`}>
-              <span className="ladder__n" aria-hidden="true">
-                {st.number}
-              </span>
+              <span className="ladder__n" aria-hidden="true" />
               <div>
                 <p className="ladder__title">{fill(f.steps[st.key], { airline })}</p>
                 <p className="ladder__status">{statusLine(st)}</p>
-                {st.status === "last" && <ConsumerQuote />}
+                {st.key === "consumer_commission" && <ConsumerQuote />}
               </div>
             </li>
           ))}
@@ -144,7 +146,7 @@ export function Followup() {
       </section>
 
       {isPortal && !ladder.sent.nodal_officer && (
-        <FieldRow label={f.caseIdLabel} htmlFor="f-case" needs={blocked ? f.status.blocked : undefined} note={f.caseIdHint}>
+        <FieldRow label={f.caseIdLabel} htmlFor="f-case" needs={blocked ? f.status.blocked : undefined} stack explain={f.caseIdHint}>
           <input
             id="f-case"
             className="row__input"
@@ -242,6 +244,9 @@ export function Followup() {
         {asking ? (
           <div className="reply-choices" role="group" aria-label={fill(f.replyAsk, { airline })}>
             <p>{fill(f.replyAsk, { airline })}</p>
+            <button type="button" className="link-action" onClick={() => navigate("/reply")}>
+              {s.reply.open}
+            </button>
             <Button type="button" variant="secondary" onClick={() => reply("paid")}>
               {f.replyPaid}
             </Button>
@@ -254,11 +259,8 @@ export function Followup() {
           </div>
         ) : (
           <>
-            <Button type="button" variant="secondary" onClick={() => setAsking(true)}>
+            <Button type="button" onClick={() => setAsking(true)}>
               {f.reply}
-            </Button>
-            <Button type="button" variant="secondary" onClick={() => navigate("/reply")}>
-              {s.reply.open}
             </Button>
           </>
         )}

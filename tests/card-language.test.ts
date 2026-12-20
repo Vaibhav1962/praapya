@@ -91,11 +91,11 @@ describe("the counter card is in one language at a time", () => {
 
   it("a card shows the ask, one line of why with the clause ref, and one 'when' line holding all its conditions", () => {
     const h = html(scenarios[0]!, "en");
-    expect(h.match(/class="ask__why"/g)?.length).toBe(h.match(/<li class="ask"/g)?.length);
-    expect(h.match(/class="ask__when"/g)?.length).toBeLessThanOrEqual(h.match(/<li class="ask"/g)!.length);
+    expect(h.match(/class="ask__why"/g)?.length).toBe(h.match(/<li class="ask /g)?.length);
+    expect(h.match(/class="ask__when"/g)?.length).toBeLessThanOrEqual(h.match(/<li class="ask /g)!.length);
     expect(h).toContain('class="ask__ref"');
     expect(h).toContain("CAR 3.3.2");
-    expect(h).toContain("When this applies");
+    expect(h).toContain("chip chip--lilac");
   });
 
   it("the cards are in order (refund, either/or, meals) and meals are one card", () => {

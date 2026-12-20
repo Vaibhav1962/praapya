@@ -5,7 +5,9 @@ import { prefersReducedMotion } from "../lib/flap";
 import { defaultRules } from "../../../rules";
 import { buildCard } from "../lib/card";
 import { describeOutcome } from "../lib/describe";
-import { fmtDate } from "../lib/format";
+import { fmtCardDate } from "../lib/format";
+import { cityName } from "../lib/places";
+import { Volume2 } from "lucide-react";
 import { evaluate } from "../lib/form";
 import { speech, speechLines, type SpeechAvailability } from "../lib/speech";
 import { Button } from "../ui/Button";
@@ -57,6 +59,7 @@ export function Counter() {
   // The voice is the browser's, behind a provider that Polly can replace. It never plays by itself.
   const [voice, setVoice] = useState<SpeechAvailability | "checking">("checking");
   const [playing, setPlaying] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [playFailed, setPlayFailed] = useState(false);
   useEffect(() => {
     let live = true;
@@ -82,8 +85,9 @@ export function Counter() {
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
   const flight = form.flightNumber.trim() || form.airline.trim();
-  const dateBi = form.dep ? { en: fmtDate(form.dep, "en"), hi: fmtDate(form.dep, "hi") } : undefined;
-  const card = buildCard(decision, flight, defaultRules, { ...(form.from && form.to ? { from: form.from, to: form.to } : {}), ...(dateBi ? { date: dateBi } : {}) });
+  const dateBi = form.dep ? { en: fmtCardDate(form.dep, "en"), hi: fmtCardDate(form.dep, "hi") } : undefined;
+  const places = form.from && form.to ? { from: form.from, to: form.to, fromBi: { en: cityName(form.from, "en"), hi: cityName(form.from, "hi") }, toBi: { en: cityName(form.to, "en"), hi: cityName(form.to, "hi") } } : {};
+  const card = buildCard(decision, flight, defaultRules, { ...places, ...(dateBi ? { date: dateBi } : {}) });
   const cardView = describeOutcome(decision, lang, s, defaultRules);
   const tone = cardView.tone;
 
@@ -113,20 +117,29 @@ export function Counter() {
             className={`btn--auto counter__play${playing ? " counter__play--on" : ""}`}
             disabled={!voice.available}
             aria-describedby={!voice.available ? "card-voice-why" : undefined}
+            aria-busy={preparing}
             onClick={async () => {
-              if (playing) {
+              if (playing || preparing) {
                 speech.stop();
                 setPlaying(false);
+                setPreparing(false);
                 return;
               }
               setPlayFailed(false);
-              setPlaying(true);
+              setPreparing(true);
+              // The first request to the voice takes a moment: "Preparing…" until the sound has had time to start.
+              const started = window.setTimeout(() => {
+                setPreparing(false);
+                setPlaying(true);
+              }, 900);
               try {
                 await speech.speak(speechLines(card));
               } catch {
                 setPlayFailed(true);
               } finally {
+                window.clearTimeout(started);
                 setPlaying(false);
+                setPreparing(false);
               }
             }}
           >
@@ -136,14 +149,14 @@ export function Counter() {
                 <i />
                 <i />
                 <i />
+                <i />
               </span>
+            ) : preparing ? (
+              <span className="counter__spin" aria-hidden="true" />
             ) : (
-              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
-                <path d="M3 8v6h4l5 4V4L7 8H3z" fill="currentColor" />
-                <path d="M15 7.5a5 5 0 0 1 0 7M17.5 5a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+              <Volume2 size={22} strokeWidth={1.75} aria-hidden="true" />
             )}
-            <span className="counter__play-text">{playing ? s.card.stop : s.card.playHindi}</span>
+            <span className="counter__play-text">{playing ? s.card.playing : preparing ? s.card.preparingBtn : s.card.playHindi}</span>
           </Button>
         )}
       </div>

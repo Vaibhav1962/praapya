@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { cellsFromForm, statusOf, summarize, type StatusKey } from "../lib/departures";
-import { flipDuration, prefersReducedMotion, units } from "../lib/flap";
-import { fill, fmtRupees, keepTogether } from "../lib/format";
+import { useState } from "react";
+import { HelpCircle } from "lucide-react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { statusText, summarize } from "../lib/departures";
+import { passFigure } from "../lib/passFigure";
+import { prefersReducedMotion } from "../lib/flap";
+import { styleOf } from "../lib/entitlementStyle";
+import { fill, fmtRupees, fmtTime, keepTogether } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isWeatherCase } from "../lib/weather";
@@ -18,7 +21,7 @@ import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
-import { FlightRow } from "../ui/Departures";
+import { Pass, PassAmount, PassTop } from "../ui/Pass";
 import { Fold } from "../ui/Fold";
 import { ClaimPreview } from "../ui/ClaimPreview";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
@@ -36,34 +39,6 @@ export function Result() {
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
   const { decision, source, facts } = useEvaluation();
-
-  // How the person got here decides what moves. From the start screen's board the row has already flipped
-  // and is carried here; after confirming a message (or opening a replay) the row flips here, from ON TIME to
-  // the engine's status. Reloading, going back, or reduced motion shows the final state at once.
-  const location = useLocation();
-  const navType = useNavigationType();
-  const reduced = prefersReducedMotion();
-  const entry = navType === "POP" ? null : ((location.state as { from?: string } | null)?.from ?? null);
-  const entrance = !reduced && (entry === "board" || entry === "flip") ? entry : null;
-  const finalStatus: StatusKey | null = statusOf(decision);
-  type Stage = "flip" | "closed" | "open" | "settled";
-  const [stage, setStage] = useState<Stage>(entrance === "flip" ? "flip" : entrance === "board" ? "closed" : "settled");
-  const [shown, setShown] = useState<StatusKey | null>(entrance === "flip" ? "on_time" : finalStatus);
-  useEffect(() => {
-    const timers: number[] = [];
-    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-    if (entrance === "flip") {
-      at(250, () => setShown(finalStatus));
-      const open = 250 + flipDuration(units(s.board.status.on_time.toLocaleUpperCase("en")), units(s.board.status[finalStatus ?? "cancelled"].toLocaleUpperCase("en"))) + 200;
-      at(open, () => setStage("open"));
-      at(open + 520, () => setStage("settled"));
-    } else if (entrance === "board") {
-      at(520, () => setStage("open"));
-      at(1040, () => setStage("settled"));
-    }
-    return () => timers.forEach((t) => window.clearTimeout(t));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // The counter card: a plain navigation. The board's flip is the page's one motion.
   function openCounter() {
@@ -117,30 +92,33 @@ export function Result() {
   const goodToKnow = hasVouchers || Boolean(reasonLine) || contactOk;
   const changes = whatWouldChange(form, decision, lang, s, view.changes);
 
-  // The one big figure of the claim card, said once. Compensation with a full refund (3.3.2) is "Refund + up to ₹X"; the
-  // cap becomes the exact amount once the fare is typed. A conditional amount keeps its condition on the line under it.
-  const amountText = (() => {
-    if (view.tone === "owed" && cashRow?.amount) {
-      const money = fmtRupees(cashRow.amount.inr);
-      const upTo = cashRow.amount.upTo === true;
-      if (cashRow.withFullRefund) return fill(upTo ? P.refundPlusUpTo : P.refundPlusExact, { amount: money });
-      return fill(upTo ? P.upTo : P.exact, { amount: money });
-    }
-    if (view.tone === "owed") return view.passTitle;
-    return view.passStatus === "nothing_yet" ? P.nothingYet : P.noCash;
-  })();
-  const amountWhen = view.tone === "owed" ? (view.passConditionShort ?? []).join(" · ") : "";
+  const amountText = passFigure(view, decision, s).text;
 
-  /** One thing she can ask for: a plain title, one muted line for when it applies, the clause chip, and a chevron that opens the clause and its source. */
+  /** One thing she can ask for: a tinted icon, the title, a lilac chip for the condition, and "Show rule", which opens the clause as a quote. */
   const askRow = (r: AskRow, i: number) => {
     const key = `ask-${i}`;
     const isOpen = open === key;
+    const { tone, Icon } = styleOf(r.row.kind);
     return (
-      <li key={key} className="res-row">
+      <li key={key} className={`res-row res-row--${tone}`} style={{ ["--stagger" as string]: `${Math.min(i, 5) * 60}ms` }}>
         <button type="button" className="res-row__tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
+          <span className="res-row__icon" aria-hidden="true">
+            <Icon size={20} strokeWidth={1.75} />
+          </span>
           <span className="res-row__text">
             <span className="res-row__title">{r.row.title}</span>
-            <span className="res-row__when">{r.when.length ? keepTogether(r.when.join(" · ")) : P.always}</span>
+            <span className="res-row__when">
+              {r.when.length ? (
+                r.when.map((w) => (
+                  <span key={w} className="chip chip--lilac">
+                    <HelpCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+                    {keepTogether(w)}
+                  </span>
+                ))
+              ) : (
+                P.always
+              )}
+            </span>
           </span>
           <span className="res-row__go">
             <span className="res-row__show">{isOpen ? R.proof.hide : R.proof.show}</span>
@@ -149,14 +127,12 @@ export function Result() {
             </svg>
           </span>
         </button>
-        {isOpen && (
-          <>
-            <p className="res-row__cite">
-              <span className="res-chip">{r.row.cite}</span>
-            </p>
+        <div className={`res-row__panel${isOpen ? " res-row__panel--open" : ""}`} {...(isOpen ? {} : { inert: true })}>
+          <div className="res-row__panel-in">
+            <p className="res-row__cite">{r.row.cite}</p>
             <ProofPanel id={`proof-${key}`} spec={r.row.proof} />
-          </>
-        )}
+          </div>
+        </div>
       </li>
     );
   };
@@ -188,7 +164,7 @@ export function Result() {
         </p>
       )}
 
-      <h1 className="visually-hidden">{P.heading}</h1>
+      <h1 className="res-title">{fill(P.heading, { flight: (form.flightNumber.trim() || form.airline.trim()).replace(/ /g, "\u00a0") })}</h1>
 
       <div className="res-cols" data-first-screen-end>
         <div className="res-main">
@@ -240,7 +216,6 @@ export function Result() {
                   </h3>
                   <p>{keepTogether(R.either.body)}</p>
                   <p className="res-callout__src">
-                    <span className="res-chip">{R.either.reading}</span>{" "}
                     <a href={DGCA_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="res-link">
                       {s.foot.source}
                     </a>
@@ -381,59 +356,51 @@ export function Result() {
           </Fold>
         </div>
 
-        {/* The claim as a boarding pass: the flight on the dark half, a perforated edge, then the stub with the amount, the condition and the letter button.
+        {/* The claim as a boarding pass: the flight on the tinted band, a perforated edge, then the stub with the amount, its condition and the letter button.
             Sticky on a wide screen; on a phone the stub's amount and button are a bar at the bottom of the screen. */}
-        <aside className={`pass pass--${view.tone}`} aria-labelledby="claim-title">
-          <div className="pass__top">
-            {shown && <FlightRow row={cellsFromForm(form)} status={shown} note={nothingOwed ? s.board.nothingOwed : undefined} carry={entrance === "board" && stage !== "settled"} />}
-          </div>
-          <div className="pass__perf" aria-hidden="true" />
-          <div className="pass__stub">
-            <div className="pass__bar">
-              <div className="pass__sum">
-                <h2 id="claim-title" className="pass__label">
-                  {P.claimTitle}
-                </h2>
-                <p className="pass__amount">{amountText}</p>
-                {amountWhen && <p className="pass__when">{amountWhen}</p>}
-                {view.tone === "none" && sentence && <p className="pass__when">{keepTogether(sentence)}</p>}
-                {view.tone === "none" && view.passNote && <p className="pass__when">{keepTogether(view.passNote)}</p>}
-                {view.tone === "none" && view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="pass__when">{view.noCashBasis}</p>}
-              </div>
-              {!(sample && nothingOwed) && (
-                <Button
-                  type="button"
-                  className="btn--auto pass__go"
-                  onClick={() => (sample ? document.getElementById("claim-preview")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }) : navigate("/claim"))}
-                >
-                  {sample ? P.letterSample : P.letter}
-                </Button>
-              )}
-            </div>
-            {cashRow && (
-              <div className="pass__fare">
-                <label htmlFor="r-fare" className="pass__fare-label">
-                  {R.fareBox.label}
-                </label>
-                <input id="r-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={(e) => setField("fare", e.target.value)} placeholder={s.confirm.farePlaceholder} />
-                <p className="pass__hint">{R.fareBox.hint}</p>
-              </div>
+        <Pass
+          className={`pass--${view.tone}`}
+          label={P.claimTitle}
+          top={
+            <PassTop
+              flight={{ airline: form.airline, flight: form.flightNumber.trim() || form.airline.trim(), from: form.from, to: form.to, time: fmtTime(form.dep) }}
+              status={statusText(decision, s, lang)}
+            />
+          }
+        >
+          <div className="pass__bar">
+            <PassAmount view={view} amount={amountText} live />
+            {!(sample && nothingOwed) && (
+              <Button
+                type="button"
+                className="btn--auto pass__go"
+                onClick={() => (sample ? document.getElementById("claim-preview")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }) : navigate("/claim"))}
+              >
+                {sample ? P.letterSample : P.letter}
+              </Button>
             )}
-            <p className="pass__links">
-              <Link to="/reply" className="res-link">
-                {P.replied}
-              </Link>
-              {tracking && (
-                <Link to="/follow-up" className="res-link">
-                  {R.next.trackTitle}
-                </Link>
-              )}
-            </p>
-            <p className="pass__legal">
-              {fill(P.rules, { version: defaultRules._meta.rules_version })} {s.disclaimer}
-            </p>
           </div>
-        </aside>
+          {cashRow && (
+            <div className="pass__fare">
+              <label htmlFor="r-fare" className="pass__fare-label">
+                {R.fareBox.label}
+              </label>
+              <input id="r-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={(e) => setField("fare", e.target.value)} placeholder={s.confirm.farePlaceholder} />
+              <p className="pass__hint">{R.fareBox.hint}</p>
+            </div>
+          )}
+          <p className="pass__links">
+            <Link to="/reply" className="res-link">
+              {P.replied}
+            </Link>
+            {tracking && (
+              <Link to="/follow-up" className="res-link">
+                {R.next.trackTitle}
+              </Link>
+            )}
+          </p>
+          <p className="pass__legal">{s.disclaimer}</p>
+        </Pass>
       </div>
     </main>
   );

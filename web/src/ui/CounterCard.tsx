@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BedDouble, Coffee, IndianRupee, RotateCcw, type LucideIcon } from "lucide-react";
 import { DGCA_SOURCE_URL } from "../lib/links";
 import type { CardAsk, CardModel } from "../lib/card";
 import { fill } from "../lib/format";
@@ -13,6 +14,14 @@ interface Props {
   tone: string;
   large: boolean;
 }
+
+/** The icon and colour each ask carries, the same as its row on the result page. */
+const ASK_STYLE: Record<CardAsk["id"], { tone: "sky" | "marigold" | "leaf"; Icon: LucideIcon }> = {
+  refund: { tone: "sky", Icon: RotateCcw },
+  either: { tone: "marigold", Icon: IndianRupee },
+  meals: { tone: "leaf", Icon: Coffee },
+  hotel: { tone: "leaf", Icon: BedDouble },
+};
 
 /**
  * The exact clause behind a card. Closed, it is only the words "Show the clause": the clause text is not in the page until
@@ -59,7 +68,15 @@ export function CounterCard({ card, lang, s, tone, large }: Props) {
           {card.amount && (
             <div className="card__amount">
               <p className="card__big">{card.amount.big[lang]}</p>
-              {card.amount.when.length > 0 && <p className="card__amount-when">{card.amount.when.map((w) => w[lang]).join(" · ")}</p>}
+              {card.amount.when.length > 0 && (
+                <p className="card__amount-when">
+                  {card.amount.when.map((w) => (
+                    <span key={w.en} className="chip chip--lilac">
+                      {w[lang]}
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -69,8 +86,13 @@ export function CounterCard({ card, lang, s, tone, large }: Props) {
             {s.card.askTitle}
           </h2>
           <ul className="card__cards">
-            {card.asks.map((a) => (
-              <li key={a.id} className="ask">
+            {card.asks.map((a) => {
+              const { tone, Icon } = ASK_STYLE[a.id];
+              return (
+              <li key={a.id} className={`ask ask--${tone}`}>
+                <span className="ask__icon" aria-hidden="true">
+                  <Icon size={20} strokeWidth={1.75} />
+                </span>
                 <p className="ask__ask">{a.ask[lang]}</p>
                 <p className="ask__why">
                   <span>{a.why[lang]}</span>
@@ -80,12 +102,17 @@ export function CounterCard({ card, lang, s, tone, large }: Props) {
                 </p>
                 {a.when.length > 0 && (
                   <p className="ask__when">
-                    <span className="ask__when-label">{s.card.when}:</span> {a.when.map((w) => w[lang]).join(" · ")}
+                    {a.when.map((w) => (
+                      <span key={w.en} className="chip chip--lilac">
+                        {w[lang]}
+                      </span>
+                    ))}
                   </p>
                 )}
                 <Clause ask={a} lang={lang} s={s} />
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       </div>

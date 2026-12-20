@@ -32,12 +32,16 @@ describe("confirm", () => {
     expect(fmtWhen("2026-12-21T06:40", "en")).toBe("Mon 21 Dec 2026, 06:40");
     expect(src).not.toContain('type="datetime-local"');
     expect((src.match(/<DateTimeInput /g) ?? []).length).toBeGreaterThanOrEqual(5);
-    expect(read("web/src/ui/DateTimeInput.tsx")).toContain("s.confirm.edit");
+    expect(read("web/src/ui/EditValue.tsx")).toContain("s.confirm.edit");
+    expect(read("web/src/ui/EditValue.tsx")).toContain("s.confirm.add");
     expect(en.confirm.edit).toBe("Edit");
+    expect(en.confirm.add).toBe("Add");
   });
   it("before an answer the right panel says what is still needed, and Show my pass is a primary button", () => {
     expect(src).toContain("c.left.one");
-    expect(en.confirm.left.one).toMatch(/1 question left/);
+    expect(en.confirm.left.one).toBe("1 thing left:");
+    expect(src).toContain("<Pass");
+    expect(src).toContain("<PassAmount");
     expect(src).toMatch(/<Button type="button" disabled=\{decision\.status/);
     expect(src).not.toMatch(/variant="secondary"[^>]*>\s*\{scope\.inScope \? c\.submit/);
   });
@@ -46,10 +50,15 @@ describe("confirm", () => {
 describe("result: the boarding pass", () => {
   const src = read("web/src/screens/Result.tsx");
   const c = css("web/src/screens/result.css");
-  it("is a dark half with the flight, a perforated edge and a stub with the amount, the condition and the primary button", () => {
-    expect(src).toMatch(/pass__top[\s\S]*<FlightRow[\s\S]*pass__perf[\s\S]*pass__stub[\s\S]*pass__amount[\s\S]*pass__when[\s\S]*pass__go/);
-    expect(c).toMatch(/\.pass__top \{[^}]*background: var\(--ink\)/);
-    expect(c).toMatch(/\.pass__perf \{[^}]*border-top: 1px dashed/);
+  it("is a sky band with the flight, a perforated edge with notches and a stub with the amount, the condition and the primary button", () => {
+    const pass = read("web/src/ui/Pass.tsx");
+    expect(pass).toMatch(/pass__top[\s\S]*pass__perf[\s\S]*pass__stub/);
+    expect(pass).toMatch(/pass__amount[\s\S]*pass__cond/);
+    expect(src).toMatch(/<PassTop[\s\S]*<PassAmount[\s\S]*pass__go/);
+    const p = css("web/src/ui/pass.css");
+    expect(p).toMatch(/\.pass__top \{[^}]*min-height: 120px;[^}]*background: var\(--sky-tint\)/);
+    expect(p).toMatch(/\.pass__perf \{[^}]*radial-gradient/);
+    expect(p).toMatch(/\.pass__perf::after \{[^}]*border-top: 1px dashed/);
   });
   it("is sticky on a wide screen and a bar at the bottom of a phone", () => {
     expect(c).toMatch(/@media \(min-width: 1024px\)[\s\S]*\.pass \{\s*position: sticky/);
@@ -60,11 +69,11 @@ describe("result: the boarding pass", () => {
     expect(src).toMatch(/res-row__show[\s\S]*R\.proof\.show/);
     const row = src.slice(src.indexOf('className="res-row__tap"'), src.indexOf("res-row__go"));
     expect(row).not.toContain("res-chip");
-    expect(src).toMatch(/isOpen && \([\s\S]*res-row__cite[\s\S]*<ProofPanel/);
+    expect(src).toMatch(/res-row__panel[\s\S]*res-row__cite[\s\S]*<ProofPanel/);
   });
-  it("the cancelled status is the one red thing", () => {
-    expect(css("web/src/ui/departures.css")).toMatch(/\.frow--cancelled \.frow__status \.flap__tile \{[^}]*var\(--cancel-red\)/);
-    for (const f of ["web/src/screens/result.css", "web/src/ui/result.css", "web/src/screens/claim.css", "web/src/ui/ui.css", "web/src/base.css"]) expect(css(f), f).not.toContain("--cancel-red");
+  it("coral is for status only: the pass chip and the board's cancelled row, never a button or a heading", () => {
+    expect(css("web/src/ui/pass.css")).toMatch(/\.chip--coral/);
+    for (const f of ["web/src/screens/result.css", "web/src/ui/result.css", "web/src/base.css"]) expect(css(f), f).not.toContain("--coral");
   });
 });
 
@@ -79,13 +88,13 @@ describe("counter card", () => {
   it("Play in Hindi is a large primary button with a speaker, at the top beside the language switch, and shows a waveform while it plays", () => {
     expect(counter).toMatch(/lang-switch[\s\S]*counter__play/);
     expect(counter).toContain("counter__wave");
-    expect(counter).toMatch(/M3 8v6h4l5 4V4L7 8H3z/);
+    expect(counter).toContain("<Volume2");
     expect(c).toMatch(/\.counter__play \{[^}]*min-height: 56px/);
   });
-  it("cards are one column on a phone and two equal columns from 720px, with no empty cell", () => {
+  it("the cards are one column of large cards at every width, so there is never an empty cell", () => {
     expect(c).toMatch(/\.card__cards \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
-    expect(c).toMatch(/@media \(min-width: 720px\) \{\s*\.card__cards \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-    expect(c).toMatch(/\.ask:last-child:nth-child\(odd\) \{\s*grid-column: 1 \/ -1/);
+    expect(c).not.toMatch(/\.card__cards \{\s*grid-template-columns: repeat\(2/);
+    expect(c).toMatch(/max-width: 960px/);
   });
   it("the top bar stays on one row on a phone: Back, the language switch, Play", () => {
     expect(c).toMatch(/\.counter__bar \{[^}]*flex-wrap: nowrap/);
@@ -109,9 +118,10 @@ describe("the letter", () => {
   it("Open in Gmail is primary and Copy letter is secondary; the name is a bordered input like the PNR", () => {
     expect(read("web/src/ui/GmailOpen.tsx").match(/btn btn--primary/g)).toHaveLength(1);
     expect(read("web/src/screens/Claim.tsx")).toMatch(/variant="secondary"\s+onClick=\{\(\) => \{\s+copyText/);
+    expect(read("web/src/screens/Claim.tsx")).toContain("openPortal");
     expect(css("web/src/ui/rows.css")).toMatch(/\.row__input \{[^}]*border: 1px solid var\(--field-border\)/);
-    expect(read("web/src/screens/Claim.tsx")).toMatch(/id="f-pnr" className="row__input"/);
-    expect(read("web/src/screens/Claim.tsx")).toMatch(/id="f-name" className="row__input"/);
+    expect(read("web/src/screens/Claim.tsx")).toMatch(/id="f-pnr"[^>]*className="row__input"|className="row__input"[^>]*id="f-pnr"/);
+    expect(read("web/src/screens/Claim.tsx")).toMatch(/id="f-name"[^>]*className="row__input"|className="row__input"[^>]*id="f-name"/);
   });
 });
 
@@ -125,9 +135,9 @@ describe("reply", () => {
 });
 
 describe("paste", () => {
-  it("the card is centred and 720px wide, the textarea has a visible border and a focus ring, and there is a sample link", () => {
-    expect(css("web/src/screens/start.css")).toMatch(/\.pp__in \{[^}]*width: min\(100%, 720px\);[^}]*margin-inline: auto/);
+  it("the card is centred in the 680px reading column, the textarea has a visible border and a focus ring, and there is a sample link", () => {
+    expect(css("web/src/screens/start.css")).toMatch(/\.pp__in \{[^}]*width: min\(100%, var\(--column\)\);[^}]*margin-inline: auto/);
     expect(css("web/src/ui/ui.css")).toMatch(/\.field-text \{[^}]*border: 1px solid var\(--field-border\)/);
-    expect(css("web/src/ui/ui.css")).toMatch(/\.field-text:focus \{[^}]*outline: 3px solid var\(--yellow\)/);
+    expect(css("web/src/ui/ui.css")).toMatch(/\.field-text:focus \{[^}]*outline: 3px solid var\(--focus-ring\)/);
   });
 });

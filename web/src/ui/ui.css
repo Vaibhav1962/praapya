@@ -1,4 +1,4 @@
-/* The page: Paper, full width. Each screen's content sits in a centred column. */
+/* The page: canvas, full width. Each screen's content sits in a centred column; every section shares one left edge. */
 .app {
   min-height: 100vh;
 }
@@ -7,36 +7,49 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background: var(--canvas);
 }
 
 .page > main {
   flex: 1 0 auto;
+  animation: page-in var(--dur-page) var(--ease-out) both;
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The container: 1120 wide, 24px at the sides on a phone and 32px on a desktop. Nothing sits closer to the edge. */
 .sheet {
   display: grid;
   gap: var(--s-6);
   width: min(100%, var(--wide));
   margin-inline: auto;
-  padding: var(--s-4) var(--s-4) var(--s-8);
+  padding: var(--s-4) var(--s-5) 64px;
   align-content: start;
 }
 
-/* ---- Header: the mark and name, two links, the language switch ---- */
+main h1:focus {
+  outline: none;
+}
+
+/* ---- Header: the mark and name, three links, the language switch. The same on every page. ---- */
 .top {
-  background: var(--paper);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
 }
 
 .top__in {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: var(--s-2) var(--s-4);
   width: min(100%, var(--wide));
   margin-inline: auto;
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-2) var(--s-5);
   min-height: 68px;
 }
 
@@ -59,12 +72,19 @@
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: var(--t-wordmark);
+  letter-spacing: -0.02em;
 }
 
 .top__right {
+  position: relative;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-5);
+}
+
+.top__nav {
+  display: flex;
+  align-items: center;
   gap: var(--s-1) var(--s-5);
 }
 
@@ -72,55 +92,117 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
+  font-size: var(--t-small);
   font-weight: 500;
-  color: var(--haze);
+  color: var(--muted);
   text-decoration: none;
 }
 
 .top__link:hover,
 .top__link[aria-current="page"] {
-  color: var(--night);
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 6px;
-  text-decoration-color: var(--sodium);
+  text-decoration-color: var(--sky);
   text-decoration-thickness: 2px;
+}
+
+/* The menu button: only on a phone, where the links do not fit beside the logo and the switch. */
+.top__menu {
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  font-size: var(--t-small);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* The language switch: two segments in a pill, the active one filled with the ink. */
 .lang-switch {
   display: inline-flex;
   padding: 3px;
-  background: var(--white);
-  border: 1px solid var(--hairline);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-pill);
 }
 
 .lang-switch__opt {
-  min-height: 44px;
-  min-width: 64px;
-  padding: 0 var(--s-4);
+  min-height: 40px;
+  min-width: 56px;
+  padding: 0 var(--s-3);
   background: transparent;
   border: 0;
   border-radius: var(--radius-pill);
-  font-weight: 700;
+  font-size: var(--t-small);
+  font-weight: 600;
   cursor: pointer;
+  transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
 }
 
 .lang-switch__opt[aria-pressed="true"] {
-  background: var(--night);
-  color: var(--paper);
+  background: var(--ink);
+  color: var(--surface);
 }
 
-/* ---- The five-step progress line under the header: Paste, Confirm, Your pass, Letter, Track ---- */
+@media (max-width: 720px) {
+  .top__menu {
+    display: inline-flex;
+  }
+
+  .top__nav {
+    position: absolute;
+    top: calc(100% + var(--s-2));
+    right: 0;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-width: 220px;
+    padding: var(--s-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .top__nav--open {
+    display: flex;
+  }
+
+  .top__nav .top__link {
+    padding: 0 var(--s-3);
+  }
+
+  .top__right {
+    gap: var(--s-2);
+  }
+
+  .top__in {
+    padding-inline: var(--s-4);
+  }
+
+  .lang-switch__opt {
+    min-width: 48px;
+    padding: 0 var(--s-2);
+  }
+}
+
+/* ---- The five-step line under the header: Paste, Confirm, Your pass, Letter, Track. Centred over the content. ---- */
 .stepper {
   width: min(100%, var(--wide));
   margin-inline: auto;
-  padding: 0 var(--s-4) var(--s-2);
+  padding: var(--s-3) var(--s-5);
 }
 
 .stepper ol {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: var(--s-1) 0;
   margin: 0;
@@ -132,51 +214,46 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  color: var(--haze);
-  font-size: var(--t-small);
+  color: var(--muted);
+  font-size: var(--t-meta);
   font-weight: 500;
 }
 
 .stepper__step:not(:last-child)::after {
   content: "";
-  width: 22px;
-  height: 1.5px;
+  width: 24px;
+  height: 1px;
   margin-inline: var(--s-2);
-  background: var(--hairline-strong);
+  background: var(--line);
 }
 
 .stepper__n {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid var(--hairline-strong);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line);
   border-radius: 50%;
-  background: var(--white);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
+  background: var(--surface);
+  font-size: 0;
 }
 
 .stepper__step--done .stepper__n {
-  background: var(--sodium);
-  border-color: var(--sodium);
-  color: var(--night);
+  background: var(--sky);
+  border-color: var(--sky);
 }
 
 .stepper__step--now {
-  color: var(--night);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .stepper__step--now .stepper__n {
-  background: var(--night);
-  border-color: var(--night);
-  color: var(--paper);
+  border-color: var(--sky);
 }
 
 @media (max-width: 640px) {
-  /* Room is short on a phone: the current step keeps its name, the others show their number. */
+  /* Room is short on a phone: the current step keeps its name, the others show only their dot. */
   .stepper__step:not(.stepper__step--now) .stepper__name {
     display: none;
   }
@@ -191,7 +268,7 @@
 .crumb {
   width: min(100%, var(--wide));
   margin-inline: auto;
-  padding: var(--s-1) var(--s-4) 0;
+  padding: var(--s-2) var(--s-5) 0;
 }
 
 .back {
@@ -201,38 +278,115 @@
   padding: 0;
   background: none;
   border: 0;
-  color: var(--haze);
+  color: var(--muted);
   font-weight: 600;
   cursor: pointer;
 }
 
-/* ---- Footer ---- */
+.back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---- Footer: light, two columns ---- */
 .foot {
-  background: var(--night);
-  color: var(--paper);
+  background: var(--canvas);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--t-small);
 }
 
 .foot__in {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--s-3) var(--s-6);
+  display: grid;
+  gap: var(--s-5) var(--s-7);
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, var(--wide));
   margin-inline: auto;
-  padding: var(--s-5) var(--s-4);
+  padding: var(--s-6) var(--s-5);
 }
 
-.foot p {
-  color: color-mix(in srgb, var(--paper) 88%, transparent);
+@media (min-width: 800px) {
+  .foot__in {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.foot__about {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
 }
 
 .foot__tag {
-  font-weight: 700;
-  color: var(--sodium) !important;
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--ink);
 }
 
-/* ---- Buttons. Primary: ink with yellow text. Secondary: a 1px ink outline. Tertiary: an underlined link (.link-action). One style per role, 48px tall ---- */
+.foot__links {
+  display: grid;
+  gap: 0;
+  align-content: start;
+  justify-items: start;
+}
+
+.foot__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.foot__link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.foot__clear {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.foot__ask {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  color: var(--ink);
+}
+
+.foot__ask-actions {
+  display: flex;
+  gap: var(--s-2);
+}
+
+/* "Copied", "Cleared": a small line that fades in and goes after two seconds. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--s-5);
+  z-index: 60;
+  transform: translateX(-50%);
+  padding: var(--s-2) var(--s-4);
+  background: var(--ink);
+  border-radius: var(--radius-pill);
+  color: var(--surface);
+  font-size: var(--t-small);
+  font-weight: 600;
+  animation: toast var(--dur-ui) var(--ease-out) both;
+}
+
+@keyframes toast {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Buttons. Primary: sky with white text. Secondary: white with a 1px border. Tertiary: sky text, underlined on hover. One style per role, 48px tall ---- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -242,36 +396,51 @@
   min-height: var(--button-h);
   padding: var(--s-2) var(--s-5);
   border-radius: var(--radius);
-  border: 1px solid var(--ink);
+  border: 1px solid transparent;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-out);
 }
 
 .btn--primary,
 .btn--accent,
 .btn--dark {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--yellow);
+  background: var(--sky);
+  border-color: var(--sky);
+  color: var(--surface);
 }
 
 .btn--secondary {
-  background: transparent;
-  border-color: var(--ink);
+  background: var(--surface);
+  border-color: var(--field-border);
   color: var(--ink);
 }
 
-.btn:hover:not(:disabled) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.btn--small {
+  min-height: 40px;
+  padding: var(--s-1) var(--s-4);
 }
 
-/* A button that is off is dimmed, never hidden or washed out: the words stay readable, and the reason sits next to it. */
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn--primary:hover:not(:disabled),
+.btn--accent:hover:not(:disabled) {
+  background: var(--sky-press);
+  border-color: var(--sky-press);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+/* A button that is off keeps its own colours at 40%, never grey-on-grey; the reason sits next to it in muted text. */
 .btn:disabled,
 .btn[aria-disabled="true"] {
-  opacity: 0.55;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -279,30 +448,38 @@
   width: auto;
 }
 
-/* A plain underlined action: Close, Open, Replay. */
+/* A plain action: Edit, Close, Replay a day. Sky text, underlined on hover. */
 .link-action {
   display: inline-flex;
   align-items: center;
-  min-height: var(--target);
-  min-width: var(--target);
+  min-height: 40px;
   padding: 0;
   background: none;
   border: 0;
-  font-weight: 700;
-  text-decoration: underline;
+  color: var(--sky);
+  font-weight: 600;
   text-underline-offset: 4px;
   cursor: pointer;
 }
 
+.link-action:hover {
+  text-decoration: underline;
+}
+
 .small {
   font-size: var(--t-small);
-  color: var(--haze);
+  color: var(--muted);
+}
+
+.why {
+  color: var(--muted);
 }
 
 .field-text {
   display: block;
   width: 100%;
-  padding: var(--s-4);
+  min-height: var(--button-h);
+  padding: var(--s-3) var(--s-4);
   background: var(--surface);
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
@@ -310,22 +487,22 @@
 }
 
 .field-text::placeholder {
-  color: var(--haze);
+  color: var(--muted);
   opacity: 1;
 }
 
 .field-text:focus {
-  border-color: var(--ink);
-  outline: 3px solid var(--yellow);
+  border-color: var(--sky);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 0;
 }
 
 textarea.field-text {
-  min-height: 132px;
+  min-height: 200px;
   resize: vertical;
 }
 
-/* An error or a "look at this": Night text with an amber ring, never Deadline red (that is for dates). */
+/* An error or a "look at this": ink text with a coral dot. */
 .error,
 .note {
   font-weight: 600;
@@ -335,12 +512,12 @@ textarea.field-text {
 .note::before {
   content: "";
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   margin-right: var(--s-2);
-  border: 2px solid var(--sodium);
+  background: var(--coral);
   border-radius: 50%;
-  vertical-align: -1px;
+  vertical-align: 0;
 }
 
 .actions {
@@ -355,13 +532,14 @@ textarea.field-text {
 
 @media (min-width: 960px) {
   .sheet {
-    padding-inline: var(--s-5);
+    padding-inline: var(--s-6);
   }
 
   .top__in,
   .foot__in,
-  .crumb {
-    padding-inline: var(--s-5);
+  .crumb,
+  .stepper {
+    padding-inline: var(--s-6);
   }
 
   .actions {
@@ -374,83 +552,21 @@ textarea.field-text {
   }
 }
 
-@media (max-width: 640px) {
-  .top__right {
-    gap: var(--s-1) var(--s-4);
-  }
-
-  .top__link {
-    font-size: var(--t-small);
-  }
-}
-
-.top__nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-5);
-}
-
-/* ---- "How it decides" links: the footer's and the result screen's ---- */
-.foot__link,
+/* "How it decides" links */
 .how-link {
   display: inline-flex;
   align-items: center;
-  min-height: var(--target);
-  font-weight: 700;
-  text-decoration: underline;
+  min-height: 40px;
+  font-weight: 600;
+  color: var(--sky);
   text-underline-offset: 3px;
 }
 
-.foot__link {
-  min-width: var(--target);
-  color: var(--paper);
-}
-
-/* "Clear my data": a button that reads as a footer link. */
-.foot__clear {
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.foot__cleared {
-  display: block;
-  font-weight: 400;
-  color: color-mix(in srgb, var(--paper) 88%, transparent);
-}
-
-/* ---- Not found ---- */
-.notfound {
-  justify-items: start;
-}
-
-.notfound .board {
-  justify-self: stretch;
-}
-
-/* ---- Hindi on a phone: the navigation and the buttons are one step larger (15 px to 17 px), as Devanagari at the same size reads smaller than Latin ---- */
+/* Devanagari reads small at the same size as Latin: on a phone the navigation and buttons go up to the lead size. */
 @media (max-width: 480px) {
   html[lang="hi"] .top__link,
   html[lang="hi"] .lang-switch__opt,
-  html[lang="hi"] .btn,
-  html[lang="hi"] .back {
+  html[lang="hi"] .btn {
     font-size: var(--t-lead);
   }
-}
-
-.foot__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s-5);
-}
-
-/* "Open in Gmail": the button, then where it goes and where that address comes from, centred as the notes around it are. */
-.gmail {
-  display: grid;
-  gap: var(--s-3);
-}
-
-.gmail > .small {
-  text-align: center;
-  margin-inline: auto;
 }

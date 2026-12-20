@@ -65,7 +65,7 @@ describe("every displayed claim line has a label", () => {
     const result = read("web/src/screens/Result.tsx");
     // On the result page the label is quiet: a clause chip shows, and only "Praapya's reading" and "Not in the rules" are written out.
     // The asks carry a clause chip (res-chip) and open the clause; no pill. The labels that stay are on the Details fold and the "still" block.
-    expect(result).toMatch(/res-chip">\{r\.row\.cite\}/);
+    expect(result).toMatch(/res-row__cite">\{r\.row\.cite\}/);
     expect(result).not.toContain("STEP_KIND");
     expect((result.match(/<KindTag kind="evidence" quiet \/>/g) ?? []).length).toBe(2);
     expect(result).toMatch(/R\.still\.records\.title[\s\S]{0,80}<KindTag kind="suggestion" quiet \/>/);

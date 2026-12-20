@@ -15,29 +15,26 @@
 .confirm__side {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .confirm__live-title {
-  font-family: var(--font-body);
-  font-size: var(--t-section);
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: var(--t-h3);
 }
 
 .confirm__why {
   color: var(--ink);
 }
 
+.confirm__left {
+  font-weight: 600;
+}
+
 /* Before there is an answer: what is still needed, not an empty box. */
 .confirm__waiting {
   display: grid;
   gap: var(--s-2);
-  padding: var(--s-4);
-  border: 1px dashed var(--field-border);
-  border-radius: var(--radius);
+  color: var(--ink);
 }
 
 .confirm__waiting ul {

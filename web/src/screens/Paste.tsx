@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ImageUp } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
@@ -24,12 +25,17 @@ export function Paste() {
   const [ocr, setOcr] = useState<Ocr>({ kind: "idle" });
   const empty = message.trim().length === 0;
 
-  async function check(text: string = message) {
+  // The screenshot she chose, shown as a thumbnail while it is read and after.
+  const [thumb, setThumb] = useState<string | null>(null);
+  useEffect(() => () => void (thumb && URL.revokeObjectURL(thumb)), [thumb]);
+
+  async function check(text: string = message, anyway = false) {
     setReading(true);
     setNotFlight(false);
     const parsed = await extractFields(text);
     setReading(false);
-    if (!parsed.looksLikeFlightMessage) {
+    // No flight found: say so and let her go on anyway, to fill the details in on the next screen.
+    if (!parsed.looksLikeFlightMessage && !anyway) {
       setNotFlight(true);
       return false;
     }
@@ -43,6 +49,7 @@ export function Paste() {
   async function onFile(file: File | undefined) {
     if (!file) return;
     setNotFlight(false);
+    setThumb(URL.createObjectURL(file));
     setOcr({ kind: "reading", progress: 0 });
     try {
       const result = await readScreenshot(file, (progress) => setOcr({ kind: "reading", progress }));
@@ -50,6 +57,8 @@ export function Paste() {
     } catch (e) {
       const kind = e instanceof OcrError ? e.kind : "failed";
       setOcr({ kind: "error", message: kind === "not_image" ? s.ocr.notImage : kind === "no_text" ? s.ocr.noText : s.ocr.failed });
+      // Paste the text instead: the box is focused for her.
+      window.setTimeout(() => box.current?.focus(), 0);
     }
   }
 
@@ -57,7 +66,6 @@ export function Paste() {
     <main className="paste-page">
       <div className="pp__in">
         <h1>{s.start.pasteHeading}</h1>
-        <p className="pp__hint">{s.start.pasteHint}</p>
         <div className="pp__grid">
           <section className="pp__card" aria-labelledby="paste-title">
             <h2 id="paste-title" className="visually-hidden">
@@ -92,27 +100,25 @@ export function Paste() {
                     placeholder={s.start.messagePlaceholder}
                     aria-describedby={notFlight ? "not-flight" : undefined}
                   />
-                  <button type="button" className="pp__upload" disabled={ocr.kind === "reading"} aria-describedby={ocr.kind === "reading" ? "ocr-reading" : undefined} onClick={() => fileInput.current?.click()}>
-                    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                      <rect x="2" y="3" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                      <circle cx="6.5" cy="7.5" r="1.3" fill="currentColor" />
-                      <path d="m3 13 4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
-                    {s.ocr.upload}
-                  </button>
                 </div>
-                <p className="pp__sample">
+                <div className="pp__tools">
+                  <Button type="button" variant="secondary" className="btn--auto" disabled={ocr.kind === "reading"} aria-describedby={ocr.kind === "reading" ? "ocr-reading" : undefined} onClick={() => fileInput.current?.click()}>
+                    <ImageUp size={20} strokeWidth={1.75} aria-hidden="true" />
+                    {s.ocr.upload}
+                  </Button>
                   <button type="button" className="link-action" onClick={() => { setMessage(heroMessage()); setNotFlight(false); }}>
                     {s.start.useSample}
                   </button>
-                  <span className="small">{s.start.sampleNote}</span>
-                </p>
+                </div>
                 {notFlight && (
-                  <p id="not-flight" className="error" role="alert">
-                    {s.start.notFlight}
-                  </p>
+                  <div id="not-flight" className="pp__warn" role="alert">
+                    <p className="note">{s.start.noFlight}</p>
+                    <Button type="button" variant="secondary" className="btn--auto" onClick={() => check(message, true)}>
+                      {s.start.continueAnyway}
+                    </Button>
+                  </div>
                 )}
-                <p className="small">{s.ocr.privacy}</p>
+                <p className="small">{s.start.readOnDevice}</p>
                 <Button type="button" className="btn--auto pp__go" disabled={empty || reading || ocr.kind === "reading"} aria-describedby={empty ? "why-go" : undefined} onClick={() => check()}>
                   {reading ? s.start.reading : s.start.check}
                 </Button>
@@ -123,10 +129,14 @@ export function Paste() {
                 )}
               </>
             )}
+            {thumb && ocr.kind !== "review" && <img className="ocr-thumb" src={thumb} alt={s.ocr.thumbAlt} />}
             {ocr.kind === "reading" && (
-              <p id="ocr-reading" className="note" role="status">
-                {s.ocr.reading} {Math.round(ocr.progress * 100)}%
-              </p>
+              <div id="ocr-reading" className="ocr-progress" role="status">
+                <p className="small">{s.ocr.reading}</p>
+                <div className="ocr-progress__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ocr.progress * 100)}>
+                  <div className="ocr-progress__fill" style={{ width: `${Math.round(ocr.progress * 100)}%` }} />
+                </div>
+              </div>
             )}
             {ocr.kind === "error" && (
               <p className="error" role="alert">

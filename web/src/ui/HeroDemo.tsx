@@ -1,18 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Plane } from "lucide-react";
 import { defaultRules } from "../../../rules";
-import { boardLines } from "../lib/boardLines";
+import { statusText } from "../lib/departures";
 import { describeOutcome } from "../lib/describe";
 import { prefersReducedMotion } from "../lib/flap";
-import { fill } from "../lib/format";
-import { codeForCity } from "../lib/iata";
-import { HERO_FLIGHT, HERO_KEYS, HERO_TIME, heroRun } from "../lib/heroSample";
+import { fill, fmtRupees, fmtTime } from "../lib/format";
+import { HERO_FLIGHT, HERO_KEYS, heroRun } from "../lib/heroSample";
+import { passFigure } from "../lib/passFigure";
 import { useLang } from "../state/lang";
-import { Board } from "./Board";
+import { Pass, PassAmount, PassTop } from "./Pass";
 
-const TYPE_MS = 22; // per character
-const READ_MS = 420; // per underlined word
-const HOLD_MS = 600; // a beat before the board flips
+/** What each underlined word is: the status in coral, the flight and route in sky, the reason in lilac, the time in ink. */
+const KEY_TONES = ["sky", "sky", "sky", "coral", "lilac", "ink"] as const;
+
+const KEY_MS = 120; // between one underline and the next
+const BUBBLE_MS = 300;
+const PATH_MS = 900;
+const PASS_MS = 400;
+const COUNT_MS = 700;
 
 /** The message cut into plain and key-word segments, in order. */
 function segments(message: string): { text: string; key: number | null }[] {
@@ -31,97 +36,128 @@ function segments(message: string): { text: string; key: number | null }[] {
 }
 
 /**
- * The home page's hero: a sample message types itself in, its key words are underlined in yellow as they are read, and then the
- * departures board flips from the flight's status to what the rules say. It runs once, on load; with reduced motion it shows the
- * end state at once. The answer on the board is the engine's own, from the same pipeline a pasted message goes through.
+ * The home page's hero, one orchestrated animation of about three seconds that runs once: the sample message arrives as a
+ * text bubble, six key words are underlined in their colours, a dotted flight path draws from DEL to BOM with a plane on it,
+ * and the boarding pass rises in, its amount counting up and its condition appearing last. A click, tap or key skips to the end,
+ * and with reduced motion the end state is shown at once. The answer is the engine's own, from the same pipeline a pasted message goes through.
  */
 export function HeroDemo() {
   const { s, lang } = useLang();
-  const navigate = useNavigate();
   const run = useMemo(() => heroRun(), []);
   const reduced = useMemo(() => prefersReducedMotion(), []);
-  const msg = run.message;
-  const parts = useMemo(() => segments(msg), [msg]);
-  const [typed, setTyped] = useState(reduced ? msg.length : 0);
-  const [read, setRead] = useState(reduced ? HERO_KEYS.length : 0);
+  const parts = useMemo(() => segments(run.message), [run.message]);
+  const keyCount = HERO_KEYS.length;
+
+  const [read, setRead] = useState(reduced ? keyCount : 0);
+  const [path, setPath] = useState(reduced);
+  const [pass, setPass] = useState(reduced);
+  const [counted, setCounted] = useState<number | null>(null);
+  const [chip, setChip] = useState(reduced);
   const [done, setDone] = useState(reduced);
+  const timers = useRef<number[]>([]);
+  const raf = useRef(0);
+
+  const finish = useCallback(() => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    cancelAnimationFrame(raf.current);
+    setRead(keyCount);
+    setPath(true);
+    setPass(true);
+    setCounted(null);
+    setChip(true);
+    setDone(true);
+  }, [keyCount]);
+
+  const decision = run.decision.status === "ok" ? run.decision : null;
+  const view = useMemo(() => (decision ? describeOutcome(decision, lang, s, defaultRules) : null), [decision, lang, s]);
+  const figure = useMemo(() => (decision && view ? passFigure(view, decision, s) : null), [decision, view, s]);
 
   useEffect(() => {
-    if (reduced) return;
-    const timers: number[] = [];
-    let n = 0;
-    const typing = window.setInterval(() => {
-      n += 1;
-      setTyped(Math.min(n, msg.length));
-      if (n >= msg.length) {
-        window.clearInterval(typing);
-        HERO_KEYS.forEach((_, k) => timers.push(window.setTimeout(() => setRead(k + 1), (k + 1) * READ_MS)));
-        timers.push(window.setTimeout(() => setDone(true), HERO_KEYS.length * READ_MS + HOLD_MS));
-      }
-    }, TYPE_MS);
+    if (reduced || !figure) return;
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    for (let k = 0; k < keyCount; k++) at(BUBBLE_MS + 200 + k * KEY_MS, () => setRead(k + 1));
+    const pathAt = BUBBLE_MS + 200 + keyCount * KEY_MS;
+    at(pathAt, () => setPath(true));
+    const passAt = pathAt + PATH_MS - 200;
+    at(passAt, () => setPass(true));
+    const countAt = passAt + PASS_MS;
+    at(countAt, () => {
+      const start = performance.now();
+      const total = figure.inr ?? 0;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / COUNT_MS);
+        setCounted(Math.round(total * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf.current = requestAnimationFrame(step);
+        else setCounted(null);
+      };
+      raf.current = requestAnimationFrame(step);
+    });
+    at(countAt + COUNT_MS, () => {
+      setChip(true);
+      setDone(true);
+    });
+    const onKey = () => finish();
+    window.addEventListener("keydown", onKey, { once: true });
     return () => {
-      window.clearInterval(typing);
-      timers.forEach((t) => window.clearTimeout(t));
+      timers.current.forEach((t) => window.clearTimeout(t));
+      cancelAnimationFrame(raf.current);
+      window.removeEventListener("keydown", onKey);
     };
-  }, [reduced, msg]);
+    // The animation runs once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const decision = run.decision;
-  const view = decision.status === "ok" ? describeOutcome(decision, lang, s, defaultRules) : null;
-  const p = s.result.pass;
-  const answer = view
-    ? view.passNote && view.passAmount
-      ? [`${p.refundPlus} ${view.passAmount}`, ...(view.passConditionShort ?? [])].join(" · ")
-      : boardLines(view).map((l) => (typeof l === "string" ? l : l.text)).join(" · ")
-    : s.result.title;
-  const from = codeForCity(run.form.from);
-  const to = codeForCity(run.form.to);
-  const start = [{ text: [HERO_FLIGHT, from, to, HERO_TIME].join(" ") }, { text: s.start.demo.cancelled, tone: "cancelled" as const }];
-  const startLabel = fill(s.start.demo.startLabel, { flight: HERO_FLIGHT, from, to, time: HERO_TIME });
+  if (!decision || !view || !figure) return null;
+  const f = run.form;
+  const amount = counted !== null && figure.template ? fill(figure.template, { amount: fmtRupees(counted) }) : figure.text;
 
-  let shown = 0;
   return (
-    <div className="hero-demo">
-      <figure className="hero-demo__msg">
+    <div className={`hero-demo${done ? " is-done" : ""}${chip ? " is-chip" : ""}`} onClick={() => !done && finish()}>
+      <figure className="hero-demo__sms">
         <figcaption className="hero-demo__label">{s.start.demo.label}</figcaption>
-        <blockquote className="hero-demo__text" lang="en" aria-label={msg}>
-          <span aria-hidden="true">
-            {parts.map((part, i) => {
-              const from0 = shown;
-              shown += part.text.length;
-              const visible = Math.max(0, Math.min(part.text.length, typed - from0));
-              const text = part.text.slice(0, visible);
-              if (!text) return null;
-              const marked = part.key !== null && read > part.key && visible === part.text.length;
-              return part.key === null ? (
-                <span key={i}>{text}</span>
+        <div className="hero-demo__bubble" aria-label={s.start.smsLabel}>
+          <p className="hero-demo__text">
+            {parts.map((p, i) =>
+              p.key === null ? (
+                <span key={i}>{p.text}</span>
               ) : (
-                <mark key={i} className={`hero-demo__key${marked ? " hero-demo__key--read" : ""}`}>
-                  {text}
+                <mark key={i} className={`hero-demo__key hero-demo__key--${KEY_TONES[p.key]}${segmentRank(parts, i) < read ? " is-read" : ""}`}>
+                  {p.text}
                 </mark>
-              );
-            })}
-            {typed < msg.length && <span className="hero-demo__caret" />}
-          </span>
-        </blockquote>
+              ),
+            )}
+          </p>
+        </div>
       </figure>
-      <Board
-        size="hero"
-        lines={done ? [answer] : start}
-        flipKey={done ? "answer" : "start"}
-        label={done ? fill(s.start.demo.endLabel, { answer }) : startLabel}
-        className="hero-demo__board"
-      />
-      <p className="visually-hidden" role="status">
-        {done ? fill(s.start.demo.endLabel, { answer }) : ""}
-      </p>
-      <div className="hero-demo__cta">
-        <button type="button" className="btn btn--primary btn--auto" onClick={() => navigate("/paste", { state: { prefill: true } })}>
-          {s.start.demo.tryIt}
-        </button>
-        <button type="button" className="btn btn--secondary btn--auto" onClick={() => navigate("/paste")}>
-          {s.start.demo.pasteYours}
-        </button>
+
+      <div className={`hero-demo__path${path ? " is-drawn" : ""}`} aria-hidden="true">
+        <svg viewBox="0 0 320 80" width="320" height="80" focusable="false">
+          <g className="hero-demo__trail">
+            <path d="M24 62 C 100 4, 220 4, 296 62" fill="none" stroke="var(--sky)" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 6" />
+          </g>
+          <circle cx="24" cy="62" r="5" fill="var(--sky)" />
+          <circle cx="296" cy="62" r="5" fill="var(--sky)" />
+        </svg>
+        <span className="hero-demo__code hero-demo__code--from">DEL</span>
+        <span className="hero-demo__code hero-demo__code--to">BOM</span>
+        <Plane className="hero-demo__plane" size={20} strokeWidth={1.75} />
+      </div>
+
+      <div className={`hero-demo__pass${pass ? " is-up" : ""}`}>
+        <Pass
+          label={s.start.demo.endLabel.replace("{answer}", figure.text)}
+          top={<PassTop flight={{ airline: f.airline, flight: f.flightNumber || HERO_FLIGHT, from: f.from, to: f.to, time: fmtTime(f.dep) }} status={statusText(decision, s, lang)} />}
+        >
+          <PassAmount view={view} amount={amount} />
+        </Pass>
       </div>
     </div>
   );
+}
+
+/** The position of segment `i` among the key words, in reading order. */
+function segmentRank(parts: { key: number | null }[], i: number): number {
+  let n = 0;
+  for (let k = 0; k < i; k++) if (parts[k]!.key !== null) n++;
+  return n;
 }

@@ -32,9 +32,21 @@ html[lang="hi"] .message {
 
 .src {
   text-decoration: underline;
-  text-decoration-color: var(--sodium);
+  text-decoration-color: var(--sky);
   text-decoration-thickness: 3px;
   text-underline-offset: 4px;
+}
+
+.src--coral {
+  text-decoration-color: var(--coral);
+}
+
+.src--ink {
+  text-decoration-color: var(--ink);
+}
+
+.src--lilac {
+  text-decoration-color: var(--lilac);
 }
 
 /* Field rows: label left in Haze, value right in 600, a hairline between rows. */
@@ -68,7 +80,9 @@ html[lang="hi"] .message {
   flex: 0 0 38%;
   max-width: 170px;
   min-height: var(--target);
-  color: var(--haze);
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-weight: 500;
 }
 
 .row__value {
@@ -127,13 +141,19 @@ html[lang="hi"] .message {
 }
 
 .row__input:hover {
-  border-color: var(--ink);
+  border-color: var(--muted);
 }
 
 .row__input:focus {
-  border-color: var(--ink);
-  outline: 3px solid var(--yellow);
+  border-color: var(--sky);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 0;
+}
+
+.row__explain {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
 }
 
 .row__input::placeholder {
@@ -216,6 +236,7 @@ select.row__input {
   justify-content: center;
   min-height: var(--target);
   padding: 0 var(--s-4);
+  background: var(--surface);
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
   font-weight: 600;
@@ -223,13 +244,13 @@ select.row__input {
 }
 
 .choice__input:checked + .choice__face {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--yellow);
+  background: var(--sky-tint);
+  border-color: var(--sky);
+  color: var(--sky);
 }
 
 .choice__input:focus-visible + .choice__face {
-  outline: 2px solid var(--night);
+  outline: 3px solid var(--sky);
   outline-offset: 2px;
 }
 
@@ -286,4 +307,20 @@ select.row__input {
 
 .when__text {
   font-weight: 600;
+}
+
+/* The "Add" chip in an empty value slot, and the value while it is being edited. */
+.chip--button {
+  min-height: 32px;
+  border: 0;
+  cursor: pointer;
+}
+
+.chip--button:hover {
+  text-decoration: underline;
+}
+
+.when--editing {
+  width: 100%;
+  justify-content: flex-end;
 }

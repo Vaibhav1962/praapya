@@ -65,70 +65,85 @@ export function Claim() {
 
   const addressNote = entry ? undefined : fill(c.unverifiedAirline, { airline: form.airline });
 
+  const copyBtn = (
+    <Button
+      type="button"
+      variant="secondary"
+      onClick={() => {
+        copyText(chosen.text).then(
+          () => {
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2000);
+          },
+          () => undefined,
+        );
+      }}
+    >
+      {c.copy}
+    </Button>
+  );
+
   return (
-    <main className="sheet">
+    <main className="sheet letterpage">
       <h1>{fill(c.title, { airline: form.airline })}</h1>
 
-      <section className="rows" aria-label={fill(c.title, { airline: form.airline })}>
-        <FieldRow label={c.to} note={addressNote}>
-          <span>{isPortal ? fill(c.openPortal, { airline: form.airline }) : fill(c.toValue, { airline: form.airline })}</span>
+      <section className="letterpage__fields" aria-label={fill(c.title, { airline: form.airline })}>
+        <FieldRow label={c.to} note={addressNote} stack>
+          <span className="letterpage__to">{isPortal ? fill(c.toPortal, { airline: form.airline }) : fill(c.toValue, { airline: form.airline })}</span>
         </FieldRow>
         <FieldRow label={c.pnrLabel} htmlFor="f-pnr" note={c.pnrNote} stack>
           <input id="f-pnr" className="row__input" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={8} value={pnr} onChange={(e) => setPnr(e.target.value)} placeholder={c.pnrPlaceholder} />
         </FieldRow>
-        <FieldRow label={c.nameLabel} htmlFor="f-name" needs={nameMissing ? c.nameNeeded : undefined}>
+        <FieldRow label={c.nameLabel} htmlFor="f-name" needs={nameMissing ? c.nameNeeded : undefined} stack>
           <input id="f-name" className="row__input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePlaceholder} />
         </FieldRow>
       </section>
 
-      <section aria-labelledby="letter-title">
-        <h2 id="letter-title" className="section-title">
+      <section aria-labelledby="letter-title" className="letterpage__letter">
+        <h2 id="letter-title" className="visually-hidden">
           {c.letterTitle}
         </h2>
         <LetterView text={chosen.text} check={chosen.check} usedStandard={chosen.usedStandard} />
       </section>
 
-      <div className="actions">
-        {isPortal && (
-          <>
-            <Button type="button" disabled={!canSend || !portalHref} aria-describedby={whyPortal ? "why-portal" : undefined} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
-              {fill(c.openPortal, { airline: form.airline })}
-            </Button>
-            {whyPortal && (
-              <p id="why-portal" className="small why">
-                {whyPortal}
-              </p>
-            )}
-            <p className="small">{c.portalNote}</p>
-            {care?.kind === "portal" && !care.portal_url && <p className="small">{fill(c.portalFallback, { airline: form.airline })}</p>}
-          </>
-        )}
-        <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} why={whyGmail ?? undefined} showAddress={false}>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              copyText(chosen.text).then(
-                () => {
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                },
-                () => undefined,
-              );
-            }}
-          >
-            {copied ? c.copied : c.copy}
+      <div className="letterpage__actions">
+        <div className="actions">
+          {isPortal ? (
+            <>
+              <Button type="button" disabled={!canSend || !portalHref} aria-describedby={whyPortal ? "why-portal" : undefined} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
+                {fill(c.openPortal, { airline: form.airline })}
+              </Button>
+              {copyBtn}
+              {whyPortal && (
+                <p id="why-portal" className="small why">
+                  {whyPortal}
+                </p>
+              )}
+              <p className="small">{c.portalNote}</p>
+              {care?.kind === "portal" && !care.portal_url && <p className="small">{fill(c.portalFallback, { airline: form.airline })}</p>}
+            </>
+          ) : (
+            <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} why={whyGmail ?? undefined} showAddress={false}>
+              {copyBtn}
+            </GmailOpen>
+          )}
+        </div>
+        <div className="actions">
+          <Button type="button" variant="secondary" disabled={!canSend} aria-describedby={whySent ? "why-sent" : undefined} onClick={recorded}>
+            {isPortal ? s.follow.iFiled : s.follow.iSent}
           </Button>
-        </GmailOpen>
-        <Button type="button" variant="secondary" disabled={!canSend} aria-describedby={whySent ? "why-sent" : undefined} onClick={recorded}>
-          {isPortal ? s.follow.iFiled : s.follow.iSent}
-        </Button>
-        {whySent && (
-          <p id="why-sent" className="small why">
-            {whySent}
-          </p>
-        )}
+          {whySent && (
+            <p id="why-sent" className="small why">
+              {whySent}
+            </p>
+          )}
+        </div>
       </div>
+      {copied && (
+        <div className="toast" role="status">
+          {c.copied}
+        </div>
+      )}
     </main>
   );
 }

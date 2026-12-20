@@ -7,7 +7,7 @@ import type { Strings } from "../strings/en";
 import { doNowSteps, type DoNowStep } from "./doNow";
 import { describeOutcome, type ResultView } from "./describe";
 import type { Form } from "./form";
-import { fill, fmtTime, type Lang } from "./format";
+import { fill, fmtShortDuration, fmtTime, type Lang } from "./format";
 import { codeForCity } from "./iata";
 import { laterEntitlements } from "./later";
 
@@ -40,6 +40,15 @@ export function statusOf(decision: Decision): StatusKey | null {
     case "denied_boarding":
       return "denied_boarding";
   }
+}
+
+/** "Cancelled", "Delayed 6h 30m", "Boarding denied": the status with its length, for the pass's chip and the boards. */
+export function statusText(decision: Decision, s: Strings, lang: Lang): string {
+  const key = statusOf(decision);
+  if (!key || decision.status !== "ok") return "";
+  const word = s.board.status[key];
+  const minutes = decision.derived.delayMinutes;
+  return key === "delayed" && typeof minutes === "number" && minutes > 0 ? `${word} ${fmtShortDuration(minutes, lang)}` : word;
 }
 
 /**

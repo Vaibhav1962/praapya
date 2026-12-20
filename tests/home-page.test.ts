@@ -34,48 +34,53 @@ describe("the hero sample message", () => {
 
 describe("the hero component", () => {
   const src = read("web/src/ui/HeroDemo.tsx");
-  it("labels the message as invented, types it, underlines key words in yellow, then flips the board, once", () => {
+  it("labels the message as invented, reads it with six coloured underlines 120 ms apart, draws the path, then raises the pass", () => {
     expect(en.start.demo.label).toBe("Sample message, invented for testing");
     expect(src).toContain("s.start.demo.label");
-    expect(src).toMatch(/setInterval/);
     expect(src).toContain("hero-demo__key");
-    expect(src).toMatch(/flipKey=\{done \? "answer" : "start"\}/);
-    expect(read("web/src/screens/start.css")).toMatch(/hero-demo__key--read \{\s*text-decoration-color: var\(--yellow\)/);
+    expect(src).toMatch(/120/);
+    expect(src).toMatch(/KEY_TONES/);
+    const css = read("web/src/screens/start.css");
+    expect(css).toMatch(/hero-demo__key--sky\.is-read/);
+    expect(css).toMatch(/hero-demo__key--coral\.is-read/);
+    expect(css).toMatch(/hero-demo__key--lilac\.is-read/);
   });
-  it("with reduced motion it starts at the end state", () => {
-    expect(src).toMatch(/useState\(reduced \? msg\.length : 0\)/);
+  it("is skippable, and with reduced motion it starts at the end state", () => {
+    expect(src).toMatch(/useState\(reduced \? keyCount : 0\)/);
     expect(src).toMatch(/useState\(reduced\)/);
     expect(src).toContain("prefersReducedMotion()");
+    expect(src).toMatch(/keydown/);
+    expect(src).toMatch(/skip/i);
   });
-  it("has the two buttons: Try it with this message (prefills the paste page) and Paste yours", () => {
-    expect(en.start.demo.tryIt).toBe("Try it with this message");
+  it("has the two buttons: Try it with a sample message (prefills the paste page) and Paste yours", () => {
+    expect(en.start.demo.tryIt).toBe("Try it with a sample message");
     expect(en.start.demo.pasteYours).toBe("Paste yours");
-    expect(src).toContain('navigate("/paste", { state: { prefill: true } })');
+    expect(read("web/src/screens/Start.tsx")).toContain('navigate("/paste", { state: { prefill: true } })');
   });
 });
 
 describe("the rest of the page", () => {
   const start = read("web/src/screens/Start.tsx");
-  it("is hero, proof, three steps, the one question, then Built on AWS, in that order", () => {
+  it("is hero, proof, what you can ask for, three steps, the one question, then Built on AWS, in that order", () => {
     const at = (s: string) => start.indexOf(s);
-    const order = [at("<HeroDemo"), at("PROOF_SOURCE_URL &&"), at("how__steps"), at("decide__branches"), at("<AwsDiagram")];
+    const order = [at("<HeroDemo"), at("PROOF_SOURCE_URL &&"), at("home-ask__card"), at('className="sec steps"'), at("decide__branches"), at("<AwsDiagram")];
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
-  it("shows the DGCA figure only with its source: no address is invented, and none is in the repository yet", () => {
-    expect(en.start.proof).toBe("In December 2025, DGCA counted over 10.4 lakh passengers hit by cancellations.");
+  it("shows the proof line only with its source: no address is invented, and none is in the repository yet", () => {
+    expect(en.start.proof).toBe("In December 2025, flight cancellations hit over 10.4 lakh passengers in India.");
+    expect(en.start.proofSource).toBe("DGCA data, reported by PTI");
     expect(read("web/src/lib/links.ts")).toContain("TODO");
     expect(PROOF_SOURCE_URL === "" || /^https:\/\//.test(PROOF_SOURCE_URL)).toBe(true);
   });
-  it("the diagram has Amplify, Lambda, Polly, DynamoDB, Step Functions, EventBridge Scheduler, CloudWatch and the empty box", () => {
+  it("the diagram has Amplify, Lambda, Polly, DynamoDB, Step Functions, EventBridge Scheduler and CloudWatch, and the browser decides without AI", () => {
     const d = read("web/src/ui/AwsDiagram.tsx");
     for (const n of ["AWS Amplify", "AWS Lambda", "Amazon Polly", "Amazon DynamoDB", "AWS Step Functions", "Amazon EventBridge Scheduler", "Amazon CloudWatch"]) expect(d, n).toContain(n);
-    expect(d).toContain("s.start.aws.noAi");
-    expect(en.start.aws.noAi).toBe("No AI model in the decision path");
+    expect(d).toContain("No AI model");
     expect(read("web/src/screens/HowItDecides.tsx")).toContain("<AwsDiagram describe");
     expect(Object.keys(hi.how.aws.diagram).sort()).toEqual(Object.keys(en.how.aws.diagram).sort());
   });
   it("the paste page has the sample link under the box", () => {
-    expect(en.start.useSample).toBe("Use the sample message");
+    expect(en.start.useSample).toBe("Use a sample message");
   });
 });

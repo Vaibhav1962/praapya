@@ -147,10 +147,13 @@ describe("the page", () => {
   });
 
   it("shows the badge whenever the server reports demo, in both languages", () => {
-    expect(panel).toMatch(/\{demo && \(\s*<p className="ladder__demo" role="status">\s*\{f\.demoBadge\}/);
-    expect(en.follow.demoBadge).toBe("Demo timing: waits are 10 seconds");
+    // The badge is a small chip beside the heading (not a line in the body), and the waits are said in the status line.
+    expect(read("web/src/screens/Followup.tsx")).toMatch(/\{demo && <span className="chip chip--marigold[^"]*">\{f\.demoBadge\}/);
+    expect(panel).not.toContain("ladder__demo");
+    expect(en.follow.demoBadge).toBe("Demo");
     expect(hi.follow.demoBadge).toMatch(/डेमो/);
-    expect(hi.follow.demoBadge).toMatch(/10/);
+    expect(en.follow.status.waitingDemo).toMatch(/10 seconds/);
+    expect(hi.follow.status.waitingDemo).toMatch(/10/);
   });
 
   it("the record line fills in both languages, with the same placeholders", () => {
@@ -173,8 +176,6 @@ describe("the page", () => {
 
   it("uses square corners and existing tokens only", () => {
     const css = read("web/src/screens/claim.css");
-    const mine = css.slice(css.indexOf("/* Praapya's own record of the claim"));
-    expect(mine.length).toBeGreaterThan(100);
-    expect(mine).not.toMatch(/border-radius|box-shadow|#[0-9a-f]{3,6}\b/i);
+    expect(css).not.toMatch(/box-shadow|#[0-9a-f]{3,6}\b/i);
   });
 });

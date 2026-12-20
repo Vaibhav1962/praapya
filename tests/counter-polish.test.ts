@@ -16,8 +16,11 @@ describe("the counter screen", () => {
     const bar = counter.slice(counter.indexOf('className="counter__bar"'), counter.indexOf("<article"));
     expect(bar).toContain("counter__play");
     expect(bar).toContain("s.card.playHindi");
-    expect(bar).toContain("s.card.stop");
+    expect(bar).toContain("s.card.playing");
+    expect(bar).toContain("s.card.preparingBtn");
+    expect(bar).toContain("Volume2");
     expect(bar.indexOf("lang-switch")).toBeLessThan(bar.indexOf("counter__play"));
+    expect(css).toMatch(/\.counter__bar \{[^}]*flex-wrap: nowrap;/); // one row at every width
     expect(css).toMatch(/\.counter__bar \{[^}]*position: sticky;[^}]*top: 0;/);
     // Not also below the card: one button, not two.
     expect(counter.slice(counter.indexOf("</article>")).match(/s\.card\.playHindi/g)).toBeNull();
@@ -26,12 +29,13 @@ describe("the counter screen", () => {
   it("it still never plays by itself", () => {
     expect(counter).not.toMatch(/speak\(speechLines\(card\)\)[\s\S]{0,40}useEffect/);
     expect(counter.match(/speech\.speak\(/g)?.length).toBe(1);
-    expect(counter).toMatch(/onClick=\{async \(\) => \{\s*if \(playing\)/);
+    expect(counter).toMatch(/onClick=\{async \(\) => \{\s*if \(playing \|\| preparing\)/);
   });
 
-  it("the amount's highlight covers the full text height, and more of it in Devanagari", () => {
+  it("the amount sits in a marigold fill block with ink text, and has more line height in Devanagari", () => {
     const big = css.slice(css.indexOf(".card__big {"), css.indexOf(".card--none .card__big"));
-    expect(big).toMatch(/background: var\(--sodium\);/);
+    expect(big).toMatch(/background: var\(--marigold-fill\);/);
+    expect(big).toMatch(/color: var\(--ink\);/);
     expect(big).not.toMatch(/linear-gradient/);
     expect(big).toMatch(/\.card__big\[lang="hi"\],\s*html\[lang="hi"\] \.card__big \{\s*line-height: 1\.75;/);
     expect(big).toMatch(/box-decoration-break: clone/);
@@ -60,8 +64,9 @@ describe("the stepper", () => {
 describe("the follow-up status line", () => {
   it("is not Deadline red: the date is a reminder Praapya set, and the page says the gaps are not legal deadlines", () => {
     const css = readFileSync("web/src/screens/claim.css", "utf8");
-    const rule = css.match(/\.ladder__step--waiting \.ladder__status \{[^}]*\}/)![0];
+    const rule = css.match(/\.ladder__status \{[^}]*\}/)![0];
     expect(rule).not.toContain("--deadline");
+    expect(rule).not.toContain("--coral");
     expect(en.follow.gapNote).toMatch(/not legal deadlines/);
   });
 });

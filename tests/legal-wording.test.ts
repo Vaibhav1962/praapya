@@ -32,7 +32,7 @@ describe("user-facing strings promise nothing", () => {
 });
 
 // The rules say X; you can ask for it. Never "owed", never "certain", never an entitlement stated as a fact about her case.
-const BANNED = [/\bowe[sd]?\b/i, /\bcertain(ly)?\b/i, /you will win/i, /\bguarantee[sd]?\b/i, /\bentitled to\b/i, /check what i am owed/i, /what you are owed so far/i];
+const BANNED = [/\bowe[sd]?\b/i, /\bwin(s|ning)?\b/i, /\bcertain(ly)?\b/i, /you will win/i, /\bguarantee[sd]?\b/i, /\bentitled to\b/i, /check what i am owed/i, /what you are owed so far/i];
 
 describe("no 'owed', 'certain', 'guaranteed' or 'entitled to' in what a person reads", () => {
   for (const [name, tree] of [["en", en], ["hi", hi]] as const) {
@@ -84,7 +84,7 @@ describe("page components and UI helpers do not use the banned words either (hom
     });
   }
   it("the home headline is the one asked for, in both languages", () => {
-    expect(en.start.heroTitle).toBe("Know what the rules say you can ask for");
+    expect(en.start.heroTitle).toBe("Flight cancelled? See what the rules let you ask for.");
     expect(hi.start.heroTitle).not.toMatch(/हक़/);
   });
   it("the replay section has one name everywhere", () => {

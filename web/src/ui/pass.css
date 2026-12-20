@@ -1,0 +1,245 @@
+/*
+  The boarding pass: white, radius 16, the only shadow in the app. A sky tint band on top with the flight, a dashed
+  perforation with a notch cut out of each side, then the stub with the amount. Colour here means something: the
+  amount is marigold (compensation), the condition lilac, the status coral, what is still open leaf.
+*/
+.pass {
+  display: grid;
+  min-width: 0;
+  background: var(--surface);
+  border-radius: var(--radius-pass);
+  box-shadow: var(--shadow-pass);
+}
+
+.pass__top {
+  display: grid;
+  gap: var(--s-3);
+  min-height: 120px;
+  align-content: center;
+  padding: var(--s-4) var(--s-5);
+  background: var(--sky-tint);
+  border-radius: var(--radius-pass) var(--radius-pass) 0 0;
+}
+
+.pass__id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+}
+
+.pass__flight {
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.pass__route {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  color: var(--sky);
+}
+
+.pass__city {
+  display: grid;
+  max-width: none;
+}
+
+.pass__city b {
+  font-family: var(--font-heading);
+  font-size: var(--t-h3);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.pass__city span {
+  font-size: var(--t-meta);
+  color: var(--muted);
+}
+
+.pass__time {
+  margin-left: auto;
+  max-width: none;
+  font-weight: 600;
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+/* The perforation: a dashed line with a 20px semicircle cut out of each side, in the colour of the page behind the pass. */
+.pass__perf {
+  position: relative;
+  height: 20px;
+  margin: 0;
+  background:
+    radial-gradient(circle at 0 50%, var(--canvas) 0 10px, transparent 10.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, var(--canvas) 0 10px, transparent 10.5px) right / 51% 100% no-repeat;
+}
+
+.pass__perf::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  border-top: 1px dashed var(--field-border);
+}
+
+.pass__stub {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-2) var(--s-5) var(--s-5);
+}
+
+.pass__sum {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+
+.pass__amount {
+  max-width: none;
+  font-family: var(--font-heading);
+  font-size: var(--t-amount);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--marigold);
+}
+
+html[lang="hi"] .pass__amount {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.pass__amount--none {
+  font-size: var(--t-h3);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.pass__cond {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  max-width: none;
+}
+
+.pass__why,
+.pass__still {
+  max-width: none;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.pass__still {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.pass__fare {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.pass__fare-label {
+  font-weight: 600;
+}
+
+.pass__fare .row__input {
+  width: 100%;
+}
+
+.pass__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.pass__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+  max-width: none;
+}
+
+.pass__legal {
+  max-width: none;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.pass__bar {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.pass__go {
+  width: 100%;
+}
+
+/* A smaller pass, for a list (a replayed passenger) and the confirm preview. */
+.pass--mini .pass__top {
+  min-height: 0;
+  padding: var(--s-3) var(--s-4);
+}
+
+.pass--mini .pass__flight,
+.pass--mini .pass__city b {
+  font-size: var(--t-lead);
+}
+
+.pass--mini .pass__stub {
+  padding: var(--s-1) var(--s-4) var(--s-4);
+  gap: var(--s-2);
+}
+
+.pass--mini .pass__amount {
+  font-size: var(--t-h3);
+}
+
+/* ---- Chips: 13px, 600, a tint with its deep colour, 4 by 10 ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--t-meta);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chip--sky {
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+.chip--marigold {
+  background: var(--marigold-tint);
+  color: var(--marigold);
+}
+
+.chip--leaf {
+  background: var(--leaf-tint);
+  color: var(--leaf);
+}
+
+.chip--lilac {
+  background: var(--lilac-tint);
+  color: var(--lilac);
+  white-space: normal;
+}
+
+.chip--coral {
+  background: var(--coral-tint);
+  color: var(--coral);
+}

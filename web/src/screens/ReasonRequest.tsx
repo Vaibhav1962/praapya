@@ -50,7 +50,7 @@ export function ReasonRequest() {
 
       <section className="rows" aria-label={fill(c.title, { airline: form.airline })}>
         <FieldRow label={claim.to} note={entry ? undefined : fill(claim.unverifiedAirline, { airline: form.airline })}>
-          <span>{isPortal ? fill(claim.openPortal, { airline: form.airline }) : fill(claim.toValue, { airline: form.airline })}</span>
+          <span>{isPortal ? fill(claim.toPortal, { airline: form.airline }) : fill(claim.toValue, { airline: form.airline })}</span>
         </FieldRow>
         <FieldRow label={claim.nameLabel} htmlFor="f-name" needs={!sample && nameMissing ? claim.nameNeeded : undefined}>
           <input id="f-name" className="row__input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={claim.namePlaceholder} />

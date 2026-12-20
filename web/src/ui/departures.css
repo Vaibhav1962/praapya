@@ -71,7 +71,7 @@
 .flap {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--tile) * 0.1);
+  gap: 2px;
   perspective: 400px;
 }
 
@@ -85,16 +85,16 @@
   place-items: center;
   min-width: var(--tile);
   height: calc(var(--tile) * 1.5);
-  background-color: var(--night-raised);
+  background-color: var(--board-tile);
   border-radius: 4px;
   background-image: linear-gradient(
     to bottom,
     transparent calc(50% - 0.5px),
-    var(--night-deep) calc(50% - 0.5px),
-    var(--night-deep) calc(50% + 0.5px),
+    var(--board-split) calc(50% - 0.5px),
+    var(--board-split) calc(50% + 0.5px),
     transparent calc(50% + 0.5px)
   );
-  color: var(--sodium);
+  color: var(--board-text);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: calc(var(--tile) * 1.05);
@@ -137,9 +137,9 @@
 
 .ticket__row {
   padding: var(--s-4);
-  background: var(--night-deep);
-  color: var(--sodium);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--board-bg);
+  color: var(--board-text);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .ticket__row:empty {

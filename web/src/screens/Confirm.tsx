@@ -1,15 +1,18 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { EventType } from "../../../rules";
 import { defaultRules } from "../../../rules";
-import { boardLines } from "../lib/boardLines";
+import { statusText } from "../lib/departures";
+import { passFigure } from "../lib/passFigure";
+import { prefersReducedMotion } from "../lib/flap";
 import { describeOutcome } from "../lib/describe";
-import { fill } from "../lib/format";
+import { fill, fmtRupees, fmtTime } from "../lib/format";
 import { evaluate, problems, timesProblem, type Form, type FormKey } from "../lib/form";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
-import { Board } from "../ui/Board";
+import { Pass, PassAmount, PassTop } from "../ui/Pass";
+import { EditValue } from "../ui/EditValue";
 import { Button } from "../ui/Button";
 import { Choice } from "../ui/Choice";
 import { DateTimeInput } from "../ui/DateTimeInput";
@@ -30,17 +33,19 @@ export function Confirm() {
   // "Enter your fare" on another screen lands here with the fare box focused.
   const focusFare = (location.state as { focus?: string } | null)?.focus === "fare";
   useEffect(() => {
-    if (focusFare) document.getElementById("f-fare")?.focus();
+    if (focusFare) document.getElementById("f-fare")?.click();
   }, [focusFare]);
   const { decision } = useEvaluation();
   const scope = scopeOf(form);
   const probs = useMemo(() => problems(decision, form), [decision, form]);
 
-  if (!parsed) return <Navigate to="/paste" replace />;
-
   // The live answer: the same view the result screen builds, from the same engine, as the fields change.
   const live = decision.status === "ok" ? describeOutcome(decision, lang, s, defaultRules) : null;
-  const liveLines = live ? boardLines(live) : [];
+  const figure = live && decision.status === "ok" ? passFigure(live, decision, s) : null;
+  // When the answer first appears the figure counts up from zero (instantly with reduced motion).
+  const counted = useCountUp(figure?.inr ?? null);
+
+  if (!parsed) return <Navigate to="/paste" replace />;
 
   const text = (key: FormKey) => (e: { target: { value: string } }) => setField(key, e.target.value as never);
   // A departure left empty because two dates or times could be it says so ("check this"), not only "we couldn't find it".
@@ -94,7 +99,7 @@ export function Confirm() {
           </p>
           <div className="suggest__buttons">
             {(form.event ? [form.event as EventType, ...eventKinds.filter((k) => k !== form.event)] : eventKinds).map((k, i) => (
-              <button key={k} type="button" className="chip" onClick={() => setField("event", k)}>
+              <button key={k} type="button" className="btn btn--secondary btn--small btn--auto" onClick={() => setField("event", k)}>
                 {form.event ? fill(i === 0 ? c.suggest.yes : c.suggest.other, { event: c.events[k] }) : c.events[k]}
               </button>
             ))}
@@ -112,24 +117,30 @@ export function Confirm() {
 
       <section aria-label={c.title} className="rows">
         <FieldRow label={c.event} htmlFor="f-event" {...row("event")}>
-          <select id="f-event" className="row__input" value={form.event} onChange={text("event")}>
-            <option value="">{c.add}</option>
-            {(["cancellation", "delay", "denied_boarding"] as EventType[]).map((e) => (
-              <option key={e} value={e}>
-                {c.events[e]}
-              </option>
-            ))}
-          </select>
+          <EditValue id="f-event" display={form.event ? c.events[form.event as EventType] : ""}>
+            <select id="f-event" className="row__input" value={form.event} onChange={text("event")}>
+              <option value="">{c.add}</option>
+              {(["cancellation", "delay", "denied_boarding"] as EventType[]).map((e) => (
+                <option key={e} value={e}>
+                  {c.events[e]}
+                </option>
+              ))}
+            </select>
+          </EditValue>
         </FieldRow>
 
         <FieldRow label={c.flight} htmlFor="f-airline" {...row("flightNumber")} needs={needs("airline") ?? needs("flightNumber")}>
-          <input id="f-airline" className="row__input row__input--short" aria-label={c.airlineLabel} value={form.airline} onChange={text("airline")} placeholder={c.add} />
-          <input id="f-number" className="row__input row__input--short" aria-label={c.flightNumberLabel} value={form.flightNumber} onChange={text("flightNumber")} placeholder={c.add} />
+          <EditValue id="f-airline" display={[form.airline, form.flightNumber].filter(Boolean).join(" ")}>
+            <input id="f-airline" className="row__input row__input--short" aria-label={c.airlineLabel} value={form.airline} onChange={text("airline")} placeholder={c.airlineLabel} />
+            <input id="f-number" className="row__input row__input--short" aria-label={c.flightNumberLabel} value={form.flightNumber} onChange={text("flightNumber")} placeholder={c.flightNumberLabel} />
+          </EditValue>
         </FieldRow>
 
         <FieldRow label={c.route} htmlFor="f-from" tag={sources.from}>
-          <input id="f-from" className="row__input row__input--short" aria-label={c.fromLabel} value={form.from} onChange={text("from")} placeholder={c.fromLabel} />
-          <input id="f-to" className="row__input row__input--short" aria-label={c.toLabel} value={form.to} onChange={text("to")} placeholder={c.toLabel} />
+          <EditValue id="f-from" display={form.from && form.to ? `${form.from} – ${form.to}` : form.from || form.to}>
+            <input id="f-from" className="row__input row__input--short" aria-label={c.fromLabel} value={form.from} onChange={text("from")} placeholder={c.fromLabel} />
+            <input id="f-to" className="row__input row__input--short" aria-label={c.toLabel} value={form.to} onChange={text("to")} placeholder={c.toLabel} />
+          </EditValue>
         </FieldRow>
 
         <FieldRow label={c.dep} htmlFor="f-dep" {...row("dep")}>
@@ -146,7 +157,9 @@ export function Confirm() {
               <DateTimeInput id="f-told" value={form.told} onChange={(v) => setField("told", v)} />
             </FieldRow>
             <FieldRow label={c.reason} htmlFor="f-reason" tag={sources.reason}>
-              <input id="f-reason" className="row__input row__input--text" value={form.reason} onChange={text("reason")} placeholder={c.reasonPlaceholder} />
+              <EditValue id="f-reason" display={form.reason}>
+                <input id="f-reason" className="row__input row__input--text" value={form.reason} onChange={text("reason")} placeholder={c.reasonPlaceholder} />
+              </EditValue>
             </FieldRow>
             <FieldRow label={c.contact} labelId="l-contact" stack tag={sources.contact} error={error("contact")}>
               <Choice<YesNo> labelId="l-contact" value={form.contact} options={yesNo} onChange={(v) => setField("contact", v)} />
@@ -160,7 +173,9 @@ export function Confirm() {
               <DateTimeInput id="f-delayed" value={form.delayed} onChange={(v) => setField("delayed", v)} />
             </FieldRow>
             <FieldRow label={c.reason} htmlFor="f-reason" tag={sources.reason}>
-              <input id="f-reason" className="row__input row__input--text" value={form.reason} onChange={text("reason")} placeholder={c.reasonPlaceholder} />
+              <EditValue id="f-reason" display={form.reason}>
+                <input id="f-reason" className="row__input row__input--text" value={form.reason} onChange={text("reason")} placeholder={c.reasonPlaceholder} />
+              </EditValue>
             </FieldRow>
             <FieldRow label={c.checkedIn} labelId="l-checked" stack tag={sources.checkedIn} note={c.hints.checkedIn}>
               <Choice<YesNo> labelId="l-checked" value={form.checkedIn} options={yesNo} onChange={(v) => setField("checkedIn", v)} />
@@ -208,7 +223,9 @@ export function Confirm() {
         )}
 
         <FieldRow label={c.fare} htmlFor="f-fare" tag={sources.fare} note={c.hints.fare} error={error("fare")}>
-          <input id="f-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={text("fare")} placeholder={c.farePlaceholder} />
+          <EditValue id="f-fare" display={form.fare ? `₹${form.fare}` : ""}>
+            <input id="f-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={text("fare")} placeholder={c.farePlaceholder} />
+          </EditValue>
         </FieldRow>
       </section>
 
@@ -220,29 +237,39 @@ export function Confirm() {
         </h2>
         {!scope.inScope ? (
           <ScopeNotice scope={scope} from={form.from} to={form.to} airline={form.airline} />
-        ) : live ? (
-          <>
-            <Board variant="dark" size="card" lines={liveLines} flipKey={liveLines.join("|")} />
-            {(live.passNote ?? live.noCashNote) && <p className="confirm__why">{live.passNote ?? live.noCashNote}</p>}
-            {live.passCap && (
-              <button type="button" className="link-action confirm__fare" onClick={() => document.getElementById("f-fare")?.focus()}>
+        ) : (
+          <Pass
+            className="pass--mini"
+            top={
+              <PassTop
+                level={3}
+                flight={{ airline: form.airline, flight: form.flightNumber.trim() || form.airline.trim(), from: form.from, to: form.to, time: fmtTime(form.dep) }}
+                status={live && decision.status === "ok" ? statusText(decision, s, lang) : form.event ? c.events[form.event as EventType] : ""}
+              />
+            }
+          >
+            {live && figure ? (
+              <PassAmount view={live} amount={counted !== null && figure.template ? fill(figure.template, { amount: fmtRupees(counted) }) : figure.text} />
+            ) : todo.length > 0 ? (
+              <div className="confirm__waiting">
+                <p className="confirm__left">{todo.length === 1 ? c.left.one : fill(c.left.many, { n: todo.length })}</p>
+                <ul>
+                  {todo.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="confirm__waiting">{c.liveWaiting}</p>
+            )}
+            {live?.passCap && (
+              <button type="button" className="link-action confirm__fare" onClick={() => document.getElementById("f-fare")?.click()}>
                 {s.result.enterFare}
               </button>
             )}
-          </>
-        ) : todo.length > 0 ? (
-          <div className="confirm__waiting">
-            <p className="confirm__left">{todo.length === 1 ? c.left.one : fill(c.left.many, { n: todo.length })}</p>
-            <ul>
-              {todo.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p className="confirm__waiting">{c.liveWaiting}</p>
+          </Pass>
         )}
-        <Button type="button" disabled={decision.status !== "ok" && scope.inScope} aria-describedby={decision.status !== "ok" && scope.inScope ? "submit-note" : undefined} onClick={() => navigate("/result", { state: { from: "flip" } })}>
+        <Button type="button" disabled={decision.status !== "ok" && scope.inScope} aria-describedby={decision.status !== "ok" && scope.inScope ? "submit-note" : undefined} onClick={() => navigate("/result")}>
           {scope.inScope ? c.submit : s.scope.seeNotice}
         </Button>
         {decision.status !== "ok" && scope.inScope && <p id="submit-note" className="small submit-note">{c.missingCount}</p>}
@@ -251,4 +278,33 @@ export function Confirm() {
       <p className="small">{s.disclaimer}</p>
     </main>
   );
+}
+
+/** Counts a figure up from zero when it first appears or changes. `null` while there is no figure. */
+function useCountUp(target: number | null, ms = 700): number | null {
+  const [value, setValue] = useState<number | null>(target);
+  const done = useRef<number | null>(null);
+  useEffect(() => {
+    if (target === null) {
+      done.current = null;
+      setValue(null);
+      return;
+    }
+    if (done.current === target) return;
+    done.current = target;
+    if (prefersReducedMotion()) {
+      setValue(target);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / ms);
+      setValue(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return value;
 }

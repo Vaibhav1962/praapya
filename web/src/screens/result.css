@@ -1,11 +1,7 @@
 /*
-  The result page, in the order of the passenger's questions: the board, then what to do right now, what she can ask
-  for, and her claim. Wide (1024 px and up): the board across the top, under it a main column and a sticky "Your claim"
-  card. Phone: one column in the same order, and the claim's amount and button become a bar at the bottom of the screen.
-
-  Four type sizes: the amount (--t-amount), headings and row titles (--t-section), body (--t-body) and small (--t-small:
-  chips, hints, the legal line). One card style: one radius, one shadow. One divider: a hairline. No box inside a box.
-  The departures board is the only decorative thing on the page.
+  The result page: the title, then a main column (right now, what she can ask for, good to know, details) and the
+  boarding pass beside it, sticky on a wide screen. On a phone the pass opens the page and its amount and button
+  become a bar at the bottom. Cards are white with a 1px line and no shadow; the pass is the one shadow (ui/pass.css).
 */
 .res {
   --bar: 0px;
@@ -18,18 +14,11 @@ html[lang="hi"] .res {
   line-height: var(--lh-body-hi);
 }
 
-.res p,
-.res li,
-.res label,
-.res input,
-.res button,
-.res summary,
-.res a {
-  font-size: inherit;
+.res-title {
+  max-width: 30ch;
 }
 
 .res .small,
-.res .res-chip,
 .res .proof__head,
 .res .proof__meta,
 .res .fold__answer,
@@ -42,20 +31,29 @@ html[lang="hi"] .res {
 .res-row__title,
 .res-callout__title {
   font-family: var(--font-body);
-  font-size: var(--t-section);
-  font-weight: 700;
+  font-size: var(--t-body);
+  font-weight: 600;
   line-height: var(--lh-head);
+}
+
+.res-h {
+  font-family: var(--font-heading);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 html[lang="hi"] .res-h,
 html[lang="hi"] .res-row__title,
 html[lang="hi"] .res-callout__title {
   line-height: var(--lh-head-hi);
+  letter-spacing: 0;
 }
 
-/* ---- One card style ---- */
+/* ---- One card style: white, 1px line, no shadow ---- */
 .res-card {
-  background: var(--white);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
 }
 
@@ -68,14 +66,14 @@ html[lang="hi"] .res-callout__title {
 
 .res-main {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-6);
   min-width: 0;
 }
 
 @media (min-width: 1024px) {
   .res-cols {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: var(--s-6);
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--s-7);
   }
   .pass {
     position: sticky;
@@ -90,29 +88,14 @@ html[lang="hi"] .res-callout__title {
   justify-items: start;
 }
 
-.res-now__counter {
-  width: 100%;
-}
-
-@media (min-width: 640px) {
-  .res-now__counter {
-    width: auto;
-  }
-}
-
-.res-now__reason {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-1) var(--s-2);
-}
-
 .res-callout {
   display: grid;
   gap: var(--s-2);
   padding: var(--s-4) var(--s-5);
   max-width: 60ch;
+  background: var(--lilac-tint);
+  border-color: var(--lilac-tint);
+  color: var(--ink);
 }
 
 .res-callout p {
@@ -121,6 +104,7 @@ html[lang="hi"] .res-callout__title {
 
 .res-callout__title {
   margin: 0;
+  color: var(--lilac);
 }
 
 .res-callout__src {
@@ -134,23 +118,14 @@ html[lang="hi"] .res-callout__title {
 .res-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: var(--target);
-  min-height: var(--target);
+  min-height: 40px;
   font-weight: 600;
-  color: var(--night);
-  text-decoration: underline;
+  color: var(--sky);
   text-underline-offset: 3px;
 }
 
-.res-chip {
-  display: inline-block;
-  padding: 2px var(--s-2);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--night);
+.res-link:hover {
+  text-decoration: underline;
 }
 
 /* ---- What you can ask for ---- */
@@ -169,18 +144,29 @@ html[lang="hi"] .res-callout__title {
   list-style: none;
 }
 
+.res-row {
+  animation: row-in var(--dur-enter) var(--ease-out) both;
+  animation-delay: var(--stagger, 0ms);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
 .res-row + .res-row {
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--line);
 }
 
 .res-row__tap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "text go";
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-4);
   width: 100%;
-  min-height: var(--target);
+  min-height: 72px;
   padding: var(--s-4) var(--s-5);
   background: none;
   border: 0;
@@ -191,59 +177,118 @@ html[lang="hi"] .res-callout__title {
   cursor: pointer;
 }
 
-.res-row__tap:focus-visible,
-.res-link:focus-visible,
-.res-todo__row:focus-visible,
-.pass__go:focus-visible {
-  outline: 3px solid var(--night);
-  outline-offset: 2px;
+/* The icon square carries the entitlement's colour; the colour follows the entitlement everywhere. */
+.res-row__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+.res-row--marigold .res-row__icon {
+  background: var(--marigold-tint);
+  color: var(--marigold);
+}
+
+.res-row--leaf .res-row__icon {
+  background: var(--leaf-tint);
+  color: var(--leaf);
 }
 
 .res-row__text {
-  grid-area: text;
   display: grid;
+  justify-items: start;
   gap: var(--s-1);
 }
 
 .res-row__when {
-  color: var(--haze);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-small);
 }
 
 .res-row__go {
-  grid-area: go;
   display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--sky);
 }
 
-.res-row__tap > .res-chip {
-  grid-area: chip;
+.res-row__show {
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.res-row__chev {
+  flex: none;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.res-row__tap[aria-expanded="true"] .res-row__chev {
+  transform: rotate(180deg);
 }
 
 @media (max-width: 639px) {
   .res-row__tap {
+    grid-template-columns: 44px minmax(0, 1fr);
     padding-inline: var(--s-4);
   }
-  .res-rows .proof,
-  .res-row__cite {
-    padding-inline: var(--s-4);
+  .res-row__go {
+    grid-column: 2;
   }
 }
 
-/* "Show rule": the words and a chevron, so a row says what tapping it does. */
-.res-row__go {
-  align-items: center;
+/* The clause opens by growing from zero height, 200ms. Closed, it is inert, so nothing in it is focused or read. */
+.res-row__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-ui) var(--ease-out);
+}
+
+.res-row__panel--open {
+  grid-template-rows: 1fr;
+}
+
+.res-row__panel-in {
+  display: grid;
   gap: var(--s-2);
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: var(--s-5);
 }
 
-.res-row__show {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.res-row__panel--open .res-row__panel-in {
+  padding-bottom: var(--s-4);
+}
+
+.res-row__cite {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
   font-weight: 600;
 }
 
-/* The clause number sits with the rule it names, not on the row. */
-.res-row__cite {
+/* The clause is a 15px quote with a 3px left border in the entitlement's deep colour. */
+.res-row .proof {
   margin: 0;
-  padding: 0 var(--s-5) var(--s-2);
+  padding: 0 0 0 var(--s-4);
+  background: none;
+  border-left: 3px solid var(--sky);
+  border-radius: 0;
+  font-size: var(--t-small);
+}
+
+.res-row--marigold .proof {
+  border-left-color: var(--marigold);
+}
+
+.res-row--leaf .proof {
+  border-left-color: var(--leaf);
 }
 
 /* "Right now": one list, one row style, for the counter card and for the reason in writing. */
@@ -252,11 +297,10 @@ html[lang="hi"] .res-callout__title {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border);
 }
 
 .res-todo li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 
 .res-todo__row {
@@ -265,11 +309,11 @@ html[lang="hi"] .res-callout__title {
   justify-content: space-between;
   gap: var(--s-3);
   width: 100%;
-  min-height: var(--target);
+  min-height: 72px;
   padding: var(--s-4) var(--s-5);
   background: none;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -282,28 +326,6 @@ html[lang="hi"] .res-callout__title {
   text-underline-offset: 3px;
 }
 
-.res-row__chev {
-  flex: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .res-row__chev {
-    transition: transform 150ms ease-out;
-  }
-}
-
-.res-row__tap[aria-expanded="true"] .res-row__chev {
-  transform: rotate(180deg);
-}
-
-/* The clause under a row: the row's card is the only box, so the clause has none of its own. */
-.res-rows .proof {
-  margin: 0;
-  padding: 0 var(--s-5) var(--s-4);
-  background: none;
-  border-radius: 0;
-}
-
 .res-good {
   display: grid;
   gap: var(--s-3);
@@ -312,140 +334,16 @@ html[lang="hi"] .res-callout__title {
   list-style: none;
 }
 
-/* ---- Your claim: a boarding pass. The dark half has the flight; a perforated edge; the stub has the amount, the condition and the letter button ---- */
-.pass {
-  display: grid;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.pass__top {
-  padding: var(--s-4) var(--s-5);
-  background: var(--ink);
-  color: var(--yellow);
-}
-
-.pass__top:empty {
-  display: none;
-}
-
-/* The perforated edge: a dashed line with a notch cut out of each side. */
-.pass__perf {
-  position: relative;
-  height: 0;
-  border-top: 1px dashed var(--ink);
-  margin-inline: var(--s-4);
-}
-
-.pass__perf::before,
-.pass__perf::after {
-  content: "";
-  position: absolute;
-  top: -13px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 1px solid var(--border);
-}
-
-.pass__perf::before {
-  left: calc(var(--s-4) * -1 - 13px);
-}
-
-.pass__perf::after {
-  right: calc(var(--s-4) * -1 - 13px);
-}
-
-.pass__stub {
-  display: grid;
-  gap: var(--s-4);
-  padding: var(--s-5);
-}
-
-.pass__sum {
-  display: grid;
-  gap: var(--s-1);
-}
-
-.pass__label {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--t-section);
-}
-
-.res .pass__amount {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--t-amount);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-html[lang="hi"] .res .pass__amount {
-  line-height: 1.5;
-}
-
-.pass__when {
-  margin: 0;
-  color: var(--muted);
-}
-
-.pass__fare {
-  display: grid;
-  gap: var(--s-1);
-}
-
-.pass__fare-label {
-  font-weight: 700;
-}
-
-.pass__fare .row__input {
-  width: 100%;
-  font-size: var(--t-body);
-}
-
-.pass__hint {
-  margin: 0;
-  color: var(--muted);
-}
-
-.pass__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s-4);
-  margin: 0;
-}
-
-.pass__legal {
-  margin: 0;
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-}
-
-.res .pass__hint,
-.res .pass__legal {
-  font-size: var(--t-small);
-}
-
-.pass__bar {
-  display: grid;
-  gap: var(--s-4);
-}
-
-.pass__go {
-  width: 100%;
-}
-
-/* On a phone the pass opens the page, and its amount and button are a bar at the bottom of the screen. */
+/* ---- The pass on this page ---- */
 @media (max-width: 1023px) {
   .res {
-    padding-bottom: 168px;
+    padding-bottom: 200px;
   }
+  /* The pass is the first thing on a phone, above the lists. */
+  .res-cols .pass {
+    order: -1;
+  }
+  /* Its amount and button are a bar at the bottom of the screen, with the amount and its condition beside the button. */
   .pass__bar {
     position: fixed;
     z-index: 20;
@@ -455,27 +353,19 @@ html[lang="hi"] .res .pass__amount {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--s-2) var(--s-3);
-    padding: var(--s-3) var(--s-4);
+    padding: var(--s-3) var(--s-5);
     background: var(--surface);
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
   }
-  .pass__label {
+  .pass__bar .pass__amount {
+    font-size: var(--t-lead);
+  }
+  .pass__bar .pass__why,
+  .pass__bar .pass__still {
     display: none;
-  }
-  .res .pass__amount {
-    font-family: var(--font-body);
-    font-size: var(--t-section);
-    line-height: var(--lh-head);
-  }
-  html[lang="hi"] .res .pass__amount {
-    line-height: var(--lh-head-hi);
   }
   .pass__go {
     width: auto;
     min-width: 132px;
-  }
-  /* The pass is the first thing on a phone, above the lists. */
-  .res-cols .pass {
-    order: -1;
   }
 }

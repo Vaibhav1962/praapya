@@ -12,6 +12,8 @@ interface Props {
   needs?: string;
   /** A hint that is always shown. */
   note?: string;
+  /** An explanation shown above the field, between the label and the value. */
+  explain?: string;
   /** Something is wrong with the value. */
   error?: string;
   stack?: boolean;
@@ -19,7 +21,7 @@ interface Props {
 }
 
 /** Label left in Haze, value right in 600 weight, a hairline between rows, source tag after the value. */
-export function FieldRow({ label, htmlFor, labelId, tag, needs, note, error, stack, children }: Props) {
+export function FieldRow({ label, htmlFor, labelId, tag, needs, note, explain, error, stack, children }: Props) {
   return (
     <div className={`row${stack ? " row--stack" : ""}`}>
       <div className="row__line">
@@ -32,6 +34,7 @@ export function FieldRow({ label, htmlFor, labelId, tag, needs, note, error, sta
             {label}
           </span>
         )}
+        {explain && <p className="row__explain">{explain}</p>}
         <div className="row__value">
           {children}
           {/* Where a value came from is said once, in the legend above the fields; a screen reader still gets it for each row. */}
