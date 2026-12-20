@@ -93,7 +93,6 @@
   background: var(--white);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-soft);
 }
 
 .lang-switch__opt {
@@ -154,7 +153,7 @@
   border: 1.5px solid var(--hairline-strong);
   border-radius: 50%;
   background: var(--white);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1;
 }
@@ -233,60 +232,46 @@
   color: var(--sodium) !important;
 }
 
-/* ---- Buttons: pills. Sodium for the main action, an outline for the others ---- */
+/* ---- Buttons. Primary: ink with yellow text. Secondary: a 1px ink outline. Tertiary: an underlined link (.link-action). One style per role, 48px tall ---- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   width: 100%;
-  min-height: 50px;
-  padding: var(--s-3) var(--s-5);
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--night);
+  min-height: var(--button-h);
+  padding: var(--s-2) var(--s-5);
+  border-radius: var(--radius);
+  border: 1px solid var(--ink);
   font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-/* The main action is the ink; the orange one marks the step that moves the claim on. */
-.btn--primary {
-  box-shadow: var(--shadow-soft);
-  background: var(--night);
-  border-color: var(--night);
-  color: var(--paper);
-}
-
-.btn--accent {
-  box-shadow: var(--shadow-soft);
-  background: var(--sodium);
-  border-color: var(--sodium);
-  color: var(--night);
+.btn--primary,
+.btn--accent,
+.btn--dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--yellow);
 }
 
 .btn--secondary {
-  background: var(--white);
-  border-color: var(--hairline-strong);
-  color: var(--night);
-}
-
-.btn--dark {
-  background: var(--night);
-  border-color: var(--night);
-  color: var(--paper);
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .btn:hover:not(:disabled) {
-  filter: brightness(0.96);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.btn:disabled {
-  background: transparent;
-  border-color: var(--hairline);
-  box-shadow: none;
-  color: var(--night);
-  opacity: 0.5;
+/* A button that is off is dimmed, never hidden or washed out: the words stay readable, and the reason sits next to it. */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -318,9 +303,9 @@
   display: block;
   width: 100%;
   padding: var(--s-4);
-  background: var(--paper);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
   line-height: 1.55;
 }
 
@@ -330,7 +315,9 @@
 }
 
 .field-text:focus {
-  border-color: var(--hairline-strong);
+  border-color: var(--ink);
+  outline: 3px solid var(--yellow);
+  outline-offset: 0;
 }
 
 textarea.field-text {

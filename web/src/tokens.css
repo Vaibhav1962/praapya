@@ -1,69 +1,79 @@
 /*
-  Praapya design tokens: the only place a colour, size or space is defined.
+  Praapya design tokens: the one place a colour, size, space or shape is defined.
 
-  This is the "Praapya - Desktop" design, second version (made in Claude Design): a warm cream page, a
-  near-black ink, one orange accent, Inter for everything (Mukta fills in the Devanagari that Inter has
-  no glyphs for), rounded corners and soft shadows. The departure board and the counter card stay dark.
-  The names are the build book's; the values are the new design's.
-
-  Haze and Verified are for the cream page and cards only. Deadline is for dates and deadlines only.
-  Sodium text is used on the dark ink only (it is too light for text on cream); on cream it is a fill,
-  an underline or a ring, and text that must be orange uses Sodium-ink.
+  Signage: ink on paper, with one accent, signage yellow. Green says "checked against DGCA" and nothing else. Red is
+  the board's CANCELLED status and nothing else. Every text colour is at least 4.5 to 1 on the surface it sits on.
+  One corner radius (10px), no shadows, surfaces are white with a 1px border. The departure board is dark ink with
+  yellow letters on every page.
 */
 :root {
-  --fog: #ebe4d6; /* a quiet fill: tags, the unfilled bar, a track */
-  --paper: #f5f0e8; /* the page */
-  --white: #fcfaf5; /* cards and the letter sheet */
-  --night: #1d1b17; /* text, the board, the counter */
-  --night-deep: #1d1b17; /* the departure board */
-  --night-raised: #2d2a24; /* a board tile, a raised panel on the ink */
-  --night-soft: #1d1b17; /* the lowest part of a dark band */
-  --haze: #665f55; /* secondary text, on cream and cards: at least 4.5 to 1 on every one of them (the audit holds this) */
-  --haze-on-night: #b9b1a3; /* secondary text on the ink */
-  --sodium: #f0a033; /* what you're owed, the one accent */
-  --sodium-ink: #94560a; /* orange text on cream: para tags, the amount line, a highlight */
-  --verified: #2e7a58; /* checked by rules, on cream and cards */
-  --deadline: #b3432b; /* dates and deadlines only */
+  /* The palette. */
+  --ink: #101820;
+  --yellow: #ffc72c; /* the only accent: fills, underlines and a ring; text on yellow is ink, and yellow text is only ever on ink */
+  --paper: #f7f7f4; /* the page */
+  --surface: #ffffff; /* cards, fields, the letter sheet */
+  --rule-green: #1e7b4f; /* only for "checked against DGCA" */
+  --cancel-red: #c8372d; /* only for the board's CANCELLED status */
+  --muted: #5b636b; /* secondary text */
+  --border: #e3e4e0; /* the 1px edge of a surface */
+  --field-border: #8a9096; /* the edge of a field and a ghost button: 3 to 1 against white, so a control is visible */
+  --ink-raised: #1b2630; /* a board tile on the ink */
+  --muted-on-ink: #b4bcc4; /* secondary text on the ink: 9 to 1 */
 
-  --hairline: color-mix(in srgb, var(--night) 12%, transparent);
-  --hairline-strong: color-mix(in srgb, var(--night) 24%, transparent);
-  --hairline-on-night: color-mix(in srgb, var(--paper) 18%, transparent);
-  --sodium-wash: color-mix(in srgb, var(--sodium) 22%, transparent);
-  --haze-wash: color-mix(in srgb, var(--haze) 24%, transparent);
-  --paper-wash: color-mix(in srgb, var(--night) 4%, var(--paper));
+  /* The names the stylesheets already use point at the palette above. */
+  --night: var(--ink);
+  --night-deep: var(--ink);
+  --night-raised: var(--ink-raised);
+  --night-soft: var(--ink);
+  --white: var(--surface);
+  --fog: var(--border);
+  --haze: var(--muted);
+  --haze-on-night: var(--muted-on-ink);
+  --sodium: var(--yellow);
+  --sodium-ink: var(--ink);
+  --verified: var(--rule-green);
+  --deadline: var(--ink);
+
+  --hairline: var(--border);
+  --hairline-strong: var(--field-border);
+  --hairline-on-night: rgb(247 247 244 / 0.2);
+  --sodium-wash: rgb(255 199 44 / 0.35);
+  --haze-wash: var(--border);
+  --paper-wash: var(--paper);
 
   --hero-gradient: none;
 
-  --font-heading: "Inter Variable", "Inter", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Archivo Variable", "Archivo", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter Variable", "Inter", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --heading-width: 87.5; /* Archivo's semi-condensed width */
 
-  /* Type scale, mobile first. Martel for headings and every rupee amount; Mukta for the rest. */
-  --t-title: 28px; /* Inter 800 */
-  --t-title-wide: 38px;
-  --t-display: 56px; /* the hero promise, desktop */
+  /* Type scale, mobile first. Nothing is under 14px except the board's own tiles, which are never smaller than 14px type either. */
+  --t-title: 30px;
+  --t-title-wide: 40px;
+  --t-display: 56px;
   --t-display-small: 34px;
-  --t-amount: clamp(34px, 9.4vw, 40px); /* Martel 900 */
+  --t-amount: clamp(34px, 9.4vw, 40px);
   --t-headline: 26px;
-  --t-section: 17px; /* Martel 700 */
-  --t-body: 15px; /* Mukta 400 */
-  --t-lead: 17px;
-  --t-small: 13px;
-  --t-tag: 11px;
-  --t-letter: 15px; /* Martel 400: a letter reads as a document */
-  --t-card-hi: 26px; /* counter card, primary language, Martel 800 */
-  --t-card-en: 17px;
+  --t-section: 20px;
+  --t-body: 16px;
+  --t-lead: 18px;
+  --t-small: 14px;
+  --t-tag: 14px;
+  --t-letter: 16px;
+  --t-card-hi: 26px;
+  --t-card-en: 18px;
   --t-card-label: 14px;
   --t-card-amount: 40px;
-  --t-card-amount-en: 20px;
+  --t-card-amount-en: 22px;
   --t-card-tail-hi: 19px;
-  --t-card-tail-en: 15px;
+  --t-card-tail-en: 16px;
   --t-stub-flight: 16px;
   --t-wordmark: 22px;
-  --t-tile: 18px; /* a character on the departure board */
+  --t-tile: 18px;
 
-  --lh-body: 1.55;
+  --lh-body: 1.5;
   --lh-body-hi: 1.75;
-  --lh-head: 1.25;
+  --lh-head: 1.2;
   --lh-head-hi: 1.45;
   --lh-letter: 1.7;
 
@@ -77,15 +87,16 @@
   --s-7: 48px;
   --s-8: 72px;
 
-  /* Rounded corners and soft shadows: a card is 20px, a control a pill, a small tag 8px. */
+  /* One corner. No shadows. */
   --radius: 10px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
-  --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgb(29 27 23 / 0.06), 0 18px 36px -18px rgb(29 27 23 / 0.28);
-  --shadow-soft: 0 1px 2px rgb(29 27 23 / 0.05), 0 8px 20px -12px rgb(29 27 23 / 0.22);
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-pill: 10px;
+  --shadow-card: none;
+  --shadow-soft: none;
+  --button-h: 48px;
   --column: 440px;
   --wide: 1100px;
   --measure: 68ch;
-  --target: 44px;
+  --target: 48px;
 }

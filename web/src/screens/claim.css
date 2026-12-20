@@ -9,7 +9,6 @@
   padding: var(--s-5);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
   background: var(--white);
   font-size: var(--t-letter);
   font-weight: 400;

@@ -39,7 +39,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
-  font-weight: 800;
+  font-weight: 700;
+  font-stretch: 87.5%;
   line-height: var(--lh-head);
   text-align: left;
 }
@@ -72,9 +73,11 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--night);
+  outline: 3px solid var(--night);
   outline-offset: 2px;
 }
+
+/* On paper and white the ring is ink; on ink it is yellow. A ring is never lost against its background. */
 
 .on-night :focus-visible,
 .hero :focus-visible,

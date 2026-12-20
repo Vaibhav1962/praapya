@@ -8,7 +8,6 @@
 .board--dark {
   background: var(--night-deep);
   color: var(--sodium);
-  box-shadow: var(--shadow-card);
 }
 
 .board--compact {

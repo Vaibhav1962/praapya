@@ -54,7 +54,6 @@ function Clause({ ask, lang, s }: { ask: CardAsk; lang: Lang; s: Strings }) {
 export function CounterCard({ card, lang, s, tone, large, fare, showFare, onFare }: Props) {
   return (
     <article className={`card card--${tone}${large ? " card--large" : ""}`} lang={lang}>
-      <span className="card__edge" aria-hidden="true" />
       <div className="card__grid">
         <section className="card__facts" aria-labelledby="card-headline">
           <p className="card__for">{s.card.forStaff}</p>

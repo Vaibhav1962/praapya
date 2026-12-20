@@ -68,7 +68,6 @@
 .counter .lang-switch {
   background: transparent;
   border-color: var(--hairline-on-night);
-  box-shadow: none;
   color: var(--paper);
 }
 
@@ -94,16 +93,6 @@
 
 .card--large {
   --k: 1.3;
-}
-
-/* The hazard-stripe top edge, the full width of the sheet. */
-.card__edge {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 16px;
-  background: repeating-linear-gradient(135deg, var(--sodium) 0 14px, var(--night) 14px 28px);
 }
 
 .card__grid {
@@ -237,14 +226,10 @@ html[lang="hi"] .card__big {
 .card__asks-title {
   font-size: calc(var(--t-card-label) * var(--k));
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--haze);
 }
 
 html[lang="hi"] .card__asks-title {
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .card__cards {

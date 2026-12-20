@@ -33,13 +33,13 @@
 //  claim-label        Every claim line (a row of "What applies", a "Why" line, a "Do this now" step, a "What you can still do"
 //                     item, a "How it decides" step, a "What decides it" fact or change) has a
 //                     label: rule, from your message, Praapya's suggestion, evidence or not covered (.kind[data-kind]).
-//  tile-text          A board tile's text is at least 11 px (CONFIG.minTileText).
+//  tile-text          A board tile's text is at least 14 px (CONFIG.minTileText).
 //  board              A board's tiles are the board's own colours (Night board, Sodium tiles on Night raised; or
 //                     the light board's Night on White), the tiles are hidden from screen readers (aria-hidden), and the
 //                     board carries the same words as an aria-label (the board is role="img") or as plain text.
 //  result-once        On the result page the flight number, the route and the amount each appear once in the visible text
 //                     (the board shows the flight and route; the claim card shows the amount). Checked before folds open.
-//  result-type        The result page uses at most four type sizes, none under 13 px (the board's tiles are the board's own).
+//  result-type        The result page uses at most four type sizes, none under 14 px (the board's tiles are the board's own).
 //  result-primary     One primary button on the result page, in view without scrolling (within 640 px at phone width, 720 px wide).
 //  result-wording     No "owed", "certain" or promise words in the visible text of the result page.
 //  page-error         The page threw an error, logged a console error or a request failed while the audit was on it.
@@ -80,7 +80,7 @@ export const CONFIG = {
   minContrast: 4.5,
   minContrastLarge: 3,
   /** The smallest text on a board tile, in px. */
-  minTileText: 11,
+  minTileText: 14,
 };
 
 // ------------------------------------------------------------------------------------------------ the browser side
@@ -430,7 +430,7 @@ function resultRules() {
     if (!sizes.has(f)) sizes.set(f, el);
   }
   if (sizes.size > 4) add("result-type", root, `the page uses ${sizes.size} type sizes (${[...sizes.keys()].sort((a, b) => a - b).join(", ")} px); four is the limit`);
-  for (const [f, el] of sizes) if (f < 13) add("result-type", el, `text is ${f}px; the smallest size on this page is 13px`);
+  for (const [f, el] of sizes) if (f < 14) add("result-type", el, `text is ${f}px; the smallest size on this page is 14px`);
 
   // One primary button, in view without scrolling at 360x640 and 1280x720 (a bar fixed to the screen is always in view).
   const primaries = [...root.querySelectorAll(".btn--primary")].filter(shown);

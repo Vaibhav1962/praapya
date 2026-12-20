@@ -16,33 +16,57 @@ const css = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, 
 // (see "the landing intro" below), so it keeps the file's own shadow and corners.
 const files = cssFiles(SRC).filter((f) => !f.endsWith("intro.css"));
 
-describe("rounded and soft", () => {
-  it("the tokens round the corners and define the two shadows", () => {
-    const t = css(join(SRC, "tokens.css"));
-    for (const name of ["--radius", "--radius-lg", "--radius-xl"]) expect(t, name).toMatch(new RegExp(`${name}:\\s*\\d+px;`));
-    expect(t).toMatch(/--radius-pill:\s*999px;/);
-    for (const name of ["--shadow-card", "--shadow-soft"]) expect(t, name).toMatch(new RegExp(`${name}:\\s*0 1px 2px`));
+describe("one look: signage colours, one 10px corner, no shadows, sentence case", () => {
+  const tokens = css(join(SRC, "tokens.css"));
+  it("the palette is the one asked for, in one file", () => {
+    const want: Record<string, string> = { "--ink": "#101820", "--yellow": "#ffc72c", "--paper": "#f7f7f4", "--surface": "#ffffff", "--rule-green": "#1e7b4f", "--cancel-red": "#c8372d", "--muted": "#5b636b", "--border": "#e3e4e0" };
+    for (const [name, value] of Object.entries(want)) expect(tokens, name).toMatch(new RegExp(`${name}:\\s*${value};`));
+    // No other stylesheet defines a colour of its own: a hex colour appears only in tokens.css (and the intro file, if it is still there).
+    for (const f of files.filter((x) => !x.endsWith("tokens.css"))) expect(css(f), f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
-
-  it("a shadow is a token, none, a ring or an inset; nothing casts a text or drop shadow", () => {
-    for (const f of files) {
-      const c = css(f);
-      for (const m of c.matchAll(/(?<!-)box-shadow\s*:\s*([^;]+);/g)) {
-        const v = m[1]!.trim();
-        expect(v === "none" || /^var\(--shadow-[a-z]+\)$/.test(v) || /^inset /.test(v) || /^0 0 0 \dpx /.test(v), `${f}: box-shadow ${v}`).toBe(true);
-      }
-      expect(/text-shadow|drop-shadow/.test(c), `${f} has a text or drop shadow`).toBe(false);
-    }
+  it("one radius, 10px, and no shadow token", () => {
+    for (const name of ["--radius", "--radius-lg", "--radius-xl", "--radius-pill"]) expect(tokens, name).toMatch(new RegExp(`${name}:\\s*10px;`));
+    for (const name of ["--shadow-card", "--shadow-soft"]) expect(tokens, name).toMatch(new RegExp(`${name}:\\s*none;`));
   });
-
-  it("a corner is a token, a circle, a pill or at most 28 px", () => {
+  it("no stylesheet casts a shadow", () => {
+    for (const f of files) expect(/box-shadow|text-shadow|drop-shadow/.test(css(f)), `${f} has a shadow`).toBe(false);
+  });
+  it("a corner is the token, a circle or square", () => {
     for (const f of files) {
       for (const m of css(f).matchAll(/border-radius\s*:\s*([^;]+);/g)) {
         const parts = m[1]!.trim().match(/var\([^)]*\)|\S+/g) ?? [];
-        const ok = parts.every((p) => p === "0" || p === "50%" || /^var\(--radius[a-z-]*\)$/.test(p) || (/^\d+px$/.test(p) && parseInt(p, 10) <= 28) || p === "999px");
-        expect(ok, `${f}: border-radius ${m[1]}`).toBe(true);
+        expect(parts.every((p) => p === "0" || p === "50%" || /^var\(--radius[a-z-]*\)$/.test(p) || p === "4px"), `${f}: border-radius ${m[1]}`).toBe(true);
       }
     }
+  });
+  it("sentence case: all caps and letter-spaced eyebrows exist only on the flap board", () => {
+    for (const f of files.filter((x) => !x.endsWith("board.css"))) {
+      const c = css(f);
+      expect(c, `${f} uppercases`).not.toMatch(/text-transform\s*:\s*uppercase/);
+      expect(c, `${f} letter-spaces`).not.toMatch(/letter-spacing\s*:\s*0?\.\d/);
+    }
+  });
+  it("no text under 14px in any stylesheet", () => {
+    for (const f of files) for (const m of css(f).matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/g)) expect(Number(m[1]), `${f}: font-size ${m[1]}px`).toBeGreaterThanOrEqual(14);
+  });
+  it("the fonts: Inter for body, Mukta for Devanagari, Archivo semi-condensed 700 for headlines, all self-hosted", () => {
+    const main = readFileSync(join(SRC, "main.tsx"), "utf8");
+    for (const pkg of ["@fontsource-variable/inter", "@fontsource-variable/archivo", "@fontsource/mukta"]) expect(main).toContain(pkg);
+    expect(tokens).toMatch(/--font-heading:\s*"Archivo Variable"/);
+    expect(css(join(SRC, "base.css"))).toMatch(/font-stretch:\s*87\.5%/);
+    expect(tokens).toMatch(/--t-body:\s*16px/);
+    expect(tokens).toMatch(/--lh-body:\s*1\.5;/);
+  });
+  it("buttons: primary ink with yellow text, secondary a 1px ink outline, 48px, disabled at 55%", () => {
+    const ui = css(join(SRC, "ui/ui.css"));
+    expect(ui).toMatch(/\.btn--primary[^{]*\{[^}]*background:\s*var\(--ink\);[^}]*color:\s*var\(--yellow\)/);
+    expect(ui).toMatch(/\.btn--secondary\s*\{[^}]*border-color:\s*var\(--ink\)/);
+    expect(ui).toMatch(/\.btn:disabled[^{]*\{[^}]*opacity:\s*0\.55/);
+    expect(tokens).toMatch(/--button-h:\s*48px/);
+  });
+  it("the counter card has no hazard stripes", () => {
+    for (const f of files) expect(css(f), f).not.toMatch(/repeating-linear-gradient/);
+    expect(readFileSync(join(SRC, "ui/CounterCard.tsx"), "utf8")).not.toContain("card__edge");
   });
 });
 

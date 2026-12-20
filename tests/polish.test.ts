@@ -49,8 +49,8 @@ describe("page colour, icon and share card", () => {
   it("the icon is the logo mark in the app's orange and ink", () => {
     expect(html).toMatch(/rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
     const svg = read("web/public/favicon.svg").toLowerCase();
-    expect(svg).toContain(tokens.match(/--sodium:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
-    expect(svg).toContain(tokens.match(/--night:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
+    expect(svg).toContain(tokens.match(/--yellow:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
+    expect(svg).toContain(tokens.match(/--ink:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
   });
   it("has an Open Graph title, description and image, and the image is a real 1200 x 630 PNG", () => {
     for (const p of ["og:title", "og:description", "og:image", "og:image:alt"]) expect(html).toContain(`property="${p}"`);
@@ -98,10 +98,10 @@ describe("Hindi on a phone, and tile text", () => {
     const block = css.match(/@media \(max-width: 480px\) \{\s*html\[lang="hi"\] \.top__link[^}]*\}/)![0];
     for (const sel of ['.top__link', '.lang-switch__opt', '.btn']) expect(block).toContain(`html[lang="hi"] ${sel}`);
     expect(block).toContain("font-size: var(--t-lead)");
-    expect(tokens).toMatch(/--t-lead:\s*17px/);
-    expect(tokens).toMatch(/--t-body:\s*15px/);
+    expect(tokens).toMatch(/--t-lead:\s*18px/);
+    expect(tokens).toMatch(/--t-body:\s*16px/);
   });
   it("the audit holds board tile text to 11 px", () => {
-    expect(read("scripts/design-audit.mjs")).toMatch(/minTileText: 11/);
+    expect(read("scripts/design-audit.mjs")).toMatch(/minTileText: 14/);
   });
 });

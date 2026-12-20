@@ -59,7 +59,6 @@ html[lang="hi"] .res-callout__title {
 .res-card {
   background: var(--white);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 /* ---- The board, full width ---- */
@@ -384,7 +383,6 @@ html[lang="hi"] .res .res-claim__amount {
   .res-claim {
     padding: 0;
     background: none;
-    box-shadow: none;
   }
   .res-claim__bar {
     position: fixed;
@@ -399,7 +397,6 @@ html[lang="hi"] .res .res-claim__amount {
     padding: var(--s-3) var(--s-4);
     background: var(--white);
     border-top: 1px solid var(--hairline);
-    box-shadow: var(--shadow-card);
   }
   .res-claim__label {
     display: none;

@@ -123,16 +123,16 @@ describe("the page's style: four type sizes, one card, one divider, one primary,
     const sizes = new Set([...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
     expect([...sizes].sort()).toEqual(["inherit", "var(--t-amount)", "var(--t-body)", "var(--t-section)", "var(--t-small)"].sort());
     const tokens = readFileSync("web/src/tokens.css", "utf8");
-    expect(tokens).toMatch(/--t-body:\s*15px/); // body is at least 15px
-    expect(tokens).toMatch(/--t-section:\s*17px/);
-    expect(tokens).toMatch(/--t-small:\s*13px/);
+    expect(tokens).toMatch(/--t-body:\s*16px/); // body is at least 16px
+    expect(tokens).toMatch(/--t-section:\s*20px/);
+    expect(tokens).toMatch(/--t-small:\s*14px/);
   });
 
   it("one card style: one radius and one shadow", () => {
     const radii = new Set([...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
-    expect([...radii].sort()).toEqual(["0", "var(--radius-lg)", "var(--radius-pill)"].sort());
+    expect([...radii].every((r) => r === "0" || /^var\(--radius[a-z-]*\)$/.test(r))).toBe(true); // every radius token is 10px
     const shadows = new Set([...css.matchAll(/(?<!-)box-shadow:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
-    expect([...shadows].sort()).toEqual(["none", "var(--shadow-card)"].sort());
+    expect([...shadows]).toEqual([]); // no shadows
   });
 
   it("one divider style: a one-pixel hairline", () => {

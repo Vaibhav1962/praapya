@@ -29,7 +29,6 @@
 
 html[lang="hi"] .land h1 {
   line-height: 1.35;
-  letter-spacing: 0;
 }
 
 .land__sub {
@@ -54,7 +53,6 @@ html[lang="hi"] .land h1 {
   background: var(--white);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
 }
 
 .land__pass-head {
@@ -138,7 +136,6 @@ html[lang="hi"] .land h1 {
   background: var(--white);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
 }
 
 .pp__box {
@@ -162,7 +159,7 @@ html[lang="hi"] .land h1 {
 }
 
 .pp__box:focus-within {
-  box-shadow: 0 0 0 2px var(--hairline-strong);
+  outline: 2px solid var(--hairline-strong);
 }
 
 .pp__upload {
@@ -287,7 +284,6 @@ html[lang="hi"] .land h1 {
   background: var(--white);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
 }
 
 .decide__when {
