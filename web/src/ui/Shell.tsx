@@ -12,7 +12,7 @@ function parentOf(path: string, sampleDay: string | undefined, tracking: boolean
   if (path === "/check") return "/paste";
   if (path === "/result") return sampleDay ? `/days/${sampleDay}` : "/check";
   if (path === "/reply") return tracking ? "/follow-up" : "/result";
-  if (path === "/card" || path === "/claim" || path === "/reason") return "/result";
+  if (path === "/claim" || path === "/reason") return "/result";
   if (path.startsWith("/days/")) return "/days";
   return "/";
 }
@@ -72,13 +72,12 @@ export function Shell() {
   // Only the stages this claim has. A sample has no letter to send and no follow-up (three stages); a real claim has a
   // letter (four) and gets a fifth, following it, once the letter is marked sent.
   const stages = s.stepper.steps.slice(0, sample ? 3 : tracking ? 5 : 4);
-  const bare = pathname === "/card"; // the counter card fills the screen and has no header
   // "Track a claim" only when there is a claim to track (see `tracking` above); otherwise the link would bounce back.
 
   return (
     <div className="app">
       <div className="page">
-        {!bare && (
+        {(
           <header className="top">
             <div className="top__in">
               <Link to="/" className="logo" aria-label={s.appName}>
@@ -138,7 +137,7 @@ export function Shell() {
             )}
           </header>
         )}
-        {!bare && parent && (
+        {parent && (
           <div className="crumb">
             <button type="button" className="back" onClick={() => (pathname === "/reply" && key !== "default" ? navigate(-1) : navigate(parent))}>
               ← {s.back}
@@ -146,7 +145,7 @@ export function Shell() {
           </div>
         )}
         <Outlet />
-        {!bare && (
+        {(
           <footer className="foot">
             <div className="foot__in">
               <div className="foot__about">

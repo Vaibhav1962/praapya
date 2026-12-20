@@ -37,7 +37,7 @@ describe("every route in the router has a copy of the page in the build", () => 
   });
 
   it("the router has the routes the app is known to have", () => {
-    for (const p of ["/check", "/result", "/card", "/claim", "/reason", "/reply", "/follow-up", "/how", "/days", "/days/:id"]) expect(routerPaths, p).toContain(p);
+    for (const p of ["/check", "/result", "/claim", "/reason", "/reply", "/follow-up", "/how", "/days", "/days/:id"]) expect(routerPaths, p).toContain(p);
     expect(days.length).toBeGreaterThanOrEqual(2);
   });
 

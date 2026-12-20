@@ -41,25 +41,30 @@ const text = (h: string) =>
 const ALLOWED = /\b(6E|2134|Delhi|Bengaluru|CAR|DGCA|IndiGo|Fri|Dec)\b|\d[\d.,]*/g;
 
 describe("the counter card is in one language at a time", () => {
-  it("English: no Devanagari anywhere, with the fold closed", () => {
+  it("English: no Devanagari anywhere", () => {
     for (const f of scenarios) expect(text(html(f, "en")), JSON.stringify(f)).not.toMatch(/[ऀ-ॿ]/);
   });
 
   it("Hindi: no English words besides proper nouns, flight numbers and clause numbers", () => {
     for (const f of scenarios) {
-      const left = text(html(f, "hi")).replace(ALLOWED, " ").replace(/[₹()·:.,।\-–]/g, " ");
+      // The clause quote and its citation are the official English wording, marked lang="en"; they are the one English text on a Hindi card.
+      const hiHtml = html(f, "hi").replace(/<blockquote[\s\S]*?<\/blockquote>/g, " ").replace(/<span lang="en">[\s\S]*?<\/span>/g, " ").replace(/<a [\s\S]*?<\/a>/g, " ");
+      const left = text(hiHtml).replace(ALLOWED, " ").replace(/[₹()·:.,।\-–]/g, " ");
       const words = left.match(/[A-Za-z]{2,}/g) ?? [];
       expect(words, JSON.stringify(f)).toEqual([]);
     }
   });
 
-  it("the clause wording is not in the page until the fold is opened, in either language", () => {
+  it("the clause wording is in the page in full under each ask, in English, with the PDF link, in either language", () => {
     for (const lang of ["en", "hi"] as const) {
       const h = html(scenarios[0]!, lang);
-      expect(h).toContain(lang === "hi" ? hi.card.showClause : en.card.showClause);
-      expect(h).not.toContain("<blockquote");
-      expect(h).not.toContain(defaultRules.clauses["3.3.2"]!.text.slice(0, 30));
+      expect(h).toContain("<blockquote lang=\"en\">");
+      expect(h).toContain("ask__cite");
+      expect(h).not.toContain("<details");
     }
+    const quote = buildCard(run(scenarios[0]!), FLIGHT, defaultRules, WHERE).asks.find((x) => x.quote)!.quote!.text;
+    const escaped = quote.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+    expect(html(scenarios[0]!, "en")).toContain(escaped);
   });
 
   it("the amount is on the card once, in the chosen language only", () => {

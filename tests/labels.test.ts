@@ -69,8 +69,7 @@ describe("every displayed claim line has a label", () => {
     expect(result).not.toContain("STEP_KIND");
     expect((result.match(/<KindTag kind="evidence" quiet \/>/g) ?? []).length).toBe(2);
     expect(result).toMatch(/R\.still\.records\.title[\s\S]{0,80}<KindTag kind="suggestion" quiet \/>/);
-    const counter = read("web/src/screens/Counter.tsx");
-    expect((counter.match(/<KindTag /g) ?? []).length).toBe(0); // the counter card carries no pills
+    expect((read("web/src/ui/CounterCard.tsx").match(/<KindTag /g) ?? []).length).toBe(0); // the message card carries no pills
     const how = read("web/src/screens/HowItDecides.tsx");
     expect((how.match(/<KindTag /g) ?? []).length).toBe(6);
   });
@@ -141,23 +140,20 @@ describe("legend, What decides it, Limits", () => {
 });
 
 describe("the counter card says each thing once", () => {
-  const counter = read("web/src/screens/Counter.tsx");
   const comp = read("web/src/ui/CounterCard.tsx");
-  it("the clause has one citation line, English only, inside one fold per card", () => {
+  it("the clause has one citation line, English only, shown in full under each ask", () => {
     const card = buildCard(runs[0]!.decision as never, "6E 2134", defaultRules);
     const quoted = card.asks.filter((a) => a.quote);
     expect(quoted.length).toBeGreaterThan(0);
     expect((comp.match(/ask__cite/g) ?? []).length).toBe(1);
-    expect(comp).toContain("s.card.showClause");
+    expect(comp).not.toContain("showClause");
   });
   it("the card carries no Rule pill and no 'From your message' tag", () => {
-    expect(counter).not.toContain("KindTag");
     expect(comp).not.toContain("KindTag");
     expect(comp).not.toContain("kind=");
   });
   it("the counter card has no fare box at all: the fare is typed on the result, and the card says the amount as the engine has it", () => {
     expect(comp).not.toMatch(/card__farebox|card-fare|onFare/);
-    expect(counter).not.toMatch(/enterFare|onFare|setField/);
   });
 });
 

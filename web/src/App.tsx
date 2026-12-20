@@ -6,7 +6,6 @@ import { Confirm } from "./screens/Confirm";
 import { ReplyReader } from "./screens/ReplyReader";
 import { ReasonRequest } from "./screens/ReasonRequest";
 import { Claim } from "./screens/Claim";
-import { Counter } from "./screens/Counter";
 import { DayReplay, DaysList } from "./screens/Days";
 import { Followup } from "./screens/Followup";
 import { HowItDecides } from "./screens/HowItDecides";
@@ -29,7 +28,6 @@ export function App() {
               <Route path="/paste" element={<Paste />} />
               <Route path="/check" element={<Confirm />} />
               <Route path="/result" element={<Result />} />
-              <Route path="/card" element={<Counter />} />
               <Route path="/claim" element={<Claim />} />
               <Route path="/reason" element={<ReasonRequest />} />
               <Route path="/reply" element={<ReplyReader />} />

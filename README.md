@@ -8,9 +8,9 @@ Praapya checks Indian airline rules. It isn't legal advice.
 
 ## What it looks like
 
-| Home | What the rules say | Counter card |
-|---|---|---|
-| ![Home](screenshots/home.png) | ![Result](screenshots/result.png) | ![Counter card](screenshots/counter-card.png) |
+| Home | What the rules say, with the message to show the airline |
+|---|---|
+| ![Home](screenshots/home.png) | ![Result](screenshots/result.png) |
 
 ## Architecture
 
@@ -21,7 +21,7 @@ The decision is made in the browser. The AWS services sit around it; each box is
 ```mermaid
 flowchart LR
   subgraph Browser["The passenger's browser (the engine runs here)"]
-    P["Paste or screenshot"] --> C["Confirm facts"] --> E["Rules engine<br/>data/car-m-iv.json"] --> R["Result, counter card,<br/>claim letter"]
+    P["Paste or screenshot"] --> C["Confirm facts"] --> E["Rules engine<br/>data/car-m-iv.json"] --> R["Result with the message<br/>to say, claim letter"]
   end
   R -- "opens" --> M["Passenger's own<br/>email app"]
   R -. "Hindi card lines, on Play" .-> A["Lambda: Audio"] --> PO["Amazon Polly"]
@@ -167,7 +167,7 @@ On Windows, run the tests from a terminal whose path starts with an uppercase dr
 
 ```sh
 npm run audit             # builds the app and checks the rendered screens; exits 1 on any finding
-npm run audit -- --screenshots docs/screens   # also saves pictures of the start, confirm, result, counter card and How it decides screens (docs/ is git-ignored)
+npm run audit -- --screenshots docs/screens   # also saves pictures of the start, confirm, result and How it decides screens (docs/ is git-ignored)
 npm run audit:self-test   # puts one violation of every rule into a page and checks the audit reports it
 ```
 

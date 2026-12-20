@@ -37,7 +37,6 @@ const shots = [
   ["confirm-ready", async (p, b) => heroClaim(p, b, true)],
   ["result-cash", toResult],
   ["result-no-cash", async (p, b) => { await pasteSample(p, b, 1, true); }],
-  ["counter", async (p, b) => { await toResult(p, b); await p.goto(b + "/card", { waitUntil: "load" }); }],
   ["letter", async (p, b) => { await toResult(p, b); await p.goto(b + "/claim", { waitUntil: "load" }); await setText(p, "#f-name", "Priya Sharma"); }],
   ["reply", async (p, b) => { await toResult(p, b); await p.goto(b + "/reply", { waitUntil: "load" }); }],
   ["tracker", async (p, b) => { await toResult(p, b); await p.goto(b + "/claim", { waitUntil: "load" }); await setText(p, "#f-name", "Priya Sharma"); await p.evaluate(() => { const bs = [...document.querySelectorAll(".actions button.btn--secondary:not([disabled])")]; bs[bs.length - 1].click(); }); await p.waitForFunction(() => location.pathname === "/follow-up"); }],

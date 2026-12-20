@@ -14,7 +14,7 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 
 - **Paste a message** (or a screenshot, read on the device) in English, Hinglish or Hindi. A fixed-pattern parser reads it; the passenger confirms or corrects the facts.
 - **A result**: what the rules say you can ask for, with its condition in full, and the paragraph behind each line. Where the rules give nothing, a "What you can still do" block (the reason in writing, records, the grievance route).
-- **A counter card** in Hindi and English, with the Hindi read aloud, to show at the airport counter.
+- **The message to say to the airline** in Hindi and English, with each DGCA clause quoted in full and linked to the PDF, and the claim letter one tap below.
 - **A claim letter** checked against the engine's answer, opened in the passenger's own email app. Praapya sends nothing.
 - **A five-step follow-up** (customer care, nodal officer, appellate authority, AirSewa, consumer commission) with reminders, run as a state machine on AWS.
 

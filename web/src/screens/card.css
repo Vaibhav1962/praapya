@@ -1,216 +1,37 @@
 /*
-  The counter screen: Night, with the card on it. The card is the pass made large, readable at arm's length, in one
-  language at a time (the app's language: the toggle here and the one in the header are the same setting). The toggle and
-  "Larger text" are for the person holding the phone.
-
-  Phone: one column, the headline and the amount first, then what to ask for, one card each.
-  Desktop (960 px and up): two zones across the whole width. The facts are on the left (what happened, then the amount with
-  the fare box beside it); "what to ask for" is a grid of cards on the right. Text lines never run wider than a reading width.
+  What to say to the airline, on the result page: a white card with what happened, the amount in a marigold block with its
+  condition, then one card per thing to ask for, each with the DGCA clause quoted under it. Light, like the rest of the page.
 */
-.counter {
-  --reading: 40ch;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-4);
-  align-content: start;
-  min-height: 100vh;
-  padding: var(--s-3) var(--s-5) var(--s-6);
-  background: var(--ink);
-  color: var(--surface);
-}
-
-/* Sticky, on one row even on a phone: Back, the language switch, Play. Play is the big button, always in reach. */
-.counter__bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--s-2);
-  width: 100%;
-  max-width: 960px;
-  margin-inline: auto;
-  padding-block: var(--s-2);
-  background: var(--ink);
-}
-
-.counter :focus-visible {
-  outline-color: var(--yellow);
-}
-
-.counter__back {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--target);
-  height: var(--target);
-  padding: 0;
-  background: transparent;
-  border: 1px solid var(--hairline-on-night);
-  border-radius: var(--radius);
-  color: var(--surface);
-  cursor: pointer;
-}
-
-.counter__large {
-  display: none;
-  min-height: var(--target);
-  padding: 0 var(--s-4);
-  background: transparent;
-  border: 1px solid var(--hairline-on-night);
-  border-radius: var(--radius);
-  color: var(--surface);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.counter__large[aria-pressed="true"] {
-  border-color: var(--yellow);
-}
-
-.counter .lang-switch {
-  flex: none;
-  background: transparent;
-  border-color: var(--hairline-on-night);
-  color: var(--surface);
-}
-
-.counter .lang-switch__opt {
-  min-width: 48px;
-  padding-inline: var(--s-2);
-}
-
-.counter .lang-switch__opt[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-/* "Play in Hindi": the largest button on the screen, yellow on ink with a speaker, and a waveform while it plays. */
-.counter__play {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 56px;
-  padding-inline: var(--s-3);
-  gap: var(--s-2);
-  background: var(--sky);
-  border-color: var(--sky);
-  color: var(--surface);
-  font-size: var(--t-lead);
-}
-
-.counter__spin {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgb(255 255 255 / 0.4);
-  border-top-color: var(--surface);
-  border-radius: 50%;
-  animation: spin 800ms linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.counter__play-text {
-  white-space: nowrap;
-}
-
-.counter__wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 22px;
-}
-
-.counter__wave i {
-  display: block;
-  width: 4px;
-  height: 100%;
-  background: var(--surface);
-  border-radius: 4px;
-  transform: scaleY(0.35);
-  animation: wave 0.9s ease-in-out infinite;
-}
-
-.counter__wave i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.counter__wave i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-.counter__wave i:nth-child(4) {
-  animation-delay: 0.45s;
-}
-
-.counter__wave i:nth-child(5) {
-  animation-delay: 0.6s;
-}
-
-@keyframes wave {
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-@media (min-width: 640px) {
-  .counter__large {
-    display: inline-flex;
-    align-items: center;
-  }
-  .counter__play {
-    flex: 0 0 auto;
-    margin-left: auto;
-  }
-}
-
-/* ---- The sheet: white on ink ---- */
 .card {
   --k: 1;
-  position: relative;
-  width: 100%;
-  max-width: 960px;
-  margin-inline: auto;
-  padding: var(--s-4) 0 var(--s-5);
-  background: transparent;
-  color: var(--surface);
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
-.card--large {
-  --k: 1.25;
-}
-
-/* The facts across the top (what happened, the amount), the cards below. */
 .card__grid {
   display: grid;
-  gap: var(--s-6);
-  align-items: start;
+  gap: var(--s-5);
 }
 
-/* ---- Left: the facts ---- */
 .card__facts {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
   align-content: start;
 }
 
 .card__for {
-  font-size: calc(var(--t-card-label) * var(--k));
-  font-weight: 700;
-  color: var(--muted-on-ink);
-  max-width: none;
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-weight: 600;
 }
 
 .card__headline {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: calc(var(--t-h2) * var(--k));
-  line-height: var(--lh-head);
-  max-width: var(--reading);
+  font-size: var(--t-h3);
+  line-height: 1.3;
 }
 
 html[lang="hi"] .card__headline {
@@ -221,78 +42,67 @@ html[lang="hi"] .card__headline {
   display: grid;
   gap: var(--s-2);
   justify-items: start;
-  padding-top: var(--s-2);
 }
 
-/* The amount is the biggest thing on the page. It sits on a Sodium highlight that covers the whole height of the text. In
-   Devanagari the marks above and below the line need the room, so the line is taller there and the highlight is the whole box. */
 .card__big {
   padding: var(--s-1) var(--s-3);
   background: var(--marigold-fill);
   border-radius: var(--radius);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  font-family: var(--font-heading);
-  font-weight: 900;
-  font-size: calc(var(--t-card-amount) * 1.5 * var(--k));
-  line-height: 1.35;
-  max-width: none;
-}
-
-.card__big[lang="hi"],
-html[lang="hi"] .card__big {
-  line-height: 1.75;
-}
-
-.card__big {
   color: var(--ink);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--t-h2);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+html[lang="hi"] .card__big {
+  line-height: 1.5;
 }
 
 .card--none .card__big {
-  background: var(--ink-raised);
-  color: var(--surface);
+  background: var(--line);
 }
 
 .card__amount-when {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
-  max-width: none;
 }
 
-/* ---- Right: what to ask for ---- */
 .card__asks {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
 }
 
 .card__asks-title {
-  font-size: calc(var(--t-card-label) * var(--k));
-  font-weight: 700;
-  color: var(--muted-on-ink);
+  font-size: var(--t-body);
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--muted);
 }
 
-/* One column of large cards, at every width. */
 .card__cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One card is one thing to ask for: the ask big, one muted line of why, one muted line of when, the clause behind a fold. */
+/* One ask: an icon square, the ask in words, one line of why with its paragraph, the conditions, then the clause. */
 .ask {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   column-gap: var(--s-4);
   row-gap: var(--s-2);
-  align-content: start;
-  padding: var(--s-5);
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: var(--radius-lg);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+.card__cards > .ask:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .ask > :not(.ask__icon) {
@@ -321,144 +131,69 @@ html[lang="hi"] .card__big {
   color: var(--leaf);
 }
 
-.ask__when {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-
 .ask__ask {
-  font-family: var(--font-heading);
+  font-size: var(--t-body);
   font-weight: 600;
-  font-size: calc(var(--t-h3) * var(--k));
-  line-height: var(--lh-head);
-  max-width: var(--reading);
-}
-
-html[lang="hi"] .ask__ask {
-  line-height: var(--lh-head-hi);
 }
 
 .ask__why {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
   gap: var(--s-1) var(--s-3);
-  font-size: calc(var(--t-card-tail-en) * var(--k));
-  color: var(--muted-on-ink);
-  max-width: none;
-}
-
-.ask__why > span:first-child {
-  max-width: var(--reading);
-}
-
-/* The paragraph, small and at the right. */
-.ask__ref {
-  margin-left: auto;
+  color: var(--muted);
   font-size: var(--t-small);
-  font-weight: 700;
-  white-space: nowrap;
+}
+
+.ask__ref {
+  font-weight: 600;
 }
 
 .ask__when {
-  font-size: calc(var(--t-card-tail-en) * var(--k));
-  color: var(--muted-on-ink);
-  max-width: var(--reading);
-}
-
-.ask__when-label {
-  font-weight: 700;
-}
-
-.ask__clause summary {
   display: flex;
-  align-items: center;
-  min-height: var(--target);
-  font-size: var(--t-small);
-  font-weight: 700;
-  cursor: pointer;
+  flex-wrap: wrap;
+  gap: var(--s-2);
 }
 
+/* The clause: a 15px quote with a 3px left border in the ask's colour. No box. */
 .ask__quote {
   display: grid;
   gap: var(--s-2);
-  padding: var(--s-3) 0 var(--s-1);
 }
 
 .ask__quote blockquote {
   margin: 0;
-  color: var(--surface);
-  font-family: var(--font-heading);
-  font-size: var(--t-body);
-  line-height: var(--lh-letter);
-  max-width: 60ch;
+  padding: 0 0 0 var(--s-4);
+  border-left: 3px solid var(--sky);
+  font-size: var(--t-small);
+}
+
+.ask--marigold .ask__quote blockquote {
+  border-left-color: var(--marigold);
+}
+
+.ask--leaf .ask__quote blockquote {
+  border-left-color: var(--leaf);
 }
 
 .ask__cite,
 .ask__note {
+  color: var(--muted);
   font-size: var(--t-small);
-  font-weight: 600;
-  max-width: 60ch;
 }
 
-/* The link to the DGCA document: a full-size touch target. */
 .ask__cite a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  color: var(--sky);
 }
 
-.card__audio {
+/* The claim letter button, under the message. */
+.res-say {
   display: grid;
-  gap: var(--s-2);
-  width: 100%;
-  max-width: 960px;
-  margin-inline: auto;
+  gap: var(--s-4);
+  justify-items: start;
 }
 
-.card__note {
-  font-size: var(--t-small);
-  font-weight: 600;
-  max-width: 60ch;
-  color: var(--haze-on-night);
-}
-
-/* The card is what the stub becomes. */
-.card {
-  view-transition-name: stub;
-}
-
-::view-transition-group(stub) {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-::view-transition-old(stub) {
-  animation-duration: 240ms;
-}
-
-::view-transition-new(stub) {
-  animation-duration: 380ms;
-  animation-delay: 100ms;
-  animation-fill-mode: both;
-  object-fit: cover;
-  object-position: top;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-}
-
-/* On a phone the amount block is smaller, so "₹10,000 तक" stays on one line. */
-@media (max-width: 480px) {
-  .card__big {
-    font-size: calc(var(--t-card-amount) * 1.1 * var(--k));
-  }
-  .card__big[lang="hi"],
-  html[lang="hi"] .card__big {
-    line-height: 1.5;
+@media (min-width: 720px) {
+  .card {
+    padding: var(--s-6);
   }
 }

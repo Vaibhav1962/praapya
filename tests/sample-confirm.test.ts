@@ -66,7 +66,6 @@ describe("where the cap is shown, the prompt is too", () => {
     expect(read("web/src/screens/Result.tsx")).toMatch(/id="r-fare"[\s\S]*?setField\("fare"/);
     // The counter card has no fare box: the fare is typed on the result (and the confirm screen), never on the card.
     expect(read("web/src/ui/CounterCard.tsx")).not.toContain("card-fare");
-    expect(read("web/src/screens/Counter.tsx")).not.toContain("onFare");
   });
   it("the prompt on the other screens opens Confirm with the fare box focused", () => {
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/focus === "fare"/);

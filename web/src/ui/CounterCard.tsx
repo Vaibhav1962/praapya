@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { BedDouble, Coffee, IndianRupee, RotateCcw, type LucideIcon } from "lucide-react";
 import { DGCA_SOURCE_URL } from "../lib/links";
 import type { CardAsk, CardModel } from "../lib/card";
@@ -24,37 +23,30 @@ const ASK_STYLE: Record<CardAsk["id"], { tone: "sky" | "marigold" | "leaf"; Icon
 };
 
 /**
- * The exact clause behind a card. Closed, it is only the words "Show the clause": the clause text is not in the page until
- * it is opened, so a card in Hindi has no English sentence on it. The official wording is English; opened in Hindi, it
- * says so.
+ * The exact clause behind an ask, from the DGCA document, shown in full under it: a quote with a 3px left border in the ask's colour,
+ * and the link to the PDF. The official wording is English; read in Hindi, a line says so.
  */
 function Clause({ ask, lang, s }: { ask: CardAsk; lang: Lang; s: Strings }) {
-  const [open, setOpen] = useState(false);
   if (!ask.quote) return null;
   const q = ask.quote;
   return (
-    <details className="ask__clause" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary>{s.card.showClause}</summary>
-      {open && (
-        <div className="ask__quote">
-          <blockquote lang="en">“{q.text}”</blockquote>
-          <p className="ask__cite">
-            <span lang="en">{fill(s.card.quoteFrom, { id: q.clauseId })}</span>{" "}
-            <a href={DGCA_SOURCE_URL} target="_blank" rel="noopener noreferrer">
-              {s.foot.source}
-            </a>
-          </p>
-          {lang === "hi" && <p className="ask__note">{s.card.clauseNote}</p>}
-        </div>
-      )}
-    </details>
+    <div className="ask__quote">
+      <blockquote lang="en">“{q.text}”</blockquote>
+      <p className="ask__cite">
+        <span lang="en">{fill(s.card.quoteFrom, { id: q.clauseId })}</span>{" "}
+        <a href={DGCA_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+          {s.foot.source}
+        </a>
+      </p>
+      {lang === "hi" && <p className="ask__note">{s.card.clauseNote}</p>}
+    </div>
   );
 }
 
 /**
- * The counter card, in one language at a time, on the ink, in white: what happened and the amount, then what to ask for as cards:
- * one column on a phone, two equal columns on a wide screen. There is no fare box here: the fare is typed on the result.
- * It takes everything it shows as props, so a test can render it in each language.
+ * What to say to the airline, in one language at a time, on the result page: what happened and the amount with its condition, then
+ * each thing to ask for with the DGCA clause that backs it, in full. It takes everything it shows as props, so a test can render it
+ * in each language.
  */
 export function CounterCard({ card, lang, s, tone, large }: Props) {
   return (
@@ -62,9 +54,9 @@ export function CounterCard({ card, lang, s, tone, large }: Props) {
       <div className="card__grid">
         <section className="card__facts" aria-labelledby="card-headline">
           <p className="card__for">{s.card.forStaff}</p>
-          <h1 id="card-headline" className="card__headline">
+          <h2 id="card-headline" className="card__headline">
             {card.headline[lang]}
-          </h1>
+          </h2>
           {card.amount && (
             <div className="card__amount">
               <p className="card__big">{card.amount.big[lang]}</p>
@@ -82,9 +74,9 @@ export function CounterCard({ card, lang, s, tone, large }: Props) {
         </section>
 
         <section className="card__asks" aria-labelledby="card-asks-title">
-          <h2 id="card-asks-title" className="card__asks-title">
+          <h3 id="card-asks-title" className="card__asks-title">
             {s.card.askTitle}
-          </h2>
+          </h3>
           <ul className="card__cards">
             {card.asks.map((a) => {
               const { tone, Icon } = ASK_STYLE[a.id];

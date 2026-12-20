@@ -83,10 +83,10 @@ describe("one look: ink and four calm colours, cards without shadows, sentence c
 
 describe("the result page is a boarding pass", () => {
   const result = readFileSync(join(SRC, "screens/Result.tsx"), "utf8");
-  it("the pass is its own component and the card opens by a plain navigation", () => {
+  it("the pass is its own component and the letter is a plain navigation", () => {
     expect(result).toMatch(/<Pass\b/);
     expect(readFileSync(join(SRC, "ui/Pass.tsx"), "utf8")).toContain("pass__stub");
-    expect(result).toContain('navigate("/card")');
+    expect(result).toContain('navigate("/claim")');
     expect(result).not.toMatch(/tearing|setTorn|startViewTransition/);
   });
 });
@@ -96,14 +96,14 @@ describe("motion", () => {
     expect(css(join(SRC, "base.css"))).toMatch(/prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none !important[\s\S]*transition:\s*none !important/);
   });
 
-  it("the page's own animations are named: the flap, the one-shot entrances and the audio waveform", () => {
+  it("the page's own animations are named: the flap and the one-shot entrances", () => {
     const names = new Set<string>();
     for (const f of cssFiles(SRC)) for (const m of css(f).matchAll(/@keyframes\s+([\w-]+)/g)) names.add(m[1]!);
-    expect([...names].sort()).toEqual(["bubble-in", "flap", "page-in", "pulse", "row-in", "spin", "tick", "tick-in", "toast", "wave"]);
+    expect([...names].sort()).toEqual(["bubble-in", "flap", "page-in", "pulse", "row-in", "tick", "tick-in", "toast"]);
   });
 
-  it("only the audio waveform loops, and the one pulse and spinner are bounded or a loading state", () => {
-    for (const f of cssFiles(SRC)) for (const m of css(f).matchAll(/animation\s*:[^;]*infinite[^;]*;/g)) expect(/wave|spin/.test(m[0]), `${f}: ${m[0]}`).toBe(true);
+  it("nothing loops", () => {
+    for (const f of cssFiles(SRC)) for (const m of css(f).matchAll(/animation\s*:[^;]*infinite[^;]*;/g)) expect(m[0], f).toBe("");
   });
 });
 

@@ -25,14 +25,15 @@ describe("result screen order", () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("Right now is one list, one row style: the counter card, then the reason in writing, then the callout", () => {
+  it("Right now is the reason in writing, then the callout; the message to the airline is its own section after the asks", () => {
     const now = result.slice(at('<section className="res-now"'), at('<h2 id="ask-title"'));
-    expect(now.match(/className="res-todo__row"/g)).toHaveLength(2);
-    expect(now).toContain("P.counterSub");
+    expect(now.match(/className="res-todo__row"/g)).toHaveLength(1);
     expect(now).toContain("P.reasonSub");
-    const order = [now.indexOf("onClick={openCounter}"), now.indexOf('to="/reason"'), now.indexOf("res-callout")];
+    expect(now).not.toContain("openCounter");
+    const order = [now.indexOf('to="/reason"'), now.indexOf("res-callout")];
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(at('<section className="res-say"')).toBeGreaterThan(at('<h2 id="ask-title"'));
   });
 
   it("the callout is a title, the two sentences of the either/or text, and the source link", () => {
@@ -58,11 +59,12 @@ describe("result screen order", () => {
     expect(result).toMatch(/<Link to="\/reply" className="res-link">/);
   });
 
-  it("the page has one primary button (the claim letter); the counter card button is the secondary one", () => {
+  it("the page has one primary action, the claim letter: under the message to the airline and in the pass, both the same button", () => {
     const buttons = [...result.matchAll(/<Button\b[^>]*>/g)].map((m) => m[0]);
     const primary = buttons.filter((b) => !/variant="(secondary|accent)"/.test(b));
-    expect(primary).toHaveLength(1);
-    expect(result.slice(result.indexOf(primary[0]!), result.indexOf(primary[0]!) + 900)).toContain("P.letter");
+    expect(primary).toHaveLength(2);
+    for (const b of primary) expect(result.slice(result.indexOf(b), result.indexOf(b) + 900)).toContain("P.letter");
+    expect(primary.every((b) => b.includes("onClick={writeLetter}") || result.slice(result.indexOf(b), result.indexOf(b) + 200).includes("writeLetter"))).toBe(true);
   });
 
   it("the page has a heading for screen readers that carries no flight number, route or amount, and the board has them once", () => {

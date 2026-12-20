@@ -5,7 +5,10 @@ import { statusText, summarize } from "../lib/departures";
 import { passFigure } from "../lib/passFigure";
 import { prefersReducedMotion } from "../lib/flap";
 import { styleOf } from "../lib/entitlementStyle";
-import { fill, fmtRupees, fmtTime, keepTogether } from "../lib/format";
+import { fill, fmtCardDate, fmtRupees, fmtTime, keepTogether } from "../lib/format";
+import { buildCard } from "../lib/card";
+import { cityName } from "../lib/places";
+import { CounterCard } from "../ui/CounterCard";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isWeatherCase } from "../lib/weather";
@@ -39,11 +42,6 @@ export function Result() {
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
   const { decision, source, facts } = useEvaluation();
-
-  // The counter card: a plain navigation. The board's flip is the page's one motion.
-  function openCounter() {
-    navigate("/card");
-  }
 
   if (!parsed) return <Navigate to="/paste" replace />;
   // A route with neither end in India: the notice, and no amount.
@@ -93,6 +91,15 @@ export function Result() {
   const changes = whatWouldChange(form, decision, lang, s, view.changes);
 
   const amountText = passFigure(view, decision, s).text;
+
+  // What to say to the airline, with the DGCA clause behind each ask, in the language being read.
+  const flightName = form.flightNumber.trim() || form.airline.trim();
+  const places =
+    form.from && form.to
+      ? { from: form.from, to: form.to, fromBi: { en: cityName(form.from, "en"), hi: cityName(form.from, "hi") }, toBi: { en: cityName(form.to, "en"), hi: cityName(form.to, "hi") } }
+      : {};
+  const card = buildCard(decision, flightName, defaultRules, { ...places, ...(form.dep ? { date: { en: fmtCardDate(form.dep, "en"), hi: fmtCardDate(form.dep, "hi") } } : {}) });
+  const writeLetter = () => (sample ? document.getElementById("claim-preview")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }) : navigate("/claim"));
 
   /** One thing she can ask for: a tinted icon, the title, a lilac chip for the condition, and "Show rule", which opens the clause as a quote. */
   const askRow = (r: AskRow, i: number) => {
@@ -170,28 +177,13 @@ export function Result() {
         <div className="res-main">
           <ScopeNotes scope={scope} delay={decision.event === "delay"} />
 
-          {(showCounter || reasonStep || either) && (
+          {(reasonStep || either) && (
             <section className="res-now" aria-labelledby="now-title">
               <h2 id="now-title" className="res-h">
                 {P.nowTitle}
               </h2>
-              {(showCounter || reasonStep) && (
+              {reasonStep && (
                 <ul className="res-card res-todo">
-                  {showCounter && (
-                    <li>
-                      <button type="button" className="res-todo__row" onClick={openCounter}>
-                        <span className="res-row__text">
-                          <span className="res-row__title">{R.airport.reason.card}</span>
-                          <span className="res-row__when">{P.counterSub}</span>
-                        </span>
-                        <span className="res-row__go" aria-hidden="true">
-                          <svg width="18" height="18" viewBox="0 0 18 18" focusable="false">
-                            <path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        </span>
-                      </button>
-                    </li>
-                  )}
                   {reasonStep && (
                     <li>
                       <Link to="/reason" className="res-todo__row">
@@ -233,6 +225,17 @@ export function Result() {
                 {P.askTitle}
               </h2>
               <ul className="res-card res-rows">{rows.map(askRow)}</ul>
+            </section>
+          )}
+
+          {showCounter && (
+            <section className="res-say" aria-label={s.card.forStaff}>
+              <CounterCard card={card} lang={lang} s={s} tone={view.tone} large={false} />
+              {!(sample && nothingOwed) && (
+                <Button type="button" className="btn--auto btn--lg" onClick={writeLetter}>
+                  {sample ? P.letterSample : P.letter}
+                </Button>
+              )}
             </section>
           )}
 
@@ -374,7 +377,7 @@ export function Result() {
               <Button
                 type="button"
                 className="btn--auto pass__go"
-                onClick={() => (sample ? document.getElementById("claim-preview")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }) : navigate("/claim"))}
+                onClick={writeLetter}
               >
                 {sample ? P.letterSample : P.letter}
               </Button>

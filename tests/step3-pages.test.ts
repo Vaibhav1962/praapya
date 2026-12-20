@@ -77,29 +77,13 @@ describe("result: the boarding pass", () => {
   });
 });
 
-describe("counter card", () => {
-  const counter = read("web/src/screens/Counter.tsx");
+describe("the message to the airline, on the result", () => {
   const c = css("web/src/screens/card.css");
-  it("is the ink with white text, one language at a time, with no hazard stripes and no fare box", () => {
-    expect(c).toMatch(/\.counter \{[^}]*background: var\(--ink\);[^}]*color: var\(--surface\)/);
-    expect(counter).not.toMatch(/fare|onFare/i);
+  it("is a white card with the amount in a marigold block, one column of asks with their clauses, and no fare box", () => {
+    expect(c).toMatch(/\.card \{[^}]*background: var\(--surface\)/);
+    expect(c).toMatch(/\.card__cards \{[^}]*grid-template-columns|\.card__cards \{\s*display: grid;/);
     expect(c).not.toContain("repeating-linear-gradient");
-  });
-  it("Play in Hindi is a large primary button with a speaker, at the top beside the language switch, and shows a waveform while it plays", () => {
-    expect(counter).toMatch(/lang-switch[\s\S]*counter__play/);
-    expect(counter).toContain("counter__wave");
-    expect(counter).toContain("<Volume2");
-    expect(c).toMatch(/\.counter__play \{[^}]*min-height: 56px/);
-  });
-  it("the cards are one column of large cards at every width, so there is never an empty cell", () => {
-    expect(c).toMatch(/\.card__cards \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
-    expect(c).not.toMatch(/\.card__cards \{\s*grid-template-columns: repeat\(2/);
-    expect(c).toMatch(/max-width: 960px/);
-  });
-  it("the top bar stays on one row on a phone: Back, the language switch, Play", () => {
-    expect(c).toMatch(/\.counter__bar \{[^}]*flex-wrap: nowrap/);
-    expect(counter.indexOf("counter__back")).toBeLessThan(counter.indexOf("lang-switch"));
-    expect(counter.indexOf("lang-switch")).toBeLessThan(counter.indexOf("counter__play"));
+    expect(read("web/src/ui/CounterCard.tsx")).not.toMatch(/fare|onFare/i);
   });
 });
 

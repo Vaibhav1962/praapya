@@ -8,41 +8,33 @@ import { hi } from "../web/src/strings/hi";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-describe("the counter screen", () => {
-  const counter = read("web/src/screens/Counter.tsx");
+describe("what to say to the airline, on the result page", () => {
+  const result = read("web/src/screens/Result.tsx");
   const css = read("web/src/screens/card.css");
 
-  it("the Play in Hindi / Stop button is in the bar, beside the language toggle, and the bar sticks", () => {
-    const bar = counter.slice(counter.indexOf('className="counter__bar"'), counter.indexOf("<article"));
-    expect(bar).toContain("counter__play");
-    expect(bar).toContain("s.card.playHindi");
-    expect(bar).toContain("s.card.playing");
-    expect(bar).toContain("s.card.preparingBtn");
-    expect(bar).toContain("Volume2");
-    expect(bar.indexOf("lang-switch")).toBeLessThan(bar.indexOf("counter__play"));
-    expect(css).toMatch(/\.counter__bar \{[^}]*flex-wrap: nowrap;/); // one row at every width
-    expect(css).toMatch(/\.counter__bar \{[^}]*position: sticky;[^}]*top: 0;/);
-    // Not also below the card: one button, not two.
-    expect(counter.slice(counter.indexOf("</article>")).match(/s\.card\.playHindi/g)).toBeNull();
+  it("the counter card page is gone: no route, no screen, no dark background, no audio button", () => {
+    expect(() => read("web/src/screens/Counter.tsx")).toThrow();
+    expect(read("web/src/App.tsx")).not.toMatch(/Counter|\/card/);
+    expect(css).not.toMatch(/\.counter|var\(--ink\);\s*\n?\s*color: var\(--surface\)/);
+    expect(result).not.toContain('navigate("/card")');
   });
 
-  it("it still never plays by itself", () => {
-    expect(counter).not.toMatch(/speak\(speechLines\(card\)\)[\s\S]{0,40}useEffect/);
-    expect(counter.match(/speech\.speak\(/g)?.length).toBe(1);
-    expect(counter).toMatch(/onClick=\{async \(\) => \{\s*if \(playing \|\| preparing\)/);
+  it("the result shows the whole message with its clauses, and the claim letter button right under it", () => {
+    const at = (s: string) => result.indexOf(s);
+    expect(at("<CounterCard")).toBeGreaterThan(at('<h2 id="ask-title"'));
+    expect(at("className=\"btn--auto btn--lg\" onClick={writeLetter}")).toBeGreaterThan(at("<CounterCard"));
+    expect(at("className=\"btn--auto btn--lg\" onClick={writeLetter}")).toBeLessThan(at("pass__bar"));
   });
 
   it("the amount sits in a marigold fill block with ink text, and has more line height in Devanagari", () => {
     const big = css.slice(css.indexOf(".card__big {"), css.indexOf(".card--none .card__big"));
     expect(big).toMatch(/background: var\(--marigold-fill\);/);
     expect(big).toMatch(/color: var\(--ink\);/);
-    expect(big).not.toMatch(/linear-gradient/);
-    expect(big).toMatch(/\.card__big\[lang="hi"\],\s*html\[lang="hi"\] \.card__big \{\s*line-height: 1\.75;/);
-    expect(big).toMatch(/box-decoration-break: clone/);
+    expect(css).toMatch(/html\[lang="hi"\] \.card__big \{\s*line-height: 1\.5;/);
   });
 
   it("the card's labels exist in both languages", () => {
-    for (const k of ["askTitle", "when", "showClause", "clauseNote", "route", "where", "askRefund", "askEither", "askCash", "meals", "hotel", "whyMeals"] as const) {
+    for (const k of ["askTitle", "when", "clauseNote", "route", "where", "askRefund", "askEither", "askCash", "meals", "hotel", "whyMeals"] as const) {
       expect(en.card[k].length, k).toBeGreaterThan(0);
       expect(hi.card[k].length, k).toBeGreaterThan(0);
     }

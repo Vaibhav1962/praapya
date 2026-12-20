@@ -436,15 +436,18 @@ function resultRules() {
   for (const [f, el] of sizes) if (f < 13) add("result-type", el, `text is ${f}px; the smallest size on this page is 13px`);
 
   // One primary button, in view without scrolling at 360x640 and 1280x720 (a bar fixed to the screen is always in view).
+  // The same action may sit in two places (under the message to the airline and in the pass), so what is counted is distinct labels.
   const primaries = [...root.querySelectorAll(".btn--primary")].filter(shown);
-  if (primaries.length > 1) add("result-primary", primaries[1], `${primaries.length} primary buttons; there is one`);
-  if (primaries.length === 1) {
-    const b = primaries[0];
-    let fixed = false;
-    for (let e = b; e; e = e.parentElement) if (getComputedStyle(e).position === "fixed") fixed = true;
+  const labels = new Set(primaries.map((p) => (p.textContent || "").trim()));
+  if (labels.size > 1) add("result-primary", primaries[1], `${labels.size} different primary buttons; there is one`);
+  if (primaries.length >= 1) {
     const limit = window.innerWidth < 1024 ? 640 : 720;
-    const r = b.getBoundingClientRect();
-    if (!fixed && r.bottom + window.scrollY > limit) add("result-primary", b, `the primary button ends ${Math.round(r.bottom + window.scrollY)}px down; it must be within ${limit}px`);
+    const inView = primaries.some((b) => {
+      let fixed = false;
+      for (let e = b; e; e = e.parentElement) if (getComputedStyle(e).position === "fixed") fixed = true;
+      return fixed || b.getBoundingClientRect().bottom + window.scrollY <= limit;
+    });
+    if (!inView) add("result-primary", primaries[0], `no primary button is in view within ${limit}px`);
   }
 
   // Wording: the rules give / you can ask for / depends on the reason. No "owed", "certain" or promises.
@@ -646,7 +649,6 @@ function screens(base) {
     ["confirm, reached by a sample (sample 1)", sampleConfirm(0)],
     ["result, IndiGo cancelled (sample 1)", sampleResult(0)],
     ["confirm, sample 1 filled in", go("/check")],
-    ["counter card", go("/card")],
     [
       "result, a pasted message (the claim screens need one)",
       async (page) => {
@@ -798,7 +800,6 @@ const SHOTS = {
   landing: "start",
   "confirm, sample 1 filled in": "confirm",
   "result, IndiGo cancelled (sample 1)": "result",
-  "counter card": "counter-card",
   "how Praapya decides": "how",
 };
 
