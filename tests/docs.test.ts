@@ -35,9 +35,10 @@ describe("Built on AWS, on /how", () => {
     expect(read("infra/lib/dashboard.ts")).toContain("Dashboard(");
     expect(read("amplify.yml")).toContain("appRoot: web");
   });
-  it("the counts it states match the stack: eight public function addresses, 180 days, two weeks of logs, 15-day gap", () => {
+  it("the counts it states match the stack: seven live function addresses (the stack also defines a decide function, which the page does not use or mention), 180 days, two weeks of logs, 15-day gap", () => {
     expect((stack.match(/addPublicUrl\(this, "/g) ?? []).length).toBe(8);
-    expect(en.how.aws.services[0]!.does).toContain("eight");
+    expect(en.how.aws.services[0]!.does).toContain("Seven");
+    expect(en.how.aws.services[0]!.does).not.toMatch(/eight/i);
     expect(read("backend/claims.ts")).toMatch(/KEEP_DAYS = 180/);
     expect(en.how.aws.services[1]!.does).toContain("180 days");
     expect(read("infra/lib/function-url.ts")).toContain("TWO_WEEKS");
@@ -46,7 +47,6 @@ describe("Built on AWS, on /how", () => {
   });
   it("the Lambda that works out an answer is described as storing nothing, as backend/decide.ts says", () => {
     expect(read("backend/decide.ts")).toContain("Nothing is stored");
-    expect(en.how.where).toContain("stores nothing");
   });
 });
 
@@ -57,7 +57,7 @@ describe('the word "server"', () => {
       expect(text, name).not.toMatch(/server/i);
     }
     expect(strip(hi.result.source) + hi.how.where + strip(hi.privacy)).not.toContain("सर्वर");
-    expect(en.how.where).toMatch(/set up with its AWS function/);
+    expect(en.how.where).not.toMatch(/decide function|AWS function/);
   });
 });
 

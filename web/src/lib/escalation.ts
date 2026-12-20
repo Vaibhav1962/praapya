@@ -2,7 +2,7 @@
 // rules as the claim letter: a fixed template filled from the engine's outcome, quotes from
 // the rules file, and the checker has the last word. Nothing is sent for the passenger.
 
-import { askLines, check, eventSentence, FOOTER, leadQuote, REPLY_DAYS, type LetterInput } from "./letter";
+import { askLines, check, eventSentence, leadQuote, REPLY_DAYS, type LetterInput } from "./letter";
 import { fmtLongDate } from "./format";
 import type { StepKey } from "./ladder";
 import { quoteBetween } from "./quotes";
@@ -60,7 +60,6 @@ export function buildEscalation(i: EscalationInput): string {
     `The CAR also says: “${rule.text}” (para ${rule.clauseId}).`,
     ...(i.step === "airsewa" ? [] : [`Please reply within ${reply} days.`]),
     `Regards,\n${i.name.trim() || "[your name]"}`,
-    FOOTER,
   ];
   return parts.join("\n\n");
 }

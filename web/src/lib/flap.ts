@@ -64,3 +64,21 @@ export function flapAt(from: string[], to: string[], t: number): string[] {
 export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/** The phrases of a board line: the text between " · ". A line breaks between phrases, never inside a word. */
+export const phrases = (line: string): string[] => line.split(/\s·\s/).map((x) => x.trim()).filter(Boolean);
+
+/**
+ * How wide the longest phrase is, in tile widths, so the board can size its tiles to put a phrase on one line when it
+ * can. A Latin character is one tile and a little gap; a Devanagari word is one wide tile; a gap between words is about one.
+ */
+export function widest(lines: string[]): number {
+  let best = 1;
+  for (const line of lines)
+    for (const p of phrases(line)) {
+      const words = p.split(/\s+/).filter(Boolean);
+      const w = words.reduce((sum, word) => sum + units(word).reduce((n, u) => n + (isWordUnit(u) ? 0.75 * Array.from(u).length + 0.7 : 1.1), 0), 0) + Math.max(0, words.length - 1) * 0.9;
+      best = Math.max(best, w);
+    }
+  return Math.round(best * 10) / 10;
+}

@@ -264,7 +264,6 @@ export function Followup() {
         )}
       </section>
 
-      <p className="small">{s.disclaimer}</p>
     </main>
   );
 }

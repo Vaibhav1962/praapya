@@ -155,7 +155,6 @@ describe("escalation letters", () => {
         "The CAR also says: “Each Airline shall appoint a Nodal officer and Appellate Authority to settle passenger grievances in a stipulated time frame.” (para 3.10.4).",
         "Please reply within 15 days.",
         "Regards,\nPriya S",
-        "Praapya checks Indian airline rules. It isn't legal advice.",
       ].join("\n\n"),
     );
   });

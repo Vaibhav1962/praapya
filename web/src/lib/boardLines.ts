@@ -8,6 +8,8 @@ export type BoardLine = string | { text: string; dim?: boolean };
  * amount always has its condition on the line above it, in the short form of the same condition.
  */
 export function boardLines(view: ResultView): BoardLine[] {
+  // No cash: the board says what the rules do not give (and what they still do), never the refund alone.
+  if (view.boardNoCash) return [view.boardNoCash];
   const condition: BoardLine[] = (view.passConditionShort ?? []).map((text) => ({ text, dim: true }));
   if (view.passAmount) return [...condition, view.passAmount];
   return [view.stillOwed ?? view.passTitle, ...condition];

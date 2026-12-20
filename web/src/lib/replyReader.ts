@@ -5,7 +5,7 @@
 // Privacy: nothing here stores, logs or sends the pasted reply. It is a function of its arguments.
 
 import type { Entitlement, RulesFile } from "../../../rules";
-import { check, conditionPhrase, FOOTER, paras, REPLY_DAYS, type LetterInput } from "./letter";
+import { check, conditionPhrase, paras, REPLY_DAYS, type LetterInput } from "./letter";
 import { fmtLongDate, fmtRs } from "./format";
 import { quoteBetween, quoteFor, type Quote } from "./quotes";
 import type { CheckResult } from "../../../checker/check";
@@ -347,7 +347,6 @@ export function buildFollowUp(ids: CaseId[], c: ReplyContext): FollowUp {
       ...list.map((id) => caseReply(id, c, short)),
       `Please reply in writing within ${REPLY_DAYS} days.`,
       `Regards,\n${i.name.trim() || "[your name]"}`,
-      FOOTER,
     ].join("\n\n");
 
   let short = false;

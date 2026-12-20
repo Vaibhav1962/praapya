@@ -1,6 +1,6 @@
 // Legal-safety wording: no screen promises an outcome, and the disclaimer is the same everywhere it appears.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { en } from "../web/src/strings/en";
 import { hi } from "../web/src/strings/hi";
@@ -56,6 +56,42 @@ describe("no 'owed', 'certain', 'guaranteed' or 'entitled to' in what a person r
   });
   it("the letter's own wording is the rules' wording: no 'owed' in any letter the app builds", () => {
     expect(readFileSync("web/src/lib/letter.ts", "utf8").replace(/\bnew Set\(\["owed", "conditional"\]\)/g, "")).not.toMatch(/"[^"\n]*\bowed\b[^"\n]*"/);
+  });
+});
+
+// Page components are scanned too, not only the string tables: the home page, every screen and every shared piece of UI.
+// Only what a person can read is checked: quoted text with a space in it, and the text between JSX tags. Comments and
+// one-word code values such as the engine's status "owed" are not text on a page.
+const COMPONENT_DIRS = ["web/src/screens", "web/src/ui", "web/src/lib"];
+const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+function readableText(src: string): string[] {
+  const code = stripComments(src);
+  const quoted = [...code.matchAll(/"((?:[^"\\\r\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? "").filter((x) => /\s/.test(x));
+  const jsx = [...code.matchAll(/>([^<>{}\n]*[A-Za-z][^<>{}\n]*)</g)].map((m) => m[1] ?? "");
+  return [...quoted, ...jsx];
+}
+
+describe("page components and UI helpers do not use the banned words either (home page, every screen, Hindi tables)", () => {
+  const files = COMPONENT_DIRS.flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).map((f) => `${d}/${f}`));
+  it("finds the home page and the screens", () => {
+    expect(files).toContain("web/src/screens/Start.tsx");
+    expect(files).toContain("web/src/screens/Result.tsx");
+    expect(files.length).toBeGreaterThan(30);
+  });
+  for (const f of files) {
+    it(`${f}: no readable text with 'owed', 'certain', 'guaranteed' or 'entitled to'`, () => {
+      for (const text of readableText(readFileSync(f, "utf8"))) for (const re of BANNED) expect(text, `${f}: "${text}" matches ${re}`).not.toMatch(re);
+    });
+  }
+  it("the home headline is the one asked for, in both languages", () => {
+    expect(en.start.heroTitle).toBe("Know what the rules say you can ask for");
+    expect(hi.start.heroTitle).not.toMatch(/हक़/);
+  });
+  it("the replay section has one name everywhere", () => {
+    expect(en.nav.replay).toBe("Replay a real day");
+    expect(en.days.title).toBe("Replay a real day");
+    expect(en.start.heroSecondary).toBe("Replay a real day");
+    for (const x of [hi.nav.replay, hi.days.title, hi.start.heroSecondary]) expect(x).toBe("एक असली दिन दोबारा देखें");
   });
 });
 

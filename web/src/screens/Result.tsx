@@ -337,7 +337,7 @@ export function Result() {
             <h3 className="evidence__title">{s.limits.title}</h3>
             <ul className="limits__list">
               <li>{fill(s.limits.version, { version: defaultRules._meta.rules_version })}</li>
-              <li>{fill(s.limits.verified, { verified: verifiedCount, total: clauseTotal })}</li>
+              <li>{fill(allVerified ? s.limits.verified : s.limits.verifiedSome, { verified: verifiedCount, total: clauseTotal })}</li>
               <li>{s.limits.scope}</li>
             </ul>
             <ul className="limits__list">

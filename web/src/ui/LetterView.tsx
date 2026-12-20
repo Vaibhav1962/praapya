@@ -33,6 +33,7 @@ export function LetterView({ text, check, usedStandard, note }: Props) {
           {parts.map((p, i) => (p.traced ? <span key={i} className="trace">{p.text}</span> : <span key={i}>{p.text}</span>))}
         </div>
         <p className="small letter-note">{note ?? c.letterNote}</p>
+        <p className="small letter-disclaimer">{s.disclaimer}</p>
       </div>
       <div className="checks" aria-live="polite">
         {usedStandard && <p className="note">{c.usedStandard}</p>}

@@ -211,7 +211,6 @@ export function ReplyReader() {
           </section>
         </>
       )}
-      <p className="small">{s.disclaimer}</p>
     </main>
   );
 }

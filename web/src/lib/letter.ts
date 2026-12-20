@@ -11,6 +11,7 @@ import { quoteFor } from "./quotes";
 
 /** Praapya's reminder gap, not a legal deadline. */
 export const REPLY_DAYS = 15;
+/** The line shown once under a letter, outside the text that is copied or sent. Never part of a letter body. */
 export const FOOTER = "Praapya checks Indian airline rules. It isn't legal advice.";
 
 export interface LetterInput {
@@ -169,7 +170,6 @@ export function buildLetter(i: LetterInput): string {
     ...extraRequests(i, cashOpen),
     `Please reply within ${reply} days.`,
     `Regards,\n${i.name.trim() || "[your name]"}`,
-    FOOTER,
   ];
   return parts.join("\n\n");
 }

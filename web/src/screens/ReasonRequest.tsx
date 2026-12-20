@@ -114,7 +114,6 @@ export function ReasonRequest() {
           {copied ? claim.copied : c.copy}
         </Button>
       </div>
-      <p className="small">{s.disclaimer}</p>
     </main>
   );
 }

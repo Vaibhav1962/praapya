@@ -71,6 +71,8 @@ export interface ResultView {
   noCashBasis?: string;
   /** On the grey pass: the thing that is still owed (the refund or another flight). */
   stillOwed?: string;
+  /** What a board says when the answer is no cash: what the rules do not give, then what they still give. Never a positive line. */
+  boardNoCash?: string;
   rows: RowView[];
   /** Only for a delay that owes nothing yet, and only when the caller passed the longer-delay outcomes. */
   changes: ChangeItem[];
@@ -263,6 +265,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     view = { tone: "none", passStatus: "no_cash", passTitle: r.pass.noCash };
     const refund = o.entitlements.find((e) => e.kind === "refund_or_alternate" && e.status === "owed");
     if (refund) view.stillOwed = titleFor(refund, s, lang, lim);
+    view.boardNoCash = refund ? r.pass.noCashRefund : r.pass.noCash;
     if (cashE.reasons.includes("cause_outside_airline_control")) {
       const weather = o.derived.cause.matched.some((m) => m.basis === "meteorological conditions");
       view.noCashNote = weather ? r.weather : r.outsideOther;

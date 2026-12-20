@@ -2,7 +2,7 @@
 // letter: the only quote is CAR 3.10.3, cut from the rules file, and the checker runs on it every time.
 
 import type { Outcome } from "../../../rules";
-import { check, eventSentence, FOOTER, type LetterInput } from "./letter";
+import { check, eventSentence, type LetterInput } from "./letter";
 import { fmtLongDate } from "./format";
 import { quoteBetween } from "./quotes";
 import type { CheckResult } from "../../../checker/check";
@@ -34,7 +34,6 @@ export function buildReasonRequest(i: LetterInput): string {
     `Please tell me in writing the reason for this ${what}.`,
     `The CAR says: “${q.text}” (para ${q.clauseId}).`,
     `Regards,\n${i.name.trim() || "[your name]"}`,
-    FOOTER,
   ].join("\n\n");
 }
 

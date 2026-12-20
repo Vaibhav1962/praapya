@@ -26,8 +26,8 @@ describe("the Built on AWS panel lists only what this copy has an address for", 
   });
   it("the page reads the same variables the calls use, and both languages have every line", () => {
     for (const lg of [en, hi]) {
-      expect(Object.keys(lg.how.aws.live.items).sort()).toEqual(["audio", "decide", "followup", "ruleStatus", "weather"]);
-      expect(lg.how.aws.live.none.length).toBeGreaterThan(20);
+      // The page no longer lists what is "set up on this copy": it describes the seven live functions, and no decide function.
+      expect(lg.how.aws).not.toHaveProperty("live");
     }
     const src = readFileSync("web/src/lib/liveFunctions.ts", "utf8");
     for (const v of ["VITE_DECIDE_URL", "VITE_AUDIO_URL", "VITE_METAR_URL", "VITE_RULE_STATUS_URL", "VITE_CLAIM_CREATE_URL", "VITE_CLAIM_READ_URL", "VITE_LADDER_START_URL", "VITE_LADDER_EVENT_URL"]) expect(src).toContain(v);
