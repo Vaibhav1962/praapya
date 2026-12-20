@@ -52,20 +52,22 @@ describe("the hero component", () => {
     expect(src).toMatch(/keydown/);
     expect(src).toMatch(/skip/i);
   });
-  it("has the two buttons: Try it with a sample message (prefills the paste page) and Paste yours", () => {
+  it("has the big red button, Paste the airline’s message, and the smaller Try it with a sample message (which prefills the paste page)", () => {
     expect(en.start.demo.tryIt).toBe("Try it with a sample message");
-    expect(en.start.demo.pasteYours).toBe("Paste yours");
+    expect(en.start.demo.pasteYours).toBe("Paste the airline’s message");
+    const start = read("web/src/screens/Start.tsx");
+    expect(start).toMatch(/btn--primary btn--lg[^>]*>\s*\{s\.start\.demo\.pasteYours\}/);
+    expect(start.indexOf("btn--primary btn--lg")).toBeLessThan(start.indexOf("btn--secondary btn--small"));
+    expect(start).toMatch(/btn--secondary btn--small[^\n]*onClick[^\n]*\n\s*\{s\.start\.demo\.tryIt\}/);
     expect(read("web/src/screens/Start.tsx")).toContain('navigate("/paste", { state: { prefill: true } })');
   });
 });
 
 describe("the rest of the page", () => {
   const start = read("web/src/screens/Start.tsx");
-  it("is hero, proof, what you can ask for, three steps, the one question, then Built on AWS, in that order", () => {
-    const at = (s: string) => start.indexOf(s);
-    const order = [at("<HeroDemo"), at("PROOF_SOURCE_URL &&"), at("home-ask__card"), at('className="sec steps"'), at("decide__branches"), at("<AwsDiagram")];
-    expect(order.every((i) => i > -1)).toBe(true);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
+  it("is the hero and, when it has a source, one proof line; the sections that only repeated the other pages are gone", () => {
+    expect(start.indexOf("<HeroDemo")).toBeLessThan(start.indexOf("PROOF_SOURCE_URL &&"));
+    for (const gone of ["<AwsDiagram", "home-ask", "steps__row", "decide__branches"]) expect(start, gone).not.toContain(gone);
   });
   it("shows the proof line only with its source: no address is invented, and none is in the repository yet", () => {
     expect(en.start.proof).toBe("In December 2025, flight cancellations hit over 10.4 lakh passengers in India.");
@@ -73,7 +75,7 @@ describe("the rest of the page", () => {
     expect(read("web/src/lib/links.ts")).toContain("TODO");
     expect(PROOF_SOURCE_URL === "" || /^https:\/\//.test(PROOF_SOURCE_URL)).toBe(true);
   });
-  it("the diagram has Amplify, Lambda, Polly, DynamoDB, Step Functions, EventBridge Scheduler and CloudWatch, and the browser decides without AI", () => {
+  it("the AWS diagram lives on the How it works page, with Amplify, Lambda, Polly, DynamoDB, Step Functions, EventBridge Scheduler and CloudWatch", () => {
     const d = read("web/src/ui/AwsDiagram.tsx");
     for (const n of ["AWS Amplify", "AWS Lambda", "Amazon Polly", "Amazon DynamoDB", "AWS Step Functions", "Amazon EventBridge Scheduler", "Amazon CloudWatch"]) expect(d, n).toContain(n);
     expect(d).toContain("No AI model");

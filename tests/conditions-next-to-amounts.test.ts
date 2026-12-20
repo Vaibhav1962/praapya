@@ -65,14 +65,6 @@ describe("every place an amount is shown uses a component that carries the condi
       expect(h).toContain("chip chip--lilac");
     }
   });
-  it("the home page's ask card gives the cash row its condition as a chip", () => {
-    for (const s of [en, hi]) {
-      const rows = s.start.ask.rows;
-      expect(rows[1]!.title).toContain("{amount}");
-      expect(rows[1]!.when.length).toBeGreaterThan(0);
-    }
-    expect(read("web/src/screens/Start.tsx")).toMatch(/row\.when && \([\s\S]*?chip/);
-  });
   it("the hero demo ends with the pass and its chip, last", () => {
     const src = read("web/src/ui/HeroDemo.tsx");
     expect(src).toContain("<PassAmount");

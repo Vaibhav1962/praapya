@@ -613,3 +613,10 @@ textarea.field-text {
     gap: var(--s-2);
   }
 }
+
+/* The one big button on a screen: the first thing to press. */
+.btn--lg {
+  min-height: 60px;
+  padding: var(--s-3) var(--s-7);
+  font-size: var(--t-lead);
+}

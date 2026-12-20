@@ -210,7 +210,7 @@ export const en = {
       startLabel: "Flight {flight}, {from} to {to}, {time}: cancelled",
       endLabel: "What the rules say you can ask for: {answer}",
       tryIt: "Try it with a sample message",
-      pasteYours: "Paste yours",
+      pasteYours: "Paste the airline’s message",
       read: "Read from the message:",
     },
     proof: "In December 2025, flight cancellations hit over 10.4 lakh passengers in India.",
