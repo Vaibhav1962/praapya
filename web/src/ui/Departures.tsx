@@ -20,7 +20,7 @@ export function FlightRow({ row, status, note, picked, carry }: RowProps) {
   const { s } = useLang();
   const word = s.board.status[status].toLocaleUpperCase("en");
   return (
-    <div role="img" aria-label={[rowText(row, status, s), note].filter(Boolean).join(", ")} className={`frow${picked ? " frow--picked" : ""}`} style={carry ? { viewTransitionName: "flight-row" } : undefined}>
+    <div role="img" aria-label={[rowText(row, status, s), note].filter(Boolean).join(", ")} className={`frow${picked ? " frow--picked" : ""}${status === "cancelled" ? " frow--cancelled" : ""}`} style={carry ? { viewTransitionName: "flight-row" } : undefined}>
       <span className="frow__cells" aria-hidden="true">
         <Flap className="frow__flight" text={row.flight} />
         {row.from && row.to && <Flap className="frow__route" text={`${row.from} ${row.to}`} />}

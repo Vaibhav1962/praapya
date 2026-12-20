@@ -225,7 +225,7 @@ describe("nothing is ever sent or submitted by the app", () => {
   });
   it("the Gmail link is opened only by the person's click on a link; the code never navigates or opens it itself", () => {
     for (const f of ["web/src/lib/gmail.ts", "web/src/ui/GmailOpen.tsx"]) expect(read(f), f).not.toMatch(/window\.open|window\.location|location\.href|\.click\(\)|dispatchEvent/);
-    expect(read("web/src/ui/GmailOpen.tsx")).toMatch(/<a\s+className="btn btn--secondary"\s+href=\{plan\.href\}\s+target="_blank"\s+rel="noopener noreferrer"/);
+    expect(read("web/src/ui/GmailOpen.tsx")).toMatch(/<a\s+className="btn btn--primary"\s+href=\{plan\.href\}\s+target="_blank"\s+rel="noopener noreferrer"/);
   });
   it("the only network address the Gmail code knows is mail.google.com, and it is a link, not a request", () => {
     expect(read("web/src/lib/letter.ts")).toContain("https://mail.google.com/mail/?view=cm&fs=1");

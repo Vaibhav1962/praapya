@@ -34,7 +34,12 @@ export function FieldRow({ label, htmlFor, labelId, tag, needs, note, error, sta
         )}
         <div className="row__value">
           {children}
-          {tag && <SourceTag source={tag} />}
+          {/* Where a value came from is said once, in the legend above the fields; a screen reader still gets it for each row. */}
+          {tag && (
+            <span className="visually-hidden">
+              <SourceTag source={tag} />
+            </span>
+          )}
         </div>
       </div>
       {error ? <p className="row__error">{error}</p> : needs ? <p className="row__needs">{needs}</p> : note ? <p className="row__note">{note}</p> : null}

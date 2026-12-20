@@ -123,3 +123,9 @@
     transform: rotateX(0deg);
   }
 }
+
+/* The board's CANCELLED status: the one place the red is used. White letters on red tiles. */
+.board__row--cancelled .board__tile {
+  background-color: var(--cancel-red);
+  color: var(--surface);
+}

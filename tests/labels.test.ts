@@ -155,10 +155,9 @@ describe("the counter card says each thing once", () => {
     expect(comp).not.toContain("KindTag");
     expect(comp).not.toContain("kind=");
   });
-  it("the fare box sits inside the facts zone beside the amount, and not below the card", () => {
-    const facts = comp.slice(comp.indexOf('className="card__facts"'), comp.indexOf('className="card__asks"'));
-    expect(facts).toMatch(/showFare && [\s\S]*card__farebox/);
-    expect(counter.slice(counter.indexOf("</article>"))).not.toContain("enterFare");
+  it("the counter card has no fare box at all: the fare is typed on the result, and the card says the amount as the engine has it", () => {
+    expect(comp).not.toMatch(/card__farebox|card-fare|onFare/);
+    expect(counter).not.toMatch(/enterFare|onFare|setField/);
   });
 });
 

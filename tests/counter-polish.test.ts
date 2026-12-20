@@ -57,18 +57,6 @@ describe("the stepper", () => {
   });
 });
 
-describe("the intro", () => {
-  const intro = read("web/src/ui/Intro.tsx");
-  it("plays once per session, never for reduced motion, and a blocked store means it plays", () => {
-    expect(intro).toMatch(/!prefersReducedMotion\(\) && !seenThisSession\(\)/);
-    expect(intro).toMatch(/catch \{\s*return false;/);
-  });
-  it("is half as long: the same animations at twice the rate (6.6 s becomes 3.3 s)", () => {
-    expect(intro).toContain("INTRO_RATE = 2");
-    expect(6.6 / 2).toBeCloseTo(3.3);
-  });
-});
-
 describe("the follow-up status line", () => {
   it("is not Deadline red: the date is a reminder Praapya set, and the page says the gaps are not legal deadlines", () => {
     const css = readFileSync("web/src/screens/claim.css", "utf8");

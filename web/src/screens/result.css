@@ -30,8 +30,6 @@ html[lang="hi"] .res {
 
 .res .small,
 .res .res-chip,
-.res .res-claim__hint,
-.res .res-claim__legal,
 .res .proof__head,
 .res .proof__meta,
 .res .fold__answer,
@@ -61,18 +59,6 @@ html[lang="hi"] .res-callout__title {
   border-radius: var(--radius-lg);
 }
 
-/* ---- The board, full width ---- */
-.res-board {
-  padding: var(--s-4);
-  background: var(--night-deep);
-  color: var(--sodium);
-  border-radius: var(--radius-lg);
-}
-
-.res-board:empty {
-  display: none;
-}
-
 /* ---- Columns ---- */
 .res-cols {
   display: grid;
@@ -91,7 +77,7 @@ html[lang="hi"] .res-callout__title {
     grid-template-columns: minmax(0, 1fr) 360px;
     gap: var(--s-6);
   }
-  .res-claim {
+  .pass {
     position: sticky;
     top: var(--s-4);
   }
@@ -189,8 +175,8 @@ html[lang="hi"] .res-callout__title {
 
 .res-row__tap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "text chip go";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text go";
   align-items: center;
   gap: var(--s-3);
   width: 100%;
@@ -207,8 +193,8 @@ html[lang="hi"] .res-callout__title {
 
 .res-row__tap:focus-visible,
 .res-link:focus-visible,
-.res-claim__go:focus-visible,
-.res-now__counter:focus-visible {
+.res-todo__row:focus-visible,
+.pass__go:focus-visible {
   outline: 3px solid var(--night);
   outline-offset: 2px;
 }
@@ -232,22 +218,68 @@ html[lang="hi"] .res-callout__title {
   grid-area: chip;
 }
 
-/* Phone: the clause chip goes under the words, so the words have the row's width. */
 @media (max-width: 639px) {
   .res-row__tap {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "text go"
-      "chip chip";
     padding-inline: var(--s-4);
   }
-  .res-row__tap > .res-chip {
-    justify-self: start;
-    white-space: normal;
-  }
-  .res-rows .proof {
+  .res-rows .proof,
+  .res-row__cite {
     padding-inline: var(--s-4);
   }
+}
+
+/* "Show rule": the words and a chevron, so a row says what tapping it does. */
+.res-row__go {
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.res-row__show {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+/* The clause number sits with the rule it names, not on the row. */
+.res-row__cite {
+  margin: 0;
+  padding: 0 var(--s-5) var(--s-2);
+}
+
+/* "Right now": one list, one row style, for the counter card and for the reason in writing. */
+.res-todo {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+}
+
+.res-todo li + li {
+  border-top: 1px solid var(--border);
+}
+
+.res-todo__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-4) var(--s-5);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.res-todo__row:hover .res-row__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .res-row__chev {
@@ -280,137 +312,170 @@ html[lang="hi"] .res-callout__title {
   list-style: none;
 }
 
-/* ---- Your claim ---- */
-.res-claim {
+/* ---- Your claim: a boarding pass. The dark half has the flight; a perforated edge; the stub has the amount, the condition and the letter button ---- */
+.pass {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.pass__top {
+  padding: var(--s-4) var(--s-5);
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.pass__top:empty {
+  display: none;
+}
+
+/* The perforated edge: a dashed line with a notch cut out of each side. */
+.pass__perf {
+  position: relative;
+  height: 0;
+  border-top: 1px dashed var(--ink);
+  margin-inline: var(--s-4);
+}
+
+.pass__perf::before,
+.pass__perf::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+
+.pass__perf::before {
+  left: calc(var(--s-4) * -1 - 13px);
+}
+
+.pass__perf::after {
+  right: calc(var(--s-4) * -1 - 13px);
+}
+
+.pass__stub {
   display: grid;
   gap: var(--s-4);
   padding: var(--s-5);
 }
 
-.res-claim__sum {
+.pass__sum {
   display: grid;
   gap: var(--s-1);
 }
 
-.res-claim__label {
+.pass__label {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-heading);
   font-size: var(--t-section);
-  font-weight: 700;
 }
 
-.res .res-claim__amount {
+.res .pass__amount {
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--t-amount);
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.2;
 }
 
-html[lang="hi"] .res .res-claim__amount {
+html[lang="hi"] .res .pass__amount {
   line-height: 1.5;
 }
 
-.res-claim__when {
+.pass__when {
   margin: 0;
-  color: var(--haze);
+  color: var(--muted);
 }
 
-.res-claim__fare {
+.pass__fare {
   display: grid;
   gap: var(--s-1);
 }
 
-.res-claim__fare-label {
+.pass__fare-label {
   font-weight: 700;
 }
 
-.res-claim__fare .row__input {
+.pass__fare .row__input {
   width: 100%;
-  padding: 0 var(--s-3);
-  background: var(--white);
-  border: 1.5px solid var(--hairline-strong);
-  text-align: left;
   font-size: var(--t-body);
 }
 
-.res-claim__hint {
+.pass__hint {
   margin: 0;
-  color: var(--haze);
+  color: var(--muted);
 }
 
-.res-claim__links {
+.pass__links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--s-4);
   margin: 0;
 }
 
-.res-claim__legal {
+.pass__legal {
   margin: 0;
   padding-top: var(--s-3);
-  border-top: 1px solid var(--hairline);
-  color: var(--haze);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
 }
 
-/* Wide: the card's parts stand in a column in the order: amount, fare box, button, link, legal line. */
-@media (min-width: 1024px) {
-  .res-claim__bar {
-    display: contents;
-  }
-  .res-claim__sum {
-    order: 1;
-  }
-  .res-claim__fare {
-    order: 2;
-  }
-  .res-claim__go {
-    order: 3;
-  }
-  .res-claim__links {
-    order: 4;
-  }
-  .res-claim__legal {
-    order: 5;
-  }
+.res .pass__hint,
+.res .pass__legal {
+  font-size: var(--t-small);
 }
 
-/* Phone: the amount and the button are a bar at the bottom of the screen; the rest of the card is at the end of the page. */
+.pass__bar {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.pass__go {
+  width: 100%;
+}
+
+/* On a phone the pass opens the page, and its amount and button are a bar at the bottom of the screen. */
 @media (max-width: 1023px) {
   .res {
     padding-bottom: 168px;
   }
-  .res-claim {
-    padding: 0;
-    background: none;
-  }
-  .res-claim__bar {
+  .pass__bar {
     position: fixed;
     z-index: 20;
     left: 0;
     right: 0;
     bottom: 0;
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--s-2) var(--s-3);
     padding: var(--s-3) var(--s-4);
-    background: var(--white);
-    border-top: 1px solid var(--hairline);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
   }
-  .res-claim__label {
+  .pass__label {
     display: none;
   }
-  .res .res-claim__amount {
+  .res .pass__amount {
     font-family: var(--font-body);
     font-size: var(--t-section);
     line-height: var(--lh-head);
   }
-  html[lang="hi"] .res .res-claim__amount {
+  html[lang="hi"] .res .pass__amount {
     line-height: var(--lh-head-hi);
   }
-  .res-claim__go {
+  .pass__go {
     width: auto;
     min-width: 132px;
+  }
+  /* The pass is the first thing on a phone, above the lists. */
+  .res-cols .pass {
+    order: -1;
   }
 }

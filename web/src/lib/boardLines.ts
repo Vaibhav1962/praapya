@@ -1,7 +1,7 @@
 import type { Strings } from "../strings/en";
 import type { ResultView } from "./describe";
 
-export type BoardLine = string | { text: string; dim?: boolean };
+export type BoardLine = string | { text: string; dim?: boolean; /** The board's status word: tiles in cancelled red with white letters. */ tone?: "cancelled" };
 
 /**
  * What a departures board says about an outcome, from the same view the pass uses. A conditional

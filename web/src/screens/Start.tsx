@@ -1,53 +1,41 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { fill, fmtRupees } from "../lib/format";
+import { PROOF_SOURCE_URL } from "../lib/links";
 import { useLang } from "../state/lang";
-import { Board } from "../ui/Board";
-import { Intro, introWanted } from "../ui/Intro";
+import { AwsDiagram } from "../ui/AwsDiagram";
+import { HeroDemo } from "../ui/HeroDemo";
 
 /**
- * The landing page: the opening scene (once per visit), the promise, an example pass, the three steps and the
- * one question that decides the cash. Pasting a message is the next screen (/paste); this page holds no input.
+ * The landing page: a live departures board as the hero (a sample message is read and the board flips to what the rules say),
+ * one line of proof, the three steps, the one question that decides the cash, and what it is built on. Pasting a message is the
+ * next screen (/paste); this page holds no input.
  */
 export function Start() {
   const { s } = useLang();
-  // The intro plays on every load of the landing page, and only there (the router also shows this page for unknown paths).
-  const onLanding = useLocation().pathname === "/";
-  const [intro, setIntro] = useState(introWanted);
   const topCash = Math.max(...defaultRules.rules["cancel.cash"].tiers.map((x) => x.amount_inr));
   const amount = fmtRupees(topCash);
-  const upTo = fill(s.result.pass.upTo, { amount });
 
   return (
     <main className="start">
-      {intro && onLanding && <Intro onDone={() => setIntro(false)} />}
       <section className="land" aria-labelledby="hero-title">
         <div className="land__in">
           <div className="land__copy">
             <h1 id="hero-title">{s.start.heroTitle}</h1>
             <p className="land__sub">{s.start.heroBody}</p>
-            <div className="land__cta">
-              <Link to="/paste" className="btn btn--accent btn--auto">
-                {s.start.heroCta}
-              </Link>
-              <Link to="/days" className="btn btn--secondary btn--auto">
-                {s.start.heroSecondary}
-              </Link>
-            </div>
           </div>
-          <figure className="land__pass">
-            <figcaption className="land__pass-head">
-              <span>{s.start.passEyebrow}</span>
-              <span>{s.start.passExample}</span>
-            </figcaption>
-            <p className="land__if">{s.start.passIf}</p>
-            <Board variant="dark" size="card" lines={[upTo]} label={upTo} />
-            <p className="land__refund">{s.start.passRefund}</p>
-            <p className="land__para">{s.start.passPara}</p>
-          </figure>
+          <HeroDemo />
         </div>
       </section>
+
+      {PROOF_SOURCE_URL && (
+        <p className="proof">
+          {s.start.proof}{" "}
+          <a href={PROOF_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+            {s.start.proofSource}
+          </a>
+        </p>
+      )}
 
       <section className="how" aria-labelledby="how-title">
         <div className="how__in">
@@ -83,8 +71,19 @@ export function Start() {
             </div>
           </div>
           <p className="small">{s.start.decide.unclear}</p>
-          <Link to="/paste" className="btn btn--accent btn--auto">
+          <Link to="/paste" className="btn btn--primary btn--auto">
             {s.start.heroCta}
+          </Link>
+        </div>
+      </section>
+
+      <section className="built" aria-labelledby="built-title">
+        <div className="built__in">
+          <h2 id="built-title">{s.start.aws.title}</h2>
+          <p className="built__note">{s.start.aws.note}</p>
+          <AwsDiagram />
+          <Link to="/how" className="how-link">
+            {s.start.aws.more}
           </Link>
         </div>
       </section>

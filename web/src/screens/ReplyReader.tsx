@@ -77,6 +77,20 @@ export function ReplyReader() {
       <header className="reply__head">
         <h1>{c.title}</h1>
         <p>{c.intro}</p>
+        <ol className="reply__steps" aria-label={c.stepsLabel}>
+          {c.steps.map((name, i) => {
+            const now = reading && read !== null && followUp ? 3 : 1;
+            const state = i + 1 < now ? "done" : i + 1 === now ? "now" : "next";
+            return (
+              <li key={name} className={`reply__step reply__step--${state}`} aria-current={i + 1 === now ? "step" : undefined}>
+                <span className="reply__n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                {name}
+              </li>
+            );
+          })}
+        </ol>
       </header>
       {sample && (
         <p className="sample-banner" role="note">

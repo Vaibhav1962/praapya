@@ -120,7 +120,7 @@ export function Claim() {
             {copied ? c.copied : c.copy}
           </Button>
         </GmailOpen>
-        <Button type="button" variant="accent" disabled={!canSend} aria-describedby={whySent ? "why-sent" : undefined} onClick={recorded}>
+        <Button type="button" variant="secondary" disabled={!canSend} aria-describedby={whySent ? "why-sent" : undefined} onClick={recorded}>
           {isPortal ? s.follow.iFiled : s.follow.iSent}
         </Button>
         {whySent && (

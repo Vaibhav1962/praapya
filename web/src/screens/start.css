@@ -3,11 +3,11 @@
   display: block;
 }
 
-/* ---- Landing hero ---- */
+/* ---- Landing hero: the promise, then a live departures board that reads a sample message ---- */
 .land__in {
   display: grid;
   gap: var(--s-6);
-  align-items: center;
+  align-items: start;
   width: min(100%, var(--wide));
   margin-inline: auto;
   padding: var(--s-6) var(--s-4) var(--s-7);
@@ -21,10 +21,9 @@
 
 .land h1 {
   font-size: var(--t-display-small);
-  font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  max-width: 11em;
+  max-width: 14em;
 }
 
 html[lang="hi"] .land h1 {
@@ -37,51 +36,71 @@ html[lang="hi"] .land h1 {
   max-width: 30em;
 }
 
-.land__cta {
+.hero-demo {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.hero-demo__msg {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.hero-demo__label {
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.hero-demo__text {
+  min-height: 7.5em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero-demo__key {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms ease;
+}
+
+.hero-demo__key--read {
+  text-decoration-color: var(--yellow);
+}
+
+.hero-demo__caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: var(--ink);
+  vertical-align: text-bottom;
+}
+
+.hero-demo__cta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3);
-  margin-top: var(--s-2);
 }
 
-/* The example pass: a card with the amount on a dark board. It is an example, and says so. */
-.land__pass {
-  display: grid;
-  gap: var(--s-3);
-  margin: 0;
-  padding: var(--s-5);
-  background: var(--white);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-xl);
-}
-
-.land__pass-head {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-3);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--hairline);
-  color: var(--haze);
-  font-size: var(--t-small);
-  font-weight: 500;
-}
-
-.land__if {
-  margin-top: var(--s-2);
-  font-weight: 700;
-}
-
-.land__refund {
+.proof {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: 0 var(--s-4) var(--s-5);
   font-weight: 600;
 }
 
-.land__para {
-  color: var(--sodium-ink);
-  font-size: var(--t-small);
-  font-weight: 600;
-}
-
-/* Chips: pills. Ink when chosen, a white pill with a hairline otherwise. */
+/* Chips: Ink when chosen, white with a hairline otherwise. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -103,18 +122,13 @@ html[lang="hi"] .land h1 {
   color: var(--paper);
 }
 
-/* ---- Paste screen ---- */
+/* ---- Paste screen: one centred card, 720px wide ---- */
 .pp__in {
   display: grid;
   gap: var(--s-3);
-  width: min(100%, var(--wide));
+  width: min(100%, 720px);
   margin-inline: auto;
   padding: var(--s-5) var(--s-4) var(--s-8);
-}
-
-.pp__in h1 {
-  font-weight: 800;
-  letter-spacing: -0.02em;
 }
 
 .pp__hint {
@@ -124,42 +138,31 @@ html[lang="hi"] .land h1 {
 
 .pp__grid {
   display: grid;
-  gap: var(--s-5);
-  align-items: start;
   margin-top: var(--s-4);
 }
 
 .pp__card {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-4);
-  background: var(--white);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-xl);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .pp__box {
   display: grid;
   gap: var(--s-2);
-  padding: var(--s-2) var(--s-3) var(--s-3);
-  background: var(--paper);
-  border-radius: var(--radius-lg);
 }
 
 .pp__box .field-text {
-  padding-inline: var(--s-2);
-  background: transparent;
-  border: 0;
-  resize: none;
-  min-height: 150px;
+  min-height: 180px;
 }
 
-.pp__box .field-text:focus {
-  outline: none;
-}
-
-.pp__box:focus-within {
-  outline: 2px solid var(--hairline-strong);
+.pp__sample {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: start;
 }
 
 .pp__upload {
@@ -300,21 +303,13 @@ html[lang="hi"] .land h1 {
 
 @media (min-width: 960px) {
   .land__in {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: 0.9fr 1.1fr;
     gap: var(--s-8);
     padding: var(--s-7) var(--s-5) var(--s-8);
   }
 
   .land h1 {
     font-size: var(--t-display);
-  }
-
-  .pp__in {
-    padding-inline: var(--s-5);
-  }
-
-  .pp__grid {
-    grid-template-columns: 1.05fr 0.95fr;
   }
 
   .how__steps {
@@ -330,5 +325,130 @@ html[lang="hi"] .land h1 {
   .decide__in {
     padding-inline: var(--s-5);
     padding-block: var(--s-7);
+  }
+}
+
+/* ---- Built on AWS ---- */
+.built {
+  border-top: 1px solid var(--border);
+}
+
+.built__in {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-6) var(--s-4) var(--s-7);
+}
+
+.built h2 {
+  font-size: var(--t-headline);
+}
+
+.built__note {
+  color: var(--muted);
+}
+
+.awsd {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  margin: 0;
+}
+
+.awsd__flow {
+  display: grid;
+  gap: var(--s-2);
+  align-items: stretch;
+}
+
+.awsd__box {
+  display: grid;
+  align-content: center;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.awsd__box--host,
+.awsd__box--fn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--yellow);
+}
+
+.awsd__name {
+  font-weight: 700;
+}
+
+.awsd__does {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.awsd__box--host .awsd__does,
+.awsd__box--fn .awsd__does {
+  color: var(--muted-on-ink);
+}
+
+.awsd__uses {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A down arrow between the boxes on a phone, a right arrow beside them on a wide screen. */
+.awsd__arrow {
+  justify-self: center;
+  width: 2px;
+  height: 20px;
+  background: var(--ink);
+  position: relative;
+}
+
+.awsd__arrow::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: -1px;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--ink);
+  border-bottom: 0;
+}
+
+/* The empty box: nothing is in it, on purpose. */
+.awsd__box--empty {
+  background: transparent;
+  border: 2px dashed var(--ink);
+  min-height: 56px;
+}
+
+@media (min-width: 960px) {
+  .awsd__flow {
+    grid-template-columns: auto auto auto auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .awsd__arrow {
+    width: 28px;
+    height: 2px;
+  }
+
+  .awsd__arrow::after {
+    left: auto;
+    right: -1px;
+    bottom: -5px;
+    border: 6px solid transparent;
+    border-left: 8px solid var(--ink);
+    border-right: 0;
+  }
+
+  .awsd__box--empty {
+    max-width: 420px;
   }
 }

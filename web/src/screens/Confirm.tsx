@@ -12,9 +12,9 @@ import { useLang } from "../state/lang";
 import { Board } from "../ui/Board";
 import { Button } from "../ui/Button";
 import { Choice } from "../ui/Choice";
+import { DateTimeInput } from "../ui/DateTimeInput";
 import { FieldRow } from "../ui/FieldRow";
 import { MessageWithSources } from "../ui/MessageWithSources";
-import { TrustLine } from "../ui/TrustLine";
 import { ScopeNotice } from "../ui/ScopeNotice";
 import { scopeOf } from "../lib/scope";
 
@@ -56,6 +56,10 @@ export function Confirm() {
 
   const event = form.event;
 
+  // What is still needed before there is an answer, in the words of the fields, so the panel is never an empty box.
+  const askFor: Partial<Record<FormKey, string>> = { event: c.event, airline: c.airlineLabel, flightNumber: c.flightNumberLabel, from: c.fromLabel, to: c.toLabel, dep: c.dep, arr: c.arr, told: c.told, reason: c.reason, contact: c.contact, delayed: c.delayed, checkedIn: c.checkedIn, domestic: c.domestic, alt: c.alt, altAt: c.altAt, oversold: c.oversold };
+  const todo = scope.inScope && decision.status === "rejected" ? [...new Set([...probs.missing].map((k) => askFor[k] ?? c.event))] : [];
+
   // One tap when the event is unclear: not found at all, or read from a word that can mean something else ("late").
   const eventKinds: EventType[] = ["cancellation", "delay", "denied_boarding"];
   const unsure = sources.event !== "entered" && (!form.event ? parsed.looksLikeFlightMessage : parsed.eventLow === true);
@@ -77,6 +81,9 @@ export function Confirm() {
             {c.yourMessage}
           </p>
           <MessageWithSources text={message} parsed={parsed} />
+          <p className="confirm__legend">
+            <span className="src">{c.legendTerm}</span> {c.legendRest}
+          </p>
         </section>
       )}
 
@@ -126,22 +133,22 @@ export function Confirm() {
         </FieldRow>
 
         <FieldRow label={c.dep} htmlFor="f-dep" {...row("dep")}>
-          <input id="f-dep" type="datetime-local" className="row__input" value={form.dep} onChange={text("dep")} />
+          <DateTimeInput id="f-dep" value={form.dep} onChange={(v) => setField("dep", v)} />
         </FieldRow>
 
         <FieldRow label={c.arr} htmlFor="f-arr" {...row("arr")}>
-          <input id="f-arr" type="datetime-local" className="row__input" value={form.arr} onChange={text("arr")} />
+          <DateTimeInput id="f-arr" value={form.arr} onChange={(v) => setField("arr", v)} />
         </FieldRow>
 
         {event === "cancellation" && (
           <>
             <FieldRow label={c.told} htmlFor="f-told" {...row("told")}>
-              <input id="f-told" type="datetime-local" className="row__input" value={form.told} onChange={text("told")} />
+              <DateTimeInput id="f-told" value={form.told} onChange={(v) => setField("told", v)} />
             </FieldRow>
             <FieldRow label={c.reason} htmlFor="f-reason" tag={sources.reason}>
               <input id="f-reason" className="row__input row__input--text" value={form.reason} onChange={text("reason")} placeholder={c.reasonPlaceholder} />
             </FieldRow>
-            <FieldRow label={c.contact} labelId="l-contact" stack {...row("contact")}>
+            <FieldRow label={c.contact} labelId="l-contact" stack tag={sources.contact} error={error("contact")}>
               <Choice<YesNo> labelId="l-contact" value={form.contact} options={yesNo} onChange={(v) => setField("contact", v)} />
             </FieldRow>
           </>
@@ -150,7 +157,7 @@ export function Confirm() {
         {event === "delay" && (
           <>
             <FieldRow label={c.delayed} htmlFor="f-delayed" {...row("delayed")}>
-              <input id="f-delayed" type="datetime-local" className="row__input" value={form.delayed} onChange={text("delayed")} />
+              <DateTimeInput id="f-delayed" value={form.delayed} onChange={(v) => setField("delayed", v)} />
             </FieldRow>
             <FieldRow label={c.reason} htmlFor="f-reason" tag={sources.reason}>
               <input id="f-reason" className="row__input row__input--text" value={form.reason} onChange={text("reason")} placeholder={c.reasonPlaceholder} />
@@ -186,7 +193,7 @@ export function Confirm() {
             </FieldRow>
             {form.alt === "taken" && (
               <FieldRow label={c.altAt} htmlFor="f-altat" {...row("altAt")}>
-                <input id="f-altat" type="datetime-local" className="row__input" value={form.altAt} onChange={text("altAt")} />
+                <DateTimeInput id="f-altat" value={form.altAt} onChange={(v) => setField("altAt", v)} />
               </FieldRow>
             )}
             <FieldRow label={c.oversold} labelId="l-over" stack tag={sources.oversold} note={c.hints.oversold}>
@@ -205,10 +212,6 @@ export function Confirm() {
         </FieldRow>
       </section>
 
-      <div className="confirm-end">
-        <TrustLine kind="review">{c.trustReview}</TrustLine>
-        <p className="small">{c.readBy}</p>
-      </div>
       </div>
 
       <aside className="confirm__side" aria-labelledby="live-title">
@@ -227,6 +230,15 @@ export function Confirm() {
               </button>
             )}
           </>
+        ) : todo.length > 0 ? (
+          <div className="confirm__waiting">
+            <p className="confirm__left">{todo.length === 1 ? c.left.one : fill(c.left.many, { n: todo.length })}</p>
+            <ul>
+              {todo.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+          </div>
         ) : (
           <p className="confirm__waiting">{c.liveWaiting}</p>
         )}

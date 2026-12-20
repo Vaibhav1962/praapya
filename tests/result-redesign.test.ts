@@ -198,7 +198,7 @@ describe("the letter: booking reference, the reason in writing, cash or bank tra
 describe("each fact once", () => {
   const src = read("web/src/screens/Result.tsx");
   it("the claim card ends with the rules version and the 'isn't legal advice' line, and nothing developer-facing is above Details", () => {
-    expect(src).toMatch(/res-claim__legal[\s\S]{0,160}s\.disclaimer/);
+    expect(src).toMatch(/pass__legal[\s\S]{0,160}s\.disclaimer/);
     expect(src).not.toMatch(/kinds\.legend/);
     expect(read("web/src/ui/Shell.tsx")).toContain("s.foot.disclaimer");
     const top = src.slice(0, src.indexOf('<Fold id="details"'));

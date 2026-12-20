@@ -50,6 +50,12 @@ export function fmtDate(s: string, lang: Lang): string {
   return `${get("weekday")} ${get("day")} ${get("month")}`;
 }
 
+/** "Mon 21 Dec 2026, 06:40": the weekday, the date with its year, and the time. */
+export function fmtWhen(s: string, lang: Lang): string {
+  const w = wall(s);
+  return w ? `${fmtDate(s, lang)} ${w.y}, ${fmtTime(s)}` : "";
+}
+
 /** "Fri 18 Dec, 06:00" */
 export function fmtDateTime(s: string, lang: Lang): string {
   return `${fmtDate(s, lang)}, ${fmtTime(s)}`;

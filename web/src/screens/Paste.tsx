@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
+import { heroMessage } from "../lib/heroSample";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
@@ -12,7 +13,9 @@ export function Paste() {
   const { s } = useLang();
   const navigate = useNavigate();
   const claim = useClaim();
-  const [message, setMessage] = useState(claim.message);
+  // "Try it with this message" on the home page opens this screen with the sample already in the box.
+  const prefill = (useLocation().state as { prefill?: boolean } | null)?.prefill === true;
+  const [message, setMessage] = useState(prefill ? heroMessage() : claim.message);
   const [reading, setReading] = useState(false);
   const [notFlight, setNotFlight] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -98,6 +101,12 @@ export function Paste() {
                     {s.ocr.upload}
                   </button>
                 </div>
+                <p className="pp__sample">
+                  <button type="button" className="link-action" onClick={() => { setMessage(heroMessage()); setNotFlight(false); }}>
+                    {s.start.useSample}
+                  </button>
+                  <span className="small">{s.start.sampleNote}</span>
+                </p>
                 {notFlight && (
                   <p id="not-flight" className="error" role="alert">
                     {s.start.notFlight}

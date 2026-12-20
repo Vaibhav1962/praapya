@@ -13,7 +13,6 @@ import "./ui/departures.css";
 import "./ui/rows.css";
 import "./ui/result.css";
 import "./screens/result.css";
-import "./ui/intro.css";
 import "./ui/scope.css";
 import "./screens/start.css";
 import "./screens/confirm.css";

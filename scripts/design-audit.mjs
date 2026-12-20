@@ -306,7 +306,7 @@ function auditPage(cfg) {
 
   // ---- tiles and boards
   const tiles = vis.filter((el) => el.matches(".board__tile, .flap__tile"));
-  const BOARDS = ".board, .dboard, .ticket__row, .res-board";
+  const BOARDS = ".board, .dboard, .ticket__row, .pass__top";
   const DEV = /[\u0900-\u097F]/;
   const hasLatin = /[A-Za-z0-9]/;
   for (const t of tiles) {
@@ -329,7 +329,7 @@ function auditPage(cfg) {
       const b = rectOf(board);
       const r = rectOf(t);
       if (r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5) add("tile-fit", t, "the tile sticks out of its board");
-    } else add("board", t, "a tile is not inside a board (.board, .dboard, .ticket__row or .res-board)");
+    } else add("board", t, "a tile is not inside a board (.board, .dboard, .ticket__row or .pass__top)");
   }
   const byBoard = new Map();
   for (const t of tiles) {
@@ -417,14 +417,14 @@ function resultRules() {
   if (flight) once(flight, "the flight number", flight.textContent || "");
   const route = root.querySelector(".frow__route");
   if (route) once(route, "the route", route.textContent || "");
-  const amount = root.querySelector(".res-claim__amount");
+  const amount = root.querySelector(".pass__amount");
   const money = amount && (amount.textContent || "").match(/₹\s?[\d,]+/);
   if (amount && money) once(amount, "the amount", money[0]);
 
   // Four type sizes, none under 13 px. The board's tiles are the board's own.
   const sizes = new Map();
   for (const el of root.querySelectorAll("*")) {
-    if (el.closest(".res-board, svg") || !shown(el)) continue;
+    if (el.closest(".pass__top, svg") || !shown(el)) continue;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const f = Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10;
     if (!sizes.has(f)) sizes.set(f, el);
@@ -741,7 +741,7 @@ async function selfTest(browser, base) {
       <main class="res" data-st="res" style="display:block">
         <span class="frow__flight" data-st="once-flight">6E 2134</span>
         <p>Your flight 6E 2134 is cancelled.</p>
-        <p class="res-claim__amount" data-st="once-amount">Up to \u20B910,000</p>
+        <p class="pass__amount" data-st="once-amount">Up to \u20B910,000</p>
         <p>\u20B910,000 is the figure.</p>
         <p style="font-size:30px">thirty</p><p style="font-size:26px">twenty-six</p><p style="font-size:22px">twenty-two</p><p style="font-size:19px">nineteen</p><p style="font-size:11px">eleven</p>
         <button class="btn btn--primary">one</button><button class="btn btn--primary" data-st="primary">two</button>

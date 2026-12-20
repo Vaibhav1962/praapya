@@ -27,7 +27,7 @@ const scenarios: Facts[] = [
 function html(f: Facts, lang: "en" | "hi", withWhere = true): string {
   const card = buildCard(run(f), FLIGHT, defaultRules, withWhere ? WHERE : undefined);
   return renderToStaticMarkup(
-    createElement(CounterCard, { card, lang, s: lang === "hi" ? hi : en, tone: card.amount ? "owed" : "none", large: false, fare: "", showFare: Boolean(card.amount?.capped), onFare: () => {} }),
+    createElement(CounterCard, { card, lang, s: lang === "hi" ? hi : en, tone: card.amount ? "owed" : "none", large: false }),
   );
 }
 
@@ -109,8 +109,8 @@ describe("the counter card is in one language at a time", () => {
     expect(h.match(/Please give me meals and refreshments/g)).toHaveLength(1);
   });
 
-  it("the fare box is beside the amount only when the amount is a cap", () => {
-    expect(html(scenarios[0]!, "en")).toContain('id="card-fare"');
+  it("there is no fare box on the counter card: the fare is typed on the result", () => {
+    expect(html(scenarios[0]!, "en")).not.toContain('id="card-fare"');
     expect(html(scenarios[2]!, "en")).not.toContain('id="card-fare"');
   });
 

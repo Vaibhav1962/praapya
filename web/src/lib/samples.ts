@@ -26,7 +26,7 @@ export function tomorrow(today: Today): Today {
   return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
 }
 
-function dated(text: string, day: Today): string {
+export function dated(text: string, day: Today): string {
   return text.replace("{date}", `${day.d} ${MONTHS[day.m - 1]}`).replace("{iso}", `${day.y}-${pad(day.m)}-${pad(day.d)}`);
 }
 

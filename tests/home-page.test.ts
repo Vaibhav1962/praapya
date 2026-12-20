@@ -1,0 +1,81 @@
+// The home page: a live board that reads a sample message, one sourced line of proof, the three steps, the one question, and what it is built on.
+
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { defaultRules } from "../rules";
+import { boardLines } from "../web/src/lib/boardLines";
+import { describeOutcome } from "../web/src/lib/describe";
+import { heroMessage, heroRun, HERO_KEYS } from "../web/src/lib/heroSample";
+import { PROOF_SOURCE_URL } from "../web/src/lib/links";
+import { en } from "../web/src/strings/en";
+import { hi } from "../web/src/strings/hi";
+
+const read = (p: string) => readFileSync(p, "utf8");
+
+describe("the hero sample message", () => {
+  const today = { y: 2026, m: 12, d: 20 };
+  it("is the 6E 2417 DEL-BOM 06:40 cancellation, dated tomorrow, and every key word is in it", () => {
+    const m = heroMessage(today);
+    expect(m).toContain("21 Dec");
+    for (const k of HERO_KEYS) expect(m, k).toContain(k);
+  });
+  it("goes through the real parser and engine to refund plus up to Rs 10,000 if the reason is the airline's", () => {
+    const r = heroRun(today);
+    expect(r.parsed.looksLikeFlightMessage).toBe(true);
+    expect(r.decision.status).toBe("ok");
+    if (r.decision.status !== "ok") return;
+    const v = describeOutcome(r.decision, "en", en, defaultRules);
+    expect(v.passNote).toBeTruthy();
+    expect(v.passAmount).toBe("Up to ₹10,000");
+    expect(v.passConditionShort).toEqual(["If the reason is the airline’s"]);
+    expect(boardLines(v).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the hero component", () => {
+  const src = read("web/src/ui/HeroDemo.tsx");
+  it("labels the message as invented, types it, underlines key words in yellow, then flips the board, once", () => {
+    expect(en.start.demo.label).toBe("Sample message, invented for testing");
+    expect(src).toContain("s.start.demo.label");
+    expect(src).toMatch(/setInterval/);
+    expect(src).toContain("hero-demo__key");
+    expect(src).toMatch(/flipKey=\{done \? "answer" : "start"\}/);
+    expect(read("web/src/screens/start.css")).toMatch(/hero-demo__key--read \{\s*text-decoration-color: var\(--yellow\)/);
+  });
+  it("with reduced motion it starts at the end state", () => {
+    expect(src).toMatch(/useState\(reduced \? msg\.length : 0\)/);
+    expect(src).toMatch(/useState\(reduced\)/);
+    expect(src).toContain("prefersReducedMotion()");
+  });
+  it("has the two buttons: Try it with this message (prefills the paste page) and Paste yours", () => {
+    expect(en.start.demo.tryIt).toBe("Try it with this message");
+    expect(en.start.demo.pasteYours).toBe("Paste yours");
+    expect(src).toContain('navigate("/paste", { state: { prefill: true } })');
+  });
+});
+
+describe("the rest of the page", () => {
+  const start = read("web/src/screens/Start.tsx");
+  it("is hero, proof, three steps, the one question, then Built on AWS, in that order", () => {
+    const at = (s: string) => start.indexOf(s);
+    const order = [at("<HeroDemo"), at("PROOF_SOURCE_URL &&"), at("how__steps"), at("decide__branches"), at("<AwsDiagram")];
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+  it("shows the DGCA figure only with its source: no address is invented, and none is in the repository yet", () => {
+    expect(en.start.proof).toBe("In December 2025, DGCA counted over 10.4 lakh passengers hit by cancellations.");
+    expect(read("web/src/lib/links.ts")).toContain("TODO");
+    expect(PROOF_SOURCE_URL === "" || /^https:\/\//.test(PROOF_SOURCE_URL)).toBe(true);
+  });
+  it("the diagram has Amplify, Lambda, Polly, DynamoDB, Step Functions, EventBridge Scheduler, CloudWatch and the empty box", () => {
+    const d = read("web/src/ui/AwsDiagram.tsx");
+    for (const n of ["AWS Amplify", "AWS Lambda", "Amazon Polly", "Amazon DynamoDB", "AWS Step Functions", "Amazon EventBridge Scheduler", "Amazon CloudWatch"]) expect(d, n).toContain(n);
+    expect(d).toContain("s.start.aws.noAi");
+    expect(en.start.aws.noAi).toBe("No AI model in the decision path");
+    expect(read("web/src/screens/HowItDecides.tsx")).toContain("<AwsDiagram describe");
+    expect(Object.keys(hi.how.aws.diagram).sort()).toEqual(Object.keys(en.how.aws.diagram).sort());
+  });
+  it("the paste page has the sample link under the box", () => {
+    expect(en.start.useSample).toBe("Use the sample message");
+  });
+});

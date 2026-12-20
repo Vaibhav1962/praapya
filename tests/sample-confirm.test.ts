@@ -64,9 +64,9 @@ describe("where the cap is shown, the prompt is too", () => {
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/live\.passCap && \([\s\S]*?s\.result\.enterFare/);
     // The result has the fare box itself, right under the answer: typing there updates the amount.
     expect(read("web/src/screens/Result.tsx")).toMatch(/id="r-fare"[\s\S]*?setField\("fare"/);
-    // The counter card has the fare box itself, beside the amount, while the amount is a cap.
-    expect(read("web/src/ui/CounterCard.tsx")).toMatch(/showFare && [\s\S]*?id="card-fare"/);
-    expect(read("web/src/screens/Counter.tsx")).toMatch(/onFare=\{\(v\) => setField\("fare"/);
+    // The counter card has no fare box: the fare is typed on the result (and the confirm screen), never on the card.
+    expect(read("web/src/ui/CounterCard.tsx")).not.toContain("card-fare");
+    expect(read("web/src/screens/Counter.tsx")).not.toContain("onFare");
   });
   it("the prompt on the other screens opens Confirm with the fare box focused", () => {
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/focus === "fare"/);
@@ -76,9 +76,11 @@ describe("where the cap is shown, the prompt is too", () => {
 
 describe("the paste screen has no sample content", () => {
   const src = read("web/src/screens/Paste.tsx");
-  it("has no sample chips, no invented departures board and no prefilled text", () => {
-    expect(src).not.toMatch(/useSample|sampleList|runSample|DepartureBoard|departureRows|pp__samples/);
-    expect(src).toContain("useState(claim.message)"); // empty on a fresh visit: the claim starts with no message
+  it("has no sample chips and no invented departures board; the box is empty unless the person chose the sample", () => {
+    expect(src).not.toMatch(/sampleList|runSample|DepartureBoard|departureRows|pp__samples/);
+    // empty on a fresh visit: the claim starts with no message. The sample goes in only from "Try it with this message" on the home page or the "Use the sample message" link.
+    expect(src).toContain("prefill ? heroMessage() : claim.message");
+    expect(src).toContain("s.start.useSample");
     expect(src).toContain("s.start.messagePlaceholder");
   });
   it("asks plainly for the message or a screenshot, in both languages", () => {

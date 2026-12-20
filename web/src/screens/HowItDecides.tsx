@@ -5,6 +5,7 @@ import { walkthrough } from "../lib/howItDecides";
 import { fetchRuleCheck, fmtChecked, RULES_SHA256, RULE_STATUS_URL, type RuleCheck } from "../lib/ruleCheck";
 import { keepTogether } from "../lib/format";
 import { useLang } from "../state/lang";
+import { AwsDiagram } from "../ui/AwsDiagram";
 import { Board } from "../ui/Board";
 import { KindTag } from "../ui/KindTag";
 import { TrustLine } from "../ui/TrustLine";
@@ -153,6 +154,7 @@ export function HowItDecides() {
           {h.aws.title}
         </h2>
         <p>{keepTogether(h.aws.intro)}</p>
+        <AwsDiagram describe />
         <dl className="hid__services">
           {h.aws.services.map((sv) => (
             <div key={sv.name} className="hid__service">

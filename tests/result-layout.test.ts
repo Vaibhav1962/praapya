@@ -20,14 +20,17 @@ const at = (needle: string | RegExp) => {
 };
 
 describe("result screen order", () => {
-  it("is the board, Right now, What you can ask for, Good to know, the letter preview, Details, then the claim card", () => {
-    const order = [at('className="res-board"'), at('<section className="res-now"'), at('<h2 id="ask-title"'), at('<Fold id="good"'), at("<ClaimPreview />"), at('<Fold id="details"'), at('<aside className={`res-card res-claim')];
+  it("is Right now, What you can ask for, Good to know, the letter preview, Details, then the boarding pass (first on a phone, in the second column on a wide screen)", () => {
+    const order = [at('<section className="res-now"'), at('<h2 id="ask-title"'), at('<Fold id="good"'), at("<ClaimPreview />"), at('<Fold id="details"'), at('<aside className={`pass pass--')];
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("Right now has the counter card button, the reason line with its clause, and the callout, in that order", () => {
+  it("Right now is one list, one row style: the counter card, then the reason in writing, then the callout", () => {
     const now = result.slice(at('<section className="res-now"'), at('<h2 id="ask-title"'));
-    const order = [now.indexOf("onClick={openCounter}"), now.indexOf('to="/reason"'), now.indexOf("3.10.3"), now.indexOf('<aside className="res-card res-callout"')];
+    expect(now.match(/className="res-todo__row"/g)).toHaveLength(2);
+    expect(now).toContain("P.counterSub");
+    expect(now).toContain("P.reasonSub");
+    const order = [now.indexOf("onClick={openCounter}"), now.indexOf('to="/reason"'), now.indexOf("res-callout")];
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
@@ -60,7 +63,6 @@ describe("result screen order", () => {
     const primary = buttons.filter((b) => !/variant="(secondary|accent)"/.test(b));
     expect(primary).toHaveLength(1);
     expect(result.slice(result.indexOf(primary[0]!), result.indexOf(primary[0]!) + 900)).toContain("P.letter");
-    expect(buttons.some((b) => /variant="secondary"/.test(b) && /res-now__counter/.test(b))).toBe(true);
   });
 
   it("the page has a heading for screen readers that carries no flight number, route or amount, and the board has them once", () => {
@@ -68,7 +70,7 @@ describe("result screen order", () => {
     expect(en.result.page.heading).not.toMatch(/\d|₹/);
     expect(result).not.toMatch(/titleFlight|routeline/);
     expect(result.match(/<FlightRow /g)).toHaveLength(1);
-    expect(result.match(/res-claim__amount">\{amountText\}/g)).toHaveLength(1);
+    expect(result.match(/pass__amount">\{amountText\}/g)).toHaveLength(1);
   });
 
   it("the 3.3.3 contact-details line is an assumption she can change, with a link to do it", () => {
@@ -78,14 +80,17 @@ describe("result screen order", () => {
     expect(result).toMatch(/P\.contactAssumed[\s\S]{0,200}<Link to="\/check"/);
   });
 
-  it("the claim card puts the amount first, the fare box under it, then the button, the reply link and the legal line", () => {
-    const claim = result.slice(at('<aside className={`res-card res-claim'));
-    const order = [claim.indexOf("res-claim__amount"), claim.indexOf("res-claim__fare"), claim.indexOf("res-claim__go"), claim.indexOf("P.replied"), claim.indexOf("res-claim__legal")];
+  it("the pass is the flight on a dark half, a perforated edge, then the stub: the amount, the button, the fare box, the reply link and the legal line", () => {
+    const claim = result.slice(at('<aside className={`pass pass--'));
+    expect(claim.indexOf("pass__top")).toBeLessThan(claim.indexOf("pass__perf"));
+    expect(claim.indexOf("pass__perf")).toBeLessThan(claim.indexOf("pass__stub"));
+    expect(claim).toContain("<FlightRow");
+    const order = [claim.indexOf("pass__amount"), claim.indexOf("pass__fare"), claim.indexOf("pass__go"), claim.indexOf("P.replied"), claim.indexOf("pass__legal")];
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order[0]).toBeLessThan(order[2]!);
-    expect(order[1]).toBeGreaterThan(order[0]!);
+    expect(order[1]).toBeGreaterThan(order[2]!); // the button is in the bar, the fare box under it
     // the rules version and "isn't legal advice" are the last thing in it
-    expect(claim).toMatch(/res-claim__legal[\s\S]*s\.disclaimer/);
+    expect(claim).toMatch(/pass__legal[\s\S]*s\.disclaimer/);
     expect(en.disclaimer).toMatch(/isn’t legal advice/);
   });
 
@@ -130,7 +135,7 @@ describe("the page's style: four type sizes, one card, one divider, one primary,
 
   it("one card style: one radius and one shadow", () => {
     const radii = new Set([...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
-    expect([...radii].every((r) => r === "0" || /^var\(--radius[a-z-]*\)$/.test(r))).toBe(true); // every radius token is 10px
+    expect([...radii].every((r) => r === "0" || r === "50%" || /^var\(--radius[a-z-]*\)$/.test(r))).toBe(true); // every radius token is 10px
     const shadows = new Set([...css.matchAll(/(?<!-)box-shadow:\s*([^;]+);/g)].map((m) => m[1]!.trim()));
     expect([...shadows]).toEqual([]); // no shadows
   });
@@ -149,7 +154,7 @@ describe("the page's style: four type sizes, one card, one divider, one primary,
   it("the keyboard focus is visible on the row, the links and the buttons", () => {
     expect(css).toMatch(/\.res-row__tap:focus-visible[\s\S]*?outline: 3px solid var\(--night\)/);
     expect(css).toContain(".res-link:focus-visible");
-    expect(css).toContain(".res-claim__go:focus-visible");
+    expect(css).toContain(".pass__go:focus-visible");
   });
 
   it("motion: the chevron turns only when the passenger has not asked for less", () => {
@@ -158,8 +163,8 @@ describe("the page's style: four type sizes, one card, one divider, one primary,
   });
 
   it("wide: a sticky card in a second column; phone: the amount and button are a bar fixed to the bottom of the screen", () => {
-    expect(css).toMatch(/@media \(min-width: 1024px\) \{\s*\.res-cols \{\s*grid-template-columns: minmax\(0, 1fr\) 360px;[\s\S]*?\.res-claim \{\s*position: sticky;/);
-    expect(css).toMatch(/@media \(max-width: 1023px\) \{[\s\S]*?\.res-claim__bar \{\s*position: fixed;[\s\S]*?bottom: 0;/);
+    expect(css).toMatch(/@media \(min-width: 1024px\) \{\s*\.res-cols \{\s*grid-template-columns: minmax\(0, 1fr\) 360px;[\s\S]*?\.pass \{\s*position: sticky;/);
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{[\s\S]*?\.pass__bar \{\s*position: fixed;[\s\S]*?bottom: 0;/);
   });
 });
 

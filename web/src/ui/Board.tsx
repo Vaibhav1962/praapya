@@ -35,7 +35,7 @@ export function Board({ lines, size = "card", heading, corner, flipKey, label, c
     }
   }, [flipKey]);
 
-  const norm = lines.map((l) => (typeof l === "string" ? { text: l, dim: false } : { text: l.text, dim: Boolean(l.dim) }));
+  const norm = lines.map((l) => (typeof l === "string" ? { text: l, dim: false, tone: undefined } : { text: l.text, dim: Boolean(l.dim), tone: l.tone }));
   const spoken = label ?? norm.map((l) => l.text).join(". ");
   let index = 0;
 
@@ -53,7 +53,7 @@ export function Board({ lines, size = "card", heading, corner, flipKey, label, c
       )}
       <div className="board__rows" aria-hidden="true" style={{ ["--units" as string]: widest(norm.map((l) => l.text)) } as CSSProperties}>
         {norm.map((l, li) => (
-          <div key={li} className={`board__row${l.dim ? " board__row--dim" : ""}`}>
+          <div key={li} className={`board__row${l.dim ? " board__row--dim" : ""}${l.tone === "cancelled" ? " board__row--cancelled" : ""}`}>
             {phrases(l.text).map((phrase, pi) => (
               <span key={pi} className="board__phrase">
                 {phrase

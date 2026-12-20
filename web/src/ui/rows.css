@@ -9,7 +9,7 @@
 /* The pasted message, with the words each value came from underlined in amber. */
 .message-box {
   padding: var(--s-4) var(--s-5) var(--s-5);
-  background: linear-gradient(to bottom, var(--sodium-wash), transparent 56px), var(--white);
+  background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
 }
@@ -105,12 +105,12 @@ html[lang="hi"] .message {
   flex: 1 1 130px;
   min-width: 0;
   min-height: var(--target);
-  padding: 0 var(--s-2);
-  background: transparent;
-  border: 1px solid transparent;
+  padding: 0 var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius);
   font-weight: 600;
-  text-align: right;
+  text-align: left;
 }
 
 .row__input--short {
@@ -126,9 +126,14 @@ html[lang="hi"] .message {
   min-width: 190px;
 }
 
-.row__input:hover,
+.row__input:hover {
+  border-color: var(--ink);
+}
+
 .row__input:focus {
-  border-color: var(--hairline);
+  border-color: var(--ink);
+  outline: 3px solid var(--yellow);
+  outline-offset: 0;
 }
 
 .row__input::placeholder {
@@ -137,7 +142,7 @@ html[lang="hi"] .message {
 }
 
 select.row__input {
-  text-align-last: right;
+  text-align-last: left;
 }
 
 .row__value > span:not(.tag) {
@@ -211,16 +216,16 @@ select.row__input {
   justify-content: center;
   min-height: var(--target);
   padding: 0 var(--s-4);
-  border: 1.5px solid var(--hairline-strong);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
   font-weight: 600;
   text-align: center;
 }
 
 .choice__input:checked + .choice__face {
-  background: var(--night);
-  border-color: var(--night);
-  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--yellow);
 }
 
 .choice__input:focus-visible + .choice__face {
@@ -268,4 +273,17 @@ select.row__input {
 
 .trust__bang-dot {
   fill: var(--night);
+}
+
+/* A date and time written out, with Edit beside it. */
+.when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-1) var(--s-3);
+}
+
+.when__text {
+  font-weight: 600;
 }

@@ -50,7 +50,7 @@ export function Counter() {
   const { s, lang, setLang } = useLang();
   const navigate = useNavigate();
   const [large, setLarge] = useState(false);
-  const { form, parsed, setField } = useClaim();
+  const { form, parsed } = useClaim();
   const { decision } = useEvaluation();
   useScreenAwake();
 
@@ -90,52 +90,65 @@ export function Counter() {
   return (
     <main className="counter">
       <div className="counter__bar">
-        <button type="button" className="link-action counter__close" onClick={back}>
-          ← {s.back}
+        <button type="button" className="counter__back" aria-label={s.back} onClick={back}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+            <path d="M13 4l-7 7 7 7M6 11h11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
-        <div className="counter__tools">
-          <button type="button" className="counter__large" aria-pressed={large} onClick={() => setLarge((v) => !v)}>
-            {large ? s.card.normal : s.card.larger}
+        <div className="lang-switch" role="group" aria-label={s.card.mainLanguage}>
+          <button type="button" className="lang-switch__opt" lang="hi" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>
+            हिंदी
           </button>
-          <div className="lang-switch" role="group" aria-label={s.card.mainLanguage}>
-            <button type="button" className="lang-switch__opt" lang="hi" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>
-              हिंदी
-            </button>
-            <button type="button" className="lang-switch__opt" lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-              English
-            </button>
-          </div>
-          {/* Sticky with the bar, so it is in reach however far the card is scrolled. It never plays by itself. */}
-          {voice !== "checking" && (
-            <Button
-              type="button"
-              className="btn--auto counter__play"
-              disabled={!voice.available}
-              aria-describedby={!voice.available ? "card-voice-why" : undefined}
-              onClick={async () => {
-                if (playing) {
-                  speech.stop();
-                  setPlaying(false);
-                  return;
-                }
-                setPlayFailed(false);
-                setPlaying(true);
-                try {
-                  await speech.speak(speechLines(card));
-                } catch {
-                  setPlayFailed(true);
-                } finally {
-                  setPlaying(false);
-                }
-              }}
-            >
-              {playing ? s.card.stop : s.card.playHindi}
-            </Button>
-          )}
+          <button type="button" className="lang-switch__opt" lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+            English
+          </button>
         </div>
+        <button type="button" className="counter__large" aria-pressed={large} onClick={() => setLarge((v) => !v)}>
+          {large ? s.card.normal : s.card.larger}
+        </button>
+        {/* Large, next to the language switch, and in reach however far the card is scrolled. It never plays by itself; while it plays it shows a waveform. */}
+        {voice !== "checking" && (
+          <Button
+            type="button"
+            className={`btn--auto counter__play${playing ? " counter__play--on" : ""}`}
+            disabled={!voice.available}
+            aria-describedby={!voice.available ? "card-voice-why" : undefined}
+            onClick={async () => {
+              if (playing) {
+                speech.stop();
+                setPlaying(false);
+                return;
+              }
+              setPlayFailed(false);
+              setPlaying(true);
+              try {
+                await speech.speak(speechLines(card));
+              } catch {
+                setPlayFailed(true);
+              } finally {
+                setPlaying(false);
+              }
+            }}
+          >
+            {playing ? (
+              <span className="counter__wave" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+                <path d="M3 8v6h4l5 4V4L7 8H3z" fill="currentColor" />
+                <path d="M15 7.5a5 5 0 0 1 0 7M17.5 5a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            )}
+            <span className="counter__play-text">{playing ? s.card.stop : s.card.playHindi}</span>
+          </Button>
+        )}
       </div>
 
-      <CounterCard card={card} lang={lang} s={s} tone={tone} large={large} fare={form.fare} showFare={Boolean(card.amount?.capped) || form.fare.trim() !== ""} onFare={(v) => setField("fare", v)} />
+      <CounterCard card={card} lang={lang} s={s} tone={tone} large={large} />
 
       <div className="card__audio">
         {voice === "checking" ? (

@@ -142,15 +142,21 @@ export function Result() {
             <span className="res-row__title">{r.row.title}</span>
             <span className="res-row__when">{r.when.length ? keepTogether(r.when.join(" · ")) : P.always}</span>
           </span>
-          <span className="res-chip">{r.row.cite}</span>
           <span className="res-row__go">
-            <span className="visually-hidden">{isOpen ? R.proof.hide : R.proof.show}</span>
+            <span className="res-row__show">{isOpen ? R.proof.hide : R.proof.show}</span>
             <svg className="res-row__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
               <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
         </button>
-        {isOpen && <ProofPanel id={`proof-${key}`} spec={r.row.proof} />}
+        {isOpen && (
+          <>
+            <p className="res-row__cite">
+              <span className="res-chip">{r.row.cite}</span>
+            </p>
+            <ProofPanel id={`proof-${key}`} spec={r.row.proof} />
+          </>
+        )}
       </li>
     );
   };
@@ -184,11 +190,6 @@ export function Result() {
 
       <h1 className="visually-hidden">{P.heading}</h1>
 
-      {/* The departures board, full width: flight, route, departure time and status, shown once. */}
-      <div className="res-board">
-        {shown && <FlightRow row={cellsFromForm(form)} status={shown} note={nothingOwed ? s.board.nothingOwed : undefined} carry={entrance === "board" && stage !== "settled"} />}
-      </div>
-
       <div className="res-cols" data-first-screen-end>
         <div className="res-main">
           <ScopeNotes scope={scope} delay={decision.event === "delay"} />
@@ -198,18 +199,39 @@ export function Result() {
               <h2 id="now-title" className="res-h">
                 {P.nowTitle}
               </h2>
-              {showCounter && (
-                <Button type="button" variant="secondary" className="btn--auto res-now__counter" onClick={openCounter}>
-                  {R.airport.reason.card}
-                </Button>
-              )}
-              {reasonStep && (
-                <p className="res-now__reason">
-                  <Link to="/reason" className="res-link">
-                    {P.reasonLine}
-                  </Link>{" "}
-                  <span className="res-chip">{fill(R.cite, { ids: "3.10.3" })}</span>
-                </p>
+              {(showCounter || reasonStep) && (
+                <ul className="res-card res-todo">
+                  {showCounter && (
+                    <li>
+                      <button type="button" className="res-todo__row" onClick={openCounter}>
+                        <span className="res-row__text">
+                          <span className="res-row__title">{R.airport.reason.card}</span>
+                          <span className="res-row__when">{P.counterSub}</span>
+                        </span>
+                        <span className="res-row__go" aria-hidden="true">
+                          <svg width="18" height="18" viewBox="0 0 18 18" focusable="false">
+                            <path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      </button>
+                    </li>
+                  )}
+                  {reasonStep && (
+                    <li>
+                      <Link to="/reason" className="res-todo__row">
+                        <span className="res-row__text">
+                          <span className="res-row__title">{P.reasonLine}</span>
+                          <span className="res-row__when">{P.reasonSub}</span>
+                        </span>
+                        <span className="res-row__go" aria-hidden="true">
+                          <svg width="18" height="18" viewBox="0 0 18 18" focusable="false">
+                            <path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      </Link>
+                    </li>
+                  )}
+                </ul>
               )}
               {either && (
                 <aside className="res-card res-callout" aria-labelledby="before-title">
@@ -359,51 +381,58 @@ export function Result() {
           </Fold>
         </div>
 
-        {/* Your claim. A sticky card on a wide screen; on a phone its amount and button are a bar at the bottom of the screen. */}
-        <aside className={`res-card res-claim res-claim--${view.tone}`} aria-labelledby="claim-title">
-          <div className="res-claim__bar">
-            <div className="res-claim__sum">
-              <h2 id="claim-title" className="res-claim__label">
-                {P.claimTitle}
-              </h2>
-              <p className="res-claim__amount">{amountText}</p>
-              {amountWhen && <p className="res-claim__when">{amountWhen}</p>}
-              {view.tone === "none" && sentence && <p className="res-claim__when">{keepTogether(sentence)}</p>}
-              {view.tone === "none" && view.passNote && <p className="res-claim__when">{keepTogether(view.passNote)}</p>}
-              {view.tone === "none" && view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="res-claim__when">{view.noCashBasis}</p>}
-            </div>
-            {!(sample && nothingOwed) && (
-              <Button
-                type="button"
-                className="btn--auto res-claim__go"
-                onClick={() => (sample ? document.getElementById("claim-preview")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }) : navigate("/claim"))}
-              >
-                {sample ? P.letterSample : P.letter}
-              </Button>
-            )}
+        {/* The claim as a boarding pass: the flight on the dark half, a perforated edge, then the stub with the amount, the condition and the letter button.
+            Sticky on a wide screen; on a phone the stub's amount and button are a bar at the bottom of the screen. */}
+        <aside className={`pass pass--${view.tone}`} aria-labelledby="claim-title">
+          <div className="pass__top">
+            {shown && <FlightRow row={cellsFromForm(form)} status={shown} note={nothingOwed ? s.board.nothingOwed : undefined} carry={entrance === "board" && stage !== "settled"} />}
           </div>
-          {cashRow && (
-            <div className="res-claim__fare">
-              <label htmlFor="r-fare" className="res-claim__fare-label">
-                {R.fareBox.label}
-              </label>
-              <input id="r-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={(e) => setField("fare", e.target.value)} placeholder={s.confirm.farePlaceholder} />
-              <p className="res-claim__hint">{R.fareBox.hint}</p>
+          <div className="pass__perf" aria-hidden="true" />
+          <div className="pass__stub">
+            <div className="pass__bar">
+              <div className="pass__sum">
+                <h2 id="claim-title" className="pass__label">
+                  {P.claimTitle}
+                </h2>
+                <p className="pass__amount">{amountText}</p>
+                {amountWhen && <p className="pass__when">{amountWhen}</p>}
+                {view.tone === "none" && sentence && <p className="pass__when">{keepTogether(sentence)}</p>}
+                {view.tone === "none" && view.passNote && <p className="pass__when">{keepTogether(view.passNote)}</p>}
+                {view.tone === "none" && view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="pass__when">{view.noCashBasis}</p>}
+              </div>
+              {!(sample && nothingOwed) && (
+                <Button
+                  type="button"
+                  className="btn--auto pass__go"
+                  onClick={() => (sample ? document.getElementById("claim-preview")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }) : navigate("/claim"))}
+                >
+                  {sample ? P.letterSample : P.letter}
+                </Button>
+              )}
             </div>
-          )}
-          <p className="res-claim__links">
-            <Link to="/reply" className="res-link">
-              {P.replied}
-            </Link>
-            {tracking && (
-              <Link to="/follow-up" className="res-link">
-                {R.next.trackTitle}
-              </Link>
+            {cashRow && (
+              <div className="pass__fare">
+                <label htmlFor="r-fare" className="pass__fare-label">
+                  {R.fareBox.label}
+                </label>
+                <input id="r-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={(e) => setField("fare", e.target.value)} placeholder={s.confirm.farePlaceholder} />
+                <p className="pass__hint">{R.fareBox.hint}</p>
+              </div>
             )}
-          </p>
-          <p className="res-claim__legal">
-            {fill(P.rules, { version: defaultRules._meta.rules_version })} {s.disclaimer}
-          </p>
+            <p className="pass__links">
+              <Link to="/reply" className="res-link">
+                {P.replied}
+              </Link>
+              {tracking && (
+                <Link to="/follow-up" className="res-link">
+                  {R.next.trackTitle}
+                </Link>
+              )}
+            </p>
+            <p className="pass__legal">
+              {fill(P.rules, { version: defaultRules._meta.rules_version })} {s.disclaimer}
+            </p>
+          </div>
         </aside>
       </div>
     </main>

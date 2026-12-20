@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { tracedSpans, type CheckResult } from "../../../checker/check";
 import { fill } from "../lib/format";
 import { useLang } from "../state/lang";
@@ -15,9 +16,11 @@ interface Props {
 export function LetterView({ text, check, usedStandard, note }: Props) {
   const { s } = useLang();
   const c = s.claim;
+  // The underlines are off until the person asks for them: the letter reads as a letter first.
+  const [showChecks, setShowChecks] = useState(false);
   const parts: { text: string; traced: boolean }[] = [];
   let at = 0;
-  for (const sp of tracedSpans(text)) {
+  for (const sp of showChecks ? tracedSpans(text) : []) {
     if (sp.start > at) parts.push({ text: text.slice(at, sp.start), traced: false });
     parts.push({ text: text.slice(sp.start, sp.end), traced: true });
     at = sp.end;
@@ -29,6 +32,14 @@ export function LetterView({ text, check, usedStandard, note }: Props) {
   return (
     <div className="letterview">
       <div className="letterview__doc">
+        <label className="switch">
+          <input type="checkbox" role="switch" className="switch__input" checked={showChecks} onChange={(e) => setShowChecks(e.target.checked)} />
+          <span className="switch__track" aria-hidden="true" />
+          <span className="switch__text">
+            {c.showChecks}
+            <span className="switch__hint">{c.showChecksHint}</span>
+          </span>
+        </label>
         <div className="letter">
           {parts.map((p, i) => (p.traced ? <span key={i} className="trace">{p.text}</span> : <span key={i}>{p.text}</span>))}
         </div>

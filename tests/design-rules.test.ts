@@ -85,67 +85,18 @@ describe("motion", () => {
     expect(css(join(SRC, "base.css"))).toMatch(/prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none !important[\s\S]*transition:\s*none !important/);
   });
 
-  it("the page has no animation of its own except the board's flap and the opening scene", () => {
+  it("the page has no animation of its own except the board's flap, the tick and the counter card's waveform", () => {
     const names = new Set<string>();
     for (const f of cssFiles(SRC)) for (const m of css(f).matchAll(/@keyframes\s+([\w-]+)/g)) names.add(m[1]!);
-    expect([...names].sort()).toEqual(["flap", "icam", "icap", "iflip1", "iflip2", "iout", "parm", "pdash", "pdust", "plamp", "ppitch", "prun", "pshd", "pspd", "tick"]);
+    expect([...names].sort()).toEqual(["flap", "tick", "wave"]);
   });
 });
 
-describe("the landing intro", () => {
-  const intro = readFileSync(join(SRC, "ui/Intro.tsx"), "utf8");
-  const scene = readFileSync(join(SRC, "ui/introScene.ts"), "utf8").replace(/\r\n/g, "\n");
-  const mine = readFileSync(join(SRC, "ui/intro.css"), "utf8");
-  const reference = readFileSync("design/praapya-landing-intro.html", "utf8").replace(/\r\n/g, "\n");
-  const squash = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
-
-  it("its CSS is the reference file's own, apart from the two named edits", () => {
-    const ref = reference.match(/<style>([\s\S]*?)<\/style>/)![1]!.replace("body{margin:0;background:#F6F2EA;font-family:Inter,sans-serif}", "");
-    const expected = squash(ref.replaceAll("Inter,Mukta,sans-serif", "var(--font-body)").replace(".root.hi .icap", 'html[lang="hi"] .icap'));
-    const tail = "/* ---- this app, not the file";
-    const body = squash(mine.slice(0, mine.indexOf(tail)));
-    expect(body).toBe(expected);
-    expect(squash(mine.slice(mine.indexOf(tail)))).toBe(".intro{font-variant-numeric:normal;line-height:normal}".replace(/\s+/g, " "));
-  });
-
-  it("every animation lasts 6.6 s and the overlay is fixed over the page at z-index 9999", () => {
-    expect(mine).toMatch(/\.intro\{position:fixed;z-index:9999;inset:0;/);
-    const durations = [...mine.matchAll(/animation:\s*(\w+) ([\d.]+m?s)/g)].filter((m) => ["iout", "prun", "ppitch", "pdash", "pspd", "parm", "pshd", "pdust", "iflip1", "iflip2", "icap", "icam"].includes(m[1]!));
-    expect(durations.length).toBeGreaterThanOrEqual(12);
-    for (const m of durations) expect(m[2], m[1]).toBe("6.6s");
-  });
-
-  it("its scene is the reference file's own SVG", () => {
-    const ref = reference.replace(/\r\n/g, "\n").match(/(<svg class="iscene".*?<\/svg>)/s)![1]!;
-    const mineSvg = scene.match(/`([\s\S]*)`/)![1]!;
-    expect(mineSvg).toBe(ref);
-  });
-
-  it("is not rendered for reduced motion, removes itself on iout or after 7 s, and can be skipped", () => {
-    expect(intro).toMatch(/!prefersReducedMotion\(\)/);
-    expect(mine).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.intro\{display:none\}\}/);
-    expect(intro).toMatch(/e\.animationName === "iout"/);
-    expect(intro).toMatch(/FALLBACK_MS = 7000/);
-    expect(intro).toMatch(/id="intro-skip" onClick=\{onDone\}/);
-  });
-
-  it("plays on the landing route only, once per session (sessionStorage, never localStorage), and at twice the file's speed", () => {
+describe("the home page hero is a live board, not a scene", () => {
+  it("the plane intro is gone, and the hero is the board that reads a sample message", () => {
+    expect(() => readFileSync(join(SRC, "ui/Intro.tsx"), "utf8")).toThrow();
     const start = readFileSync(join(SRC, "screens/Start.tsx"), "utf8");
-    expect(start).toMatch(/useLocation\(\)\.pathname === "\/"/);
-    expect(start).toMatch(/\{intro && onLanding && <Intro/);
-    expect(intro).toMatch(/sessionStorage\.getItem\(SEEN_KEY\) === "1"/);
-    expect(intro).toMatch(/sessionStorage\.setItem\(SEEN_KEY, "1"\)/);
-    expect(intro).not.toMatch(/localStorage/);
-    expect(intro).toMatch(/INTRO_RATE = 2/);
-    expect(intro).toMatch(/a\.playbackRate = INTRO_RATE/);
-    expect(mine).toContain("6.6s"); // the file's own timings are untouched: the speed-up is in the browser's animation API
-  });
-
-  it("its only text is the app's strings, in both languages, and the scene has none", () => {
-    expect(scene).not.toMatch(/<text|<tspan/);
-    for (const key of ["flight", "onTime", "cancelled", "skip", "caption", "label"]) {
-      expect(intro).toMatch(new RegExp(`t\\.${key}\\b`));
-    }
-    expect(Object.keys(hi.start.intro).sort()).toEqual(Object.keys(en.start.intro).sort());
+    expect(start).toContain("<HeroDemo");
+    expect(start).not.toMatch(/Intro/);
   });
 });

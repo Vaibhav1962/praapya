@@ -16,36 +16,43 @@
   display: grid;
   gap: var(--s-4);
   padding: var(--s-5);
-  background: var(--night);
-  color: var(--paper);
-  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .confirm__live-title {
   font-family: var(--font-body);
-  font-size: var(--t-small);
+  font-size: var(--t-section);
   font-weight: 700;
-  color: var(--haze-on-night);
 }
 
 .confirm__why {
-  color: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--ink);
 }
 
+/* Before there is an answer: what is still needed, not an empty box. */
 .confirm__waiting {
+  display: grid;
+  gap: var(--s-2);
   padding: var(--s-4);
-  border: 1px dashed var(--hairline-on-night);
-  border-radius: var(--radius-lg);
-  color: var(--haze-on-night);
+  border: 1px dashed var(--field-border);
+  border-radius: var(--radius);
 }
 
-.confirm__side .btn:disabled {
-  border-color: var(--hairline-on-night);
-  color: var(--paper);
+.confirm__waiting ul {
+  margin: 0;
+  padding-left: var(--s-5);
 }
 
-.confirm__side .small {
-  color: var(--haze-on-night);
+.confirm__left {
+  font-weight: 700;
+}
+
+.confirm__legend {
+  margin-top: var(--s-3);
+  color: var(--muted);
+  font-size: var(--t-small);
 }
 
 @media (min-width: 960px) {

@@ -22,7 +22,7 @@
 
 /* Narrow: flight and time on the first line, route and status on the second, so the tiles can be large. */
 .frow__cells {
-  --tile: clamp(11px, 5.2cqw, 24px);
+  --tile: clamp(14px, 5.2cqw, 24px);
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
@@ -61,7 +61,7 @@
 
 @container (min-width: 600px) {
   .frow__cells {
-    --tile: clamp(12px, 2.7cqw, 24px);
+    --tile: clamp(14px, 2.7cqw, 24px);
     grid-template-columns: 1.1fr 1.1fr 0.8fr 1.6fr;
     grid-template-areas: "flight route time status";
   }
@@ -178,4 +178,11 @@
 
 .ticket .nothing {
   padding-top: var(--s-5);
+}
+
+/* The status word of a cancelled flight: white letters on red tiles. The one place the red is used on the pass. */
+.frow--cancelled .frow__status .flap__tile {
+  background-color: var(--cancel-red);
+  background-image: none;
+  color: var(--surface);
 }

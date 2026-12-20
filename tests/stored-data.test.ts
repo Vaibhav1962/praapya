@@ -92,7 +92,7 @@ describe("a claim being followed", () => {
 });
 
 describe("the other things the page keeps", () => {
-  it("the only browser storage the code writes is the claim, the language choice and the intro's note for the visit", () => {
+  it("the only browser storage the code writes is the claim and the language choice", () => {
     const uses: string[] = [];
     const walk = (dir: string): void => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -102,9 +102,8 @@ describe("the other things the page keeps", () => {
       }
     };
     walk("web/src");
-    expect(uses.sort()).toEqual(["web/src/lib/store.ts", "web/src/state/claim.tsx", "web/src/state/lang.tsx", "web/src/ui/Intro.tsx"]); // store.ts holds the claim's own rewrite on load; claim.tsx the write
+    expect(uses.sort()).toEqual(["web/src/lib/store.ts", "web/src/state/claim.tsx", "web/src/state/lang.tsx"]); // store.ts holds the claim's own rewrite on load; claim.tsx the write
     expect(readFileSync("web/src/state/lang.tsx", "utf8")).toContain('const KEY = "praapya.lang"');
-    expect(readFileSync("web/src/ui/Intro.tsx", "utf8")).toContain("sessionStorage");
     expect(readFileSync("web/src/lib/store.ts", "utf8")).not.toMatch(/cookie|indexedDB/i);
   });
 });

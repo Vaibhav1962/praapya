@@ -40,12 +40,12 @@ export function GmailOpen({ airline, stage, subject, body, sample = false, disab
     <div className="gmail">
       <div className="gmail__row">
       {disabled ? (
-        <Button type="button" variant="secondary" disabled aria-describedby={why ? "gmail-why" : undefined}>
+        <Button type="button" variant="primary" disabled aria-describedby={why ? "gmail-why" : undefined}>
           {c.gmail}
         </Button>
       ) : (
         <a
-          className="btn btn--secondary"
+          className="btn btn--primary"
           href={plan.href}
           target="_blank"
           rel="noopener noreferrer"
