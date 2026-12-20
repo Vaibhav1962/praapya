@@ -116,6 +116,7 @@ html[lang="hi"] .res-callout__title {
 
 /* ---- Links and chips ---- */
 .res-link {
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

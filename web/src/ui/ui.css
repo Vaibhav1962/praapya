@@ -25,6 +25,7 @@
 /* The container: 1120 wide, 24px at the sides on a phone and 32px on a desktop. Nothing sits closer to the edge. */
 .sheet {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-6);
   width: min(100%, var(--wide));
   margin-inline: auto;
