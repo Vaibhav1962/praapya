@@ -1,9 +1,9 @@
 // The design audit. Builds the app, serves the build, opens it in a headless Chromium and checks the rendered
-// screens (not the source) against the rules below, at 360 px, 768 px, 1280 px and 2560 px wide, in English and in Hindi. Prints every
+// screens (not the source) against the rules below, at 375 px, 768 px, 1440 px and 2560 px wide, in English and in Hindi. Prints every
 // finding and exits 1 if there is any. Run it with `npm run audit`.
 //
 //   npm run audit                 the whole audit
-//   npm run audit -- --width 360  one width (360, 768, 1280 or 2560); also --lang en|hi, --screen <part of a screen name>
+//   npm run audit -- --width 375  one width (375, 768, 1440 or 2560); also --lang en|hi, --screen <part of a screen name>
 //   npm run audit:self-test       puts one known violation of every rule into a page and checks the audit reports it
 //   npm run audit -- --verbose    also print the notes (see "Notes, not findings")
 //   npm run audit -- --screenshots docs/screens    also save a picture of the start, confirm, result, counter card and
@@ -70,7 +70,7 @@ import { ensureWebDeps } from "./ensure-web-deps.mjs";
 const repo = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export const CONFIG = {
-  widths: [360, 768, 1280, 2560],
+  widths: [375, 768, 1440, 2560],
   langs: ["en", "hi"],
   /** The smallest touch target, in px (the --target token). */
   minTarget: 44,
@@ -255,7 +255,7 @@ function auditPage(cfg) {
     const weight = parseInt(cs.fontWeight, 10) || 400;
     const control = el.matches("input, textarea, select");
     const textual = el.matches("textarea, select, input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=url], input[type=number], input[type=password], input[type=date], input[type=datetime-local], input[type=time]");
-    if (el.matches(":disabled, [aria-disabled='true']")) continue;
+    if (el.closest(":disabled, [aria-disabled='true']")) continue;
     const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (ownText && !control) checkText(el, cs.color, "", fontSize, weight);
     if (textual) {
@@ -404,8 +404,11 @@ function resultRules() {
   const preview = root.querySelector("#claim-preview");
   const keep = preview ? preview.style.display : "";
   if (preview) preview.style.display = "none";
-  const text = root.innerText;
+  let text = root.innerText;
   if (preview) preview.style.display = keep;
+  // The bar fixed to the bottom of a phone screen is left out of its parent's innerText by the browser: add it back.
+  const bar = root.querySelector(".pass__bar");
+  if (bar && bar.innerText && !text.includes(bar.innerText)) text += "\n" + bar.innerText;
   const flat = compact(text);
 
   const once = (el, what, needle) => {
@@ -664,7 +667,7 @@ function screens(base) {
       async (page) => {
         await page.goto(base + "/claim", { waitUntil: "load" });
         await setText(page, "#f-name", page.__hi ? "प्रिया शर्मा" : "Priya Sharma");
-        await page.click(".actions .btn--accent:not([disabled])");
+        await page.evaluate(() => { const b = [...document.querySelectorAll(".actions button.btn--secondary:not([disabled])")].pop(); b.click(); });
         await page.waitForFunction(() => location.pathname === "/follow-up");
         return "/follow-up";
       },

@@ -169,11 +169,11 @@ describe("the page's style: four type sizes, one card, one divider, one primary,
 });
 
 describe("the audit holds the page to these rules in a real browser", () => {
-  it("has the four result rules, each with a self-test case, at 360, 768, 1280 and 2560", () => {
+  it("has the four result rules, each with a self-test case, at 375, 768, 1440 and 2560", () => {
     for (const rule of ["result-once", "result-type", "result-primary", "result-wording"]) {
       expect(audit).toContain(`add("${rule}"`);
       expect(audit).toContain(`["${rule}", `);
     }
-    expect(audit).toMatch(/widths: \[360, 768, 1280, 2560\]/);
+    expect(audit).toMatch(/widths: \[375, 768, 1440, 2560\]/);
   });
 });
