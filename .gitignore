@@ -8,3 +8,15 @@ cdk.out/
 docs/
 !.env.example
 web/audit-shots/
+
+# Secrets, deploy outputs and local-only files: never commit these.
+*.local
+.env*.local
+*.pem
+*.key
+*.zip
+*outputs*.json
+cdk.context.json
+infra/build/
+audit-shots/
+scripts/_*.mjs
