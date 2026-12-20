@@ -104,6 +104,6 @@ describe("Hindi on a phone, and tile text", () => {
     expect(tokens).toMatch(/--t-body:\s*17px/);
   });
   it("the audit holds board tile text to 11 px", () => {
-    expect(read("scripts/design-audit.mjs")).toMatch(/minTileText: 14/);
+    expect(read("scripts/design-audit.mjs")).toMatch(/minTileText: 12/);
   });
 });

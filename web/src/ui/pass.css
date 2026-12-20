@@ -241,5 +241,5 @@ html[lang="hi"] .pass__amount {
 
 .chip--coral {
   background: var(--coral-tint);
-  color: var(--coral);
+  color: var(--coral-text);
 }

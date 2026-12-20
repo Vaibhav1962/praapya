@@ -6,7 +6,15 @@ What the rules say you can ask for when your flight doesn't fly, and a claim tha
 
 Praapya checks Indian airline rules. It isn't legal advice.
 
+## What it looks like
+
+| Home | What the rules say | Counter card |
+|---|---|---|
+| ![Home](screenshots/home.png) | ![Result](screenshots/result.png) | ![Counter card](screenshots/counter-card.png) |
+
 ## Architecture
+
+Seven Lambda functions are public: **Audio** (speaks the Hindi card lines through Polly), **Weather** (an airport's METAR, shown as evidence), **ClaimCreate** and **ClaimRead** (the follow-up record), **LadderStart** and **LadderEvent** (start and move the follow-up in Step Functions) and **RuleStatus** (the daily rules check's result). Around them: Amplify Hosting, Polly, DynamoDB, Step Functions, EventBridge Scheduler (the daily rules check) and CloudWatch.
 
 The decision is made in the browser. The AWS services sit around it; each box is a thing in this repository (`infra/lib/backend-stack.ts`, `backend/`). The dashed lines are used only where the page is built with the function addresses (`VITE_*_URL`); without them the page works alone.
 
@@ -16,14 +24,13 @@ flowchart LR
     P["Paste or screenshot"] --> C["Confirm facts"] --> E["Rules engine<br/>data/car-m-iv.json"] --> R["Result, counter card,<br/>claim letter"]
   end
   R -- "opens" --> M["Passenger's own<br/>email app"]
-  E -. "confirmed facts" .-> D["Lambda: Decide"]
   R -. "Hindi card lines, on Play" .-> A["Lambda: Audio"] --> PO["Amazon Polly"]
   R -. "airline code and step,<br/>when she says she sent it" .-> CL["Lambda: ClaimCreate,<br/>ClaimRead"] --> DB[("DynamoDB<br/>Claims, 180 days")]
   R -. "start and replies" .-> LS["Lambda: LadderStart,<br/>LadderEvent"] --> SF["Step Functions<br/>PraapyaLadder"] --> DB
   EB["EventBridge Scheduler<br/>daily"] --> W["Lambda: rule watch"] --> WT[("DynamoDB<br/>rule check")]
   RS["Lambda: RuleStatus"] --> WT
   R -. "How it decides page" .-> RS
-  D & A & CL & LS & SF & W --> CW["CloudWatch logs<br/>and dashboard"]
+  A & CL & LS & SF & W --> CW["CloudWatch logs<br/>and dashboard"]
   AM["Amplify Hosting<br/>(amplify.yml)"] -. "serves the site" .-> Browser
 ```
 
@@ -80,7 +87,7 @@ npm run dev     # starts the app at http://localhost:5173
 
 If the page does not load: read the address Vite prints (it is `http://127.0.0.1:5173/`, and `http://localhost:5173/` works too). If 5173 is busy Vite moves to the next port and prints that one instead. Only one dev server can run per project; a second one stops with "Found another Vite dev process". The Docker version is always at `http://localhost:5180/`.
 
-The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
+The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
 
 ## Screenshot reading
 

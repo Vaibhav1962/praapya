@@ -22,7 +22,7 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 
 | Service | Why |
 |---|---|
-| Lambda (function URLs) | Seven small public functions: decide, audio, make and read a claim record, start and move the follow-up, report the rules check. No servers to run. |
+| Lambda (function URLs) | Seven small public functions: audio, weather, make and read a claim record, start and move the follow-up, report the rules check. No servers to run. |
 | DynamoDB | The follow-up record (airline code, step, due date), deleted after 180 days. It never holds the message, name or letter. |
 | Step Functions | The follow-up waits days between steps; a state machine does that without a running process. |
 | EventBridge Scheduler | A daily check of whether the DGCA document still matches the one the rules were written from. |

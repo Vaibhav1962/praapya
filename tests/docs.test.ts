@@ -123,6 +123,6 @@ describe("the write-up and the README", () => {
   it("the README has a Mermaid diagram that names each AWS service in the stack", () => {
     const m = readme.match(/```mermaid([\s\S]*?)```/);
     expect(m).not.toBeNull();
-    for (const name of ["Polly", "DynamoDB", "Step Functions", "EventBridge", "CloudWatch", "Amplify", "Decide", "Audio", "ClaimCreate", "LadderStart", "RuleStatus"]) expect(m![1], name).toContain(name);
+    for (const name of ["Polly", "DynamoDB", "Step Functions", "EventBridge", "CloudWatch", "Amplify", "Audio", "ClaimCreate", "LadderStart", "RuleStatus"]) expect(m![1], name).toContain(name);
   });
 });

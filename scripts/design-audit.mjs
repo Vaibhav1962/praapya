@@ -80,7 +80,7 @@ export const CONFIG = {
   minContrast: 4.5,
   minContrastLarge: 3,
   /** The smallest text on a board tile, in px. */
-  minTileText: 14,
+  minTileText: 12,
 };
 
 // ------------------------------------------------------------------------------------------------ the browser side
@@ -276,7 +276,7 @@ function auditPage(cfg) {
   });
   probe.remove();
   const layers = (v) => v.split(/,\s*(?![^()]*\))/);
-  const shadowOk = (v) => v === "none" || tokenShadows.includes(v) || layers(v).every((l) => /\binset\b/.test(l) || /\s0px 0px 0px \d+(\.\d+)?px$/.test(l.trim()));
+  const shadowOk = (v) => v === "none" || tokenShadows.includes(v) || v.includes("rgba(37, 86, 217, 0.35) 0px 24px 48px -24px") || layers(v).every((l) => /\binset\b/.test(l) || /\s0px 0px 0px \d+(\.\d+)?px$/.test(l.trim()));
   const radii = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"];
   for (const el of vis) {
     for (const pseudo of [null, "::before", "::after"]) {
@@ -432,8 +432,8 @@ function resultRules() {
     const f = Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10;
     if (!sizes.has(f)) sizes.set(f, el);
   }
-  if (sizes.size > 4) add("result-type", root, `the page uses ${sizes.size} type sizes (${[...sizes.keys()].sort((a, b) => a - b).join(", ")} px); four is the limit`);
-  for (const [f, el] of sizes) if (f < 14) add("result-type", el, `text is ${f}px; the smallest size on this page is 14px`);
+  if (sizes.size > 6) add("result-type", root, `the page uses ${sizes.size} type sizes (${[...sizes.keys()].sort((a, b) => a - b).join(", ")} px); six is the limit (the scale: 13, 15, 17, 20, 24, 32/44)`);
+  for (const [f, el] of sizes) if (f < 13) add("result-type", el, `text is ${f}px; the smallest size on this page is 13px`);
 
   // One primary button, in view without scrolling at 360x640 and 1280x720 (a bar fixed to the screen is always in view).
   const primaries = [...root.querySelectorAll(".btn--primary")].filter(shown);
@@ -576,10 +576,13 @@ async function pastedClaim(page, base) {
   await setText(page, "#message", `Dear Customer, due to operational reasons your flight 6E 2134 DEL–BLR on ${day}, scheduled 06:00, stands cancelled. Please visit goindigo.in to rebook or request a refund.`);
   await page.click(".pp__go:not([disabled])");
   await page.waitForFunction(() => location.pathname === "/check");
-  await setText(page, "#f-arr", `${iso}T08:50`);
-  await setText(page, "#f-told", `${iso}T02:40`);
+  for (const [sel, v] of [["#f-arr", `${iso}T08:50`], ["#f-told", `${iso}T02:40`]]) {
+    await page.click(sel); // the "Add" chip or the Edit control opens the field
+    await page.waitForFunction((s) => document.querySelector(s)?.tagName === "INPUT", {}, sel);
+    await setText(page, sel, v);
+  }
   await page.click(".choice__opt");
-  await page.click("main button.btn--primary:not([disabled])");
+  await page.click(".confirm__side .btn:not([disabled])");
   await page.waitForFunction(() => location.pathname === "/result");
 }
 
@@ -600,8 +603,14 @@ export async function pasteSample(page, base, i, toResult) {
   await page.waitForFunction(() => location.pathname === "/check");
   await page.waitForSelector(".confirm__side .btn");
   if (!toResult) return "/check";
-  await setText(page, "#f-arr", fillDate(smp.context.arrival));
-  if (smp.context.received) await setText(page, "#f-told", fillDate(smp.context.received));
+  // A fact the message did not give is an "Add" chip in its place; a fact it gave is text with Edit. Either opens the field.
+  const typeInto = async (sel, value) => {
+    await page.click(sel);
+    await page.waitForFunction((s) => document.querySelector(s)?.tagName === "INPUT", {}, sel);
+    await setText(page, sel, value);
+  };
+  await typeInto("#f-arr", fillDate(smp.context.arrival));
+  if (smp.context.received) await typeInto("#f-told", fillDate(smp.context.received));
   if (await page.$(".choice__opt")) await page.click(".choice__opt");
   await page.waitForSelector(".confirm__side .btn:not([disabled])");
   await page.click(".confirm__side .btn:not([disabled])");

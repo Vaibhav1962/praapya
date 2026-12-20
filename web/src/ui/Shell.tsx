@@ -84,7 +84,7 @@ export function Shell() {
               </Link>
               <div className="top__right">
                 <button type="button" className="top__menu" aria-expanded={menu} aria-controls="top-nav" onClick={() => setMenu((v) => !v)}>
-                  {s.nav.menu}
+                  <span className="top__menu-label">{s.nav.menu}</span>
                   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                     <path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
                   </svg>
@@ -120,9 +120,7 @@ export function Shell() {
                     const state = n < step ? "done" : n === step ? "now" : "next";
                     return (
                       <li key={name} className={`stepper__step stepper__step--${state}`} aria-current={n === step ? "step" : undefined}>
-                        <span className="stepper__n" aria-hidden="true">
-                          {n}
-                        </span>
+                        <span className="stepper__n" aria-hidden="true" />
                         <span className="stepper__name">{name}</span>
                       </li>
                     );

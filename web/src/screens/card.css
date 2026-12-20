@@ -10,6 +10,7 @@
 .counter {
   --reading: 40ch;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   align-content: start;
   min-height: 100vh;
@@ -449,4 +450,15 @@ html[lang="hi"] .ask__ask {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 300ms;
+}
+
+/* On a phone the amount block is smaller, so "₹10,000 तक" stays on one line. */
+@media (max-width: 480px) {
+  .card__big {
+    font-size: calc(var(--t-card-amount) * 1.1 * var(--k));
+  }
+  .card__big[lang="hi"],
+  html[lang="hi"] .card__big {
+    line-height: 1.5;
+  }
 }

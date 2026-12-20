@@ -15,7 +15,7 @@ import { prefersReducedMotion } from "../lib/flap";
 const dayDate = (d: ReplayDay, lang: "en" | "hi") => fmtDate(`${d.date}T00:00`, lang).replace(/^\S+\s/, "") + ` ${d.date.slice(0, 4)}`;
 
 /** "5 DEC 2025 · CREW SHORTAGE": the date and the event, as the mini board on a day's card. */
-const dayBoard = (d: ReplayDay, lang: "en" | "hi") => `${dayDate(d, lang)} · ${d.title[lang]}`;
+const dayBoard = (d: ReplayDay, lang: "en" | "hi") => `${dayDate(d, lang)} · ${lang === "en" ? d.title.en.replace(/^\S+\s+/, "") : d.title.hi}`;
 
 /** The real days, as a two-column grid of cards: a mini board, what was reported, and a Replay button. */
 export function DaysList() {
