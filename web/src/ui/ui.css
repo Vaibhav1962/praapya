@@ -65,8 +65,26 @@ main h1:focus {
 
 .logo__mark {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+}
+
+.logo__text {
+  display: grid;
+  line-height: 1.1;
+}
+
+.logo__hi {
+  color: var(--muted);
+  font-family: "Mukta", sans-serif;
+  font-size: var(--t-meta);
+  line-height: 1.1;
+}
+
+@media (max-width: 720px) {
+  .logo__hi {
+    display: none;
+  }
 }
 
 .logo__name {

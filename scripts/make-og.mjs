@@ -29,15 +29,15 @@ const tokens = readFileSync(resolve(root, "web/src/tokens.css"), "utf8");
 const tok = (name) => tokens.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`))[1];
 const c = Object.fromEntries(["canvas", "ink", "muted", "line", "sky", "sky-tint", "marigold", "lilac", "lilac-tint", "coral", "coral-tint"].map((n) => [n, tok(`--${n}`)]));
 
-const MARK = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="${c.sky}"/><text x="18" y="25.5" text-anchor="middle" font-size="21" font-weight="700" fill="#fff" font-family="Bricolage">P</text></svg>`;
+const MARK = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><path d="M13 0h22a13 13 0 0 1 13 13v6a4 4 0 0 0 0 8v8a13 13 0 0 1-13 13H13A13 13 0 0 1 0 35v-8a4 4 0 0 0 0-8v-6A13 13 0 0 1 13 0Z" fill="${c.sky}"/><path d="M42 8v32" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="1.2 3" stroke-linecap="round"/><path d="M14.5 38V10.5H25a9 9 0 0 1 0 18H14.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(26 22) scale(.84) translate(-26 -22)" d="M32 15.5 20.5 21l4.6 2.3.7 5.4 2.6-3.7 4.4 1.8z" fill="#f5b82e"/></svg>`;
 const fonts = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter}) format("woff2");font-weight:100 900}
 @font-face{font-family:Bricolage;src:url(data:font/woff2;base64,${brico}) format("woff2");font-weight:200 800}`;
 
 const og = `<!doctype html><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;background:${c.canvas};color:${c.ink};font-family:Inter,sans-serif;position:relative}
-.brand{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:16px;font:700 40px Bricolage}
-.pass{position:absolute;left:150px;top:150px;width:900px;height:380px;background:#fff;border-radius:16px;box-shadow:0 24px 48px -24px rgba(37,86,217,.35);overflow:hidden;border:1px solid ${c.line}}
+.brand{position:absolute;left:72px;top:36px;display:flex;align-items:center;gap:16px;font:700 56px Bricolage}
+.pass{position:absolute;left:150px;top:150px;width:900px;height:380px;background:#fff;border-radius:16px;box-shadow:0 24px 48px -24px rgba(199,56,69,.35);overflow:hidden;border:1px solid ${c.line}}
 .top{height:150px;background:${c["sky-tint"]};padding:28px 40px;display:flex;justify-content:space-between}
 .top .al{font:600 28px Bricolage}
 .route{display:flex;align-items:center;gap:22px;margin-top:10px;font:700 54px Bricolage;letter-spacing:-.02em}
@@ -50,12 +50,12 @@ body{width:1200px;height:630px;background:${c.canvas};color:${c.ink};font-family
 .amt{font:700 72px Bricolage;color:${c.marigold};font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cond{display:inline-block;margin-top:14px;background:${c["lilac-tint"]};color:${c.lilac};font-weight:600;font-size:26px;padding:8px 20px;border-radius:999px}
 </style>
-<div class="brand">${MARK(56)}Praapya</div>
+<div class="brand">${MARK(88)}Praapya</div>
 <div class="pass"><div class="top"><div><div class="al">IndiGo 6E 2417</div><div class="route">DEL <span>✈</span> BOM</div></div><div class="chip">Cancelled</div></div>
 <div class="perf"></div>
 <div class="stub"><div class="amt">Refund + up to ₹10,000</div><div class="cond">If the reason is the airline’s</div></div></div>`;
 
-const icon = (size, radius) => `<!doctype html><meta charset="utf-8"><style>${fonts}*{margin:0}body{width:${size}px;height:${size}px;background:${c.sky};border-radius:${radius}px;display:grid;place-items:center;color:#fff;font:700 ${Math.round(size * 0.62)}px Bricolage;padding-bottom:${Math.round(size * 0.04)}px}</style>P`;
+const icon = (size) => `<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:${size}px;height:${size}px;background:${c.canvas};display:grid;place-items:center}</style>${MARK(Math.round(size * 0.9))}`;
 
 const browser = await puppeteer.launch({ executablePath, headless: true });
 try {
@@ -68,8 +68,8 @@ try {
     console.log("wrote", file);
   };
   await shot(og, 1200, 630, "web/public/og.png");
-  await shot(icon(180, 0), 180, 180, "web/public/apple-touch-icon.png");
-  await shot(icon(512, 0), 512, 512, "web/public/icon-512.png");
+  await shot(icon(180), 180, 180, "web/public/apple-touch-icon.png");
+  await shot(icon(512), 512, 512, "web/public/icon-512.png");
 } finally {
   await browser.close();
 }

@@ -22,14 +22,17 @@ export function stepOf(path: string): number {
   return ({ "/paste": 1, "/check": 2, "/result": 3, "/claim": 4, "/follow-up": 5 } as Record<string, number>)[path] ?? 0;
 }
 
-/** The mark: a sky rounded square with a P, and a ticket notch on each side. */
-function LogoMark() {
+/**
+ * The mark: a boarding pass with a notch on each side and a dashed tear line, carrying a P whose counter holds a paper plane
+ * taking off. Red ticket, white P, marigold plane: the three things the app is about (a claim, a rule, a flight).
+ */
+export function LogoMark() {
   return (
-    <svg className="logo__mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
-      <path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="var(--sky)" />
-      <text x="18" y="25.5" textAnchor="middle" fontSize="21" fontWeight="700" fill="#ffffff" fontFamily="var(--font-heading)">
-        P
-      </text>
+    <svg className="logo__mark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+      <path d="M13 0h22a13 13 0 0 1 13 13v6a4 4 0 0 0 0 8v8a13 13 0 0 1-13 13H13A13 13 0 0 1 0 35v-8a4 4 0 0 0 0-8v-6A13 13 0 0 1 13 0Z" fill="var(--sky)"/>
+      <path d="M42 8v32" stroke="#fff" strokeOpacity=".5" strokeWidth="1.6" strokeDasharray="1.2 3" strokeLinecap="round"/>
+      <path d="M14.5 38V10.5H25a9 9 0 0 1 0 18H14.5" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
+      <path transform="translate(26 22) scale(.84) translate(-26 -22)" d="M32 15.5 20.5 21l4.6 2.3.7 5.4 2.6-3.7 4.4 1.8z" fill="var(--marigold-fill)"/>
     </svg>
   );
 }
@@ -80,7 +83,12 @@ export function Shell() {
             <div className="top__in">
               <Link to="/" className="logo" aria-label={s.appName}>
                 <LogoMark />
-                <span className="logo__name">{s.appName}</span>
+                <span className="logo__text">
+                  <span className="logo__name">{s.appName}</span>
+                  <span className="logo__hi" lang="hi" aria-hidden="true">
+                    प्राप्य
+                  </span>
+                </span>
               </Link>
               <div className="top__right">
                 <button type="button" className="top__menu" aria-expanded={menu} aria-controls="top-nav" onClick={() => setMenu((v) => !v)}>

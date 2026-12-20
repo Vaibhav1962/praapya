@@ -46,11 +46,12 @@ describe("page colour, icon and share card", () => {
     const paper = tokens.match(/--canvas:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase();
     expect(html.match(/name="theme-color" content="(#[0-9a-fA-F]{6})"/)![1]!.toLowerCase()).toBe(paper);
   });
-  it("the icon is the logo mark in the app's sky blue and white", () => {
+  it("the icon is the logo mark in the app's red ticket, white P and marigold plane", () => {
     expect(html).toMatch(/rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
     const svg = read("web/public/favicon.svg").toLowerCase();
     expect(svg).toContain(tokens.match(/--sky:\s*(#[0-9a-fA-F]{6})/)![1]!.toLowerCase());
-    expect(svg).toContain("#ffffff");
+    expect(svg).toContain("#fff");
+    expect(svg).toContain("#f5b82e");
     expect(html).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
     expect(readFileSync("web/public/apple-touch-icon.png").readUInt32BE(16)).toBe(180);
   });
