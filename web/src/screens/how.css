@@ -1,53 +1,73 @@
-/* How it decides: six steps, one under another, joined by a rule on the left. Square, flat, existing tokens. */
+/* How it works: six steps, one under another, joined by a thin line; each step is a white card with an icon. */
 .hid__intro {
-  max-width: 62ch;
+  max-width: var(--column);
 }
 
 .hid__steps {
+  position: relative;
   list-style: none;
-  margin: var(--s-5) 0 var(--s-4);
+  margin: var(--s-6) 0 var(--s-5);
   padding: 0;
   display: grid;
-  gap: 0;
+  gap: var(--s-5);
+}
+
+/* The thin line that joins the steps runs behind the cards, through the icons. */
+.hid__steps::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 44px;
+  border-left: 1px solid var(--field-border);
 }
 
 .hid__step {
   position: relative;
   display: grid;
   gap: var(--s-2);
-  padding: 0 0 var(--s-5) var(--s-5);
-  border-left: 3px solid var(--night);
-}
-
-.hid__step:last-child {
-  border-left-color: var(--sodium);
-  padding-bottom: 0;
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 .hid__n {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
   margin: 0;
-  color: var(--haze);
+  color: var(--muted);
   font-size: var(--t-small);
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.hid__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--sky-tint);
+  color: var(--sky);
 }
 
 .hid__title {
   margin: 0;
-  font-size: var(--t-lead);
+  font-size: var(--t-h3);
 }
 
 .hid__what {
   margin: 0;
-  max-width: 62ch;
+  max-width: var(--column);
 }
 
 .hid__real {
   display: grid;
   gap: var(--s-2);
-  margin-top: var(--s-1);
-  padding: var(--s-3);
-  background: var(--paper-raised, var(--white));
-  border: 1px solid var(--hairline);
+  margin-top: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
 }
 
 .hid__real p {
@@ -55,33 +75,38 @@
 }
 
 .hid__tag {
-  color: var(--haze);
+  color: var(--muted);
   font-size: var(--t-small);
   font-weight: 600;
 }
 
 .hid__message {
   margin: 0;
-  padding: var(--s-2) var(--s-3);
-  border-left: 3px solid var(--sodium);
-  background: var(--paper);
+  padding: 0 0 0 var(--s-4);
+  border-left: 3px solid var(--lilac);
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .hid__facts {
   margin: 0;
-  border-top: 1px solid var(--hairline);
 }
 
 .hid__facts > div {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-4);
   padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--line);
+}
+
+.hid__facts > div:last-child {
+  border-bottom: 0;
 }
 
 .hid__facts dt {
-  color: var(--haze);
+  color: var(--muted);
   font-size: var(--t-small);
 }
 
@@ -93,7 +118,7 @@
 
 .hid__src {
   margin-left: var(--s-2);
-  color: var(--haze);
+  color: var(--muted);
   font-size: var(--t-small);
   font-weight: 400;
 }
@@ -106,7 +131,7 @@
 
 .hid__lines {
   margin: 0;
-  max-width: 62ch;
+  max-width: var(--column);
   padding-left: var(--s-4);
   display: grid;
   gap: var(--s-1);
@@ -120,8 +145,8 @@
 .hid__words {
   font-family: var(--font-heading);
   font-size: var(--t-lead);
-  line-height: var(--lh-letter);
-  max-width: 56ch;
+  line-height: 1.4;
+  max-width: var(--column);
 }
 
 html[lang="hi"] .hid__words {
@@ -129,15 +154,14 @@ html[lang="hi"] .hid__words {
 }
 
 .hid__where {
-  max-width: 62ch;
+  max-width: var(--column);
   font-weight: 600;
 }
 
 /* The one line about when DGCA's PDF was last checked. */
 .hid__check {
-  padding: var(--s-2) var(--s-3);
-  border-left: 3px solid var(--haze);
-  background: var(--paper);
+  padding-left: var(--s-4);
+  border-left: 3px solid var(--leaf);
 }
 
 /* Built on AWS: a plain list, name then what it does. */
@@ -146,7 +170,7 @@ html[lang="hi"] .hid__words {
   gap: var(--s-3);
   margin: var(--s-6) 0 var(--s-4);
   padding-top: var(--s-5);
-  border-top: 1px solid var(--hairline-strong);
+  border-top: 1px solid var(--line);
 }
 
 .hid__services {
@@ -158,9 +182,10 @@ html[lang="hi"] .hid__words {
 .hid__service {
   display: grid;
   gap: var(--s-1);
-  padding: var(--s-3) var(--s-4);
-  background: var(--white);
-  border: 1px solid var(--hairline);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 .hid__service dt {
@@ -169,7 +194,7 @@ html[lang="hi"] .hid__words {
 
 .hid__service dd {
   margin: 0;
-  color: var(--haze);
+  color: var(--muted);
 }
 
 .hid__leaves {
@@ -204,4 +229,55 @@ html[lang="hi"] .hid__words {
 .hid__livetitle {
   font-size: 1rem;
   margin: 0 0 0.25rem;
+}
+
+/* Privacy: three sections, each with an icon in its own colour. */
+.privacy {
+  display: grid;
+  gap: var(--s-6);
+  max-width: var(--column);
+  font-size: var(--t-body);
+}
+
+.privacy__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-h3);
+}
+
+.privacy__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+}
+
+.privacy__icon--leaf {
+  background: var(--leaf-tint);
+  color: var(--leaf);
+}
+
+.privacy__icon--sky {
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+.privacy__icon--coral {
+  background: var(--coral-tint);
+  color: var(--coral);
+}
+
+.privacy__confirm {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.privacy__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
 }

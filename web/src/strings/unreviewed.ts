@@ -99,6 +99,7 @@ export const UNREVIEWED_HI: string[] = [
   "claim.preview.note",
   "claim.preview.sendOff",
   "privacy",
+  "confirm.left",
   "notFound",
   "pageTitle",
   "how.aws",

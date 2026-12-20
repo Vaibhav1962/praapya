@@ -73,8 +73,8 @@ describe("boards break between phrases, never inside a word", () => {
 
 describe("Replay on a day page", () => {
   const src = readFileSync("web/src/screens/Days.tsx", "utf8");
-  it("scrolls to the first passenger and flips the boards one after another", () => {
+  it("scrolls to the first passenger and reveals the passes one after another, 150 ms apart", () => {
     expect(src).toMatch(/scrollIntoView/);
-    expect(src).toMatch(/flipDelayMs=\{pi \*/);
+    expect(src).toMatch(/--reveal[^;]*\$\{pi \* 150\}ms/);
   });
 });

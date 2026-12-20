@@ -123,8 +123,9 @@ describe("reachable from the footer and from the result page", () => {
     expect(read("web/src/screens/Result.tsx")).toMatch(/<Link to="\/how" className="how-link">/);
   });
 
-  it("uses square corners and existing tokens only", () => {
+  it("uses the radius tokens and no shadows or colours of its own", () => {
     const css = read("web/src/screens/how.css");
-    expect(css).not.toMatch(/border-radius|box-shadow|#[0-9a-f]{3,6}\b/i);
+    expect(css).not.toMatch(/box-shadow|#[0-9a-f]{3,6}\b/i);
+    expect([...css.matchAll(/border-radius:\s*([^;]+);/g)].every((m) => /^(0|50%|var\(--radius[a-z-]*\))$/.test(m[1]!.trim()))).toBe(true);
   });
 });

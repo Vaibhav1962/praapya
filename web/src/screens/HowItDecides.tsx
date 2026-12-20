@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { BadgeCheck, ClipboardPaste, FileText, ListChecks, Scale, Settings2, type LucideIcon } from "lucide-react";
 import { deviceToday } from "../lib/extract";
 import { fill } from "../lib/format";
 import { walkthrough } from "../lib/howItDecides";
@@ -10,6 +11,9 @@ import { Board } from "../ui/Board";
 import { KindTag } from "../ui/KindTag";
 import { TrustLine } from "../ui/TrustLine";
 import "./how.css";
+
+/** One icon a step: the message, the facts, the rules, the engine, the checker, the answer. */
+const STEP_ICON: LucideIcon[] = [ClipboardPaste, ListChecks, FileText, Settings2, BadgeCheck, Scale];
 
 /**
  * How it decides: the six steps, from the message to the answer, followed with one real sample. Every figure on
@@ -50,7 +54,15 @@ export function HowItDecides() {
 
       <ol className="hid__steps">
         <li className="hid__step">
-          <p className="hid__n">{step(1)}</p>
+          <p className="hid__n">
+            <span className="hid__icon" aria-hidden="true">
+              {(() => {
+                const Icon = STEP_ICON[0]!;
+                return <Icon size={20} strokeWidth={1.75} />;
+              })()}
+            </span>
+            {step(1)}
+          </p>
           <h2 className="hid__title">{h.message.title}</h2>
           <KindTag kind="message" />
           <p className="hid__what">{keepTogether(h.message.what)}</p>
@@ -63,7 +75,15 @@ export function HowItDecides() {
         </li>
 
         <li className="hid__step">
-          <p className="hid__n">{step(2)}</p>
+          <p className="hid__n">
+            <span className="hid__icon" aria-hidden="true">
+              {(() => {
+                const Icon = STEP_ICON[1]!;
+                return <Icon size={20} strokeWidth={1.75} />;
+              })()}
+            </span>
+            {step(2)}
+          </p>
           <h2 className="hid__title">{h.facts.title}</h2>
           <KindTag kind="message" />
           <p className="hid__what">{keepTogether(h.facts.what)}</p>
@@ -83,13 +103,20 @@ export function HowItDecides() {
         </li>
 
         <li className="hid__step">
-          <p className="hid__n">{step(3)}</p>
+          <p className="hid__n">
+            <span className="hid__icon" aria-hidden="true">
+              {(() => {
+                const Icon = STEP_ICON[2]!;
+                return <Icon size={20} strokeWidth={1.75} />;
+              })()}
+            </span>
+            {step(3)}
+          </p>
           <h2 className="hid__title">{h.rules.title}</h2>
           <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.rules.what)}</p>
           <p className="hid__what">{keepTogether(h.rules.scope)}</p>
           <div className="hid__real">
-            <p className="hid__tag">{fill(h.rules.version, { version: w.rules.version })}</p>
             <p>{keepTogether(fill(w.rules.verified < w.rules.clauses ? h.rules.draft : h.rules.checked, { count: w.rules.clauses, verified: w.rules.verified }))}</p>
             {checkLine && <p className="hid__check">{keepTogether(checkLine)}</p>}
             <p className="hid__tag">{h.rules.used}</p>
@@ -104,7 +131,15 @@ export function HowItDecides() {
         </li>
 
         <li className="hid__step">
-          <p className="hid__n">{step(4)}</p>
+          <p className="hid__n">
+            <span className="hid__icon" aria-hidden="true">
+              {(() => {
+                const Icon = STEP_ICON[3]!;
+                return <Icon size={20} strokeWidth={1.75} />;
+              })()}
+            </span>
+            {step(4)}
+          </p>
           <h2 className="hid__title">{h.engine.title}</h2>
           <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.engine.what)}</p>
@@ -119,7 +154,15 @@ export function HowItDecides() {
         </li>
 
         <li className="hid__step">
-          <p className="hid__n">{step(5)}</p>
+          <p className="hid__n">
+            <span className="hid__icon" aria-hidden="true">
+              {(() => {
+                const Icon = STEP_ICON[4]!;
+                return <Icon size={20} strokeWidth={1.75} />;
+              })()}
+            </span>
+            {step(5)}
+          </p>
           <h2 className="hid__title">{h.checker.title}</h2>
           <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.checker.what)}</p>
@@ -135,12 +178,20 @@ export function HowItDecides() {
         </li>
 
         <li className="hid__step">
-          <p className="hid__n">{step(6)}</p>
+          <p className="hid__n">
+            <span className="hid__icon" aria-hidden="true">
+              {(() => {
+                const Icon = STEP_ICON[5]!;
+                return <Icon size={20} strokeWidth={1.75} />;
+              })()}
+            </span>
+            {step(6)}
+          </p>
           <h2 className="hid__title">{h.answer.title}</h2>
           <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.answer.what)}</p>
           <div className="hid__real">
-            <Board variant="light" size="card" lines={w.answer.tiles} />
+            <Board size="card" lines={w.answer.tiles} />
             {w.answer.condition && <p className="hid__words">{keepTogether(w.answer.condition)}</p>}
             {w.answer.note && <p className="hid__words">{keepTogether(w.answer.note)}</p>}
           </div>

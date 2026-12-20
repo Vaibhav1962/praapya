@@ -6,55 +6,44 @@
   gap: var(--s-3);
 }
 
-/* The real days, as cards. */
+.days__intro {
+  max-width: var(--column);
+}
+
+/* The real days: a two-column grid of cards, each with a mini board, what was reported and a Replay button. */
 .day-list {
   display: grid;
-  gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.day-row {
+.day-card {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 var(--s-3);
-  min-height: 72px;
-  padding: var(--s-4) var(--s-5);
-  background: var(--white);
-  border: 1px solid var(--hairline);
+  gap: var(--s-4);
+  align-content: start;
+  justify-items: start;
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  color: var(--night);
-  text-decoration: none;
 }
 
-.day-row:hover {
-  border-color: var(--night);
+.day-card .board {
+  width: 100%;
 }
 
-.day-row__title {
-  font-weight: 800;
+.day-card__summary {
+  color: var(--muted);
 }
 
-.day-row__date {
-  grid-column: 1;
-  font-size: var(--t-small);
-  color: var(--haze);
-}
-
-.day-row__go {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* What was reported: white cards. */
+/* What was reported: four equal cards, two by two from a tablet, one column on a phone. Never three and one. */
 .fact-list {
   display: grid;
-  gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -62,11 +51,11 @@
 
 .fact-list li {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
   align-content: start;
-  padding: var(--s-4) var(--s-5);
-  background: var(--white);
-  border: 1px solid var(--hairline);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
 }
 
@@ -77,7 +66,7 @@
   min-height: var(--target);
 }
 
-/* Replay rows: who on the left; what the engine says, on a board, on the right. */
+/* Passengers: the time and the reason on the left, a mini boarding pass on the right. */
 .replay-rows {
   display: grid;
   gap: var(--s-4);
@@ -91,66 +80,58 @@
   display: grid;
   gap: var(--s-4);
   padding: var(--s-5) 0;
-  border-top: 1px solid var(--hairline);
-}
-
-.replay-row__who {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s-4);
-  align-content: start;
-  align-items: start;
-}
-
-/* A numbered orange disc: passengers are examples, so they have a number, not an invented name. */
-.replay-row__avatar {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--sodium);
-  font-size: 20px;
-  font-weight: 800;
+  border-top: 1px solid var(--line);
 }
 
 .replay-row__text {
   display: grid;
   gap: var(--s-1);
+  align-content: start;
   justify-items: start;
 }
 
 .replay-row__title {
-  font-size: var(--t-section);
-  font-weight: 800;
+  font-size: var(--t-lead);
 }
 
-.replay-row__says {
-  display: grid;
-  gap: var(--s-3);
-  align-content: start;
+.replay-row__pass {
   min-width: 0;
+}
+
+/* Replay reveals the passes one after another, 150 ms apart. */
+.replay-row__pass.is-replay {
+  animation: row-in var(--dur-enter) var(--ease-out) var(--reveal, 0ms) both;
 }
 
 .replay-row__detail {
   font-weight: 600;
 }
 
-.replay-row__cites {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  max-width: none;
+@media (min-width: 720px) {
+  .day-list,
+  .fact-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 960px) {
-  .fact-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .replay-row {
     grid-template-columns: 320px minmax(0, 1fr);
     gap: var(--s-6);
     align-items: start;
   }
+}
+
+/* The pass is in its outcome's colour: sky when the rules leave cash open, leaf when what is left is the refund and care. */
+.replay-row__pass--none .pass__top {
+  background: var(--leaf-tint);
+}
+
+.days__note {
+  max-width: var(--column);
+  color: var(--muted);
+}
+
+.days .section-title {
+  margin-bottom: var(--s-3);
 }
