@@ -1,6 +1,8 @@
 # Amplify Hosting build for Praapya. The repo is a monorepo and the site is in web/, hence appRoot.
-# The API addresses are not here: VITE_AUDIO_URL and VITE_DECIDE_URL are set as environment variables in
-# the Amplify console, which exposes them to this build. Nothing private or account-specific belongs in this file.
+# The API addresses are not here: the seven VITE_ addresses (AUDIO, METAR, CLAIM_CREATE, CLAIM_READ, LADDER_START,
+# LADDER_EVENT, RULE_STATUS) are environment variables in the Amplify console, scoped to the production environment,
+# and Vite copies them into the bundle at build time. VITE_DECIDE_URL is left unset: the new stack has no decide
+# function, and the page then uses the same engine in the browser. Nothing private belongs in this file.
 version: 1
 applications:
   - appRoot: web
