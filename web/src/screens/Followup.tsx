@@ -184,16 +184,22 @@ export function Followup() {
                 <Button
                   type="button"
                   disabled={!escalation.chosen.check.ok}
+                  aria-describedby={!escalation.chosen.check.ok ? "why-send" : undefined}
                   onClick={() => {
                     window.location.href = escalation.href;
                   }}
                 >
                   {f.sendEmail}
                 </Button>
+                {!escalation.chosen.check.ok && (
+                  <p id="why-send" className="small why">
+                    {s.claim.blocked}
+                  </p>
+                )}
                 <p className="small">{f.sendNote}</p>
                 {escalation.href.length > SAFE_LINK_LENGTH && <p className="small">{s.claim.tooLong}</p>}
                 {(escalation.step === "nodal_officer" || escalation.step === "appellate_authority") && (
-                  <GmailOpen airline={airline} stage={escalation.step} subject={escalation.subject} body={escalation.chosen.text} sample={Boolean(sample)} disabled={!escalation.chosen.check.ok} />
+                  <GmailOpen airline={airline} stage={escalation.step} subject={escalation.subject} body={escalation.chosen.text} sample={Boolean(sample)} disabled={!escalation.chosen.check.ok} why={s.claim.blocked} />
                 )}
               </>
             )}
@@ -212,9 +218,14 @@ export function Followup() {
             >
               {copied ? s.claim.copied : s.claim.copy}
             </Button>
-            <Button type="button" variant="secondary" disabled={!escalation.chosen.check.ok} onClick={() => sentNext(ready.key)}>
+            <Button type="button" variant="secondary" disabled={!escalation.chosen.check.ok} aria-describedby={!escalation.chosen.check.ok ? "why-sent" : undefined} onClick={() => sentNext(ready.key)}>
               {ready.key === "airsewa" ? f.iFiled : f.iSent}
             </Button>
+            {!escalation.chosen.check.ok && (
+              <p id="why-sent" className="small why">
+                {s.claim.blocked}
+              </p>
+            )}
           </div>
         </section>
       )}

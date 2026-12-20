@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
-import { copyText, downloadText } from "../lib/clipboard";
+import { copyText } from "../lib/clipboard";
 import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
@@ -41,6 +41,7 @@ export function ReasonRequest() {
   const canSend = !sample && chosen.check.ok && !nameMissing;
   const c = s.reason;
   const claim = s.claim;
+  const whyOff = sample ? claim.why.sample : nameMissing ? null : !chosen.check.ok ? claim.blocked : null;
 
   return (
     <main className="sheet">
@@ -67,9 +68,14 @@ export function ReasonRequest() {
       <div className="actions">
         {isPortal ? (
           <>
-            <Button type="button" disabled={!canSend || !portalHref} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
+            <Button type="button" disabled={!canSend || !portalHref} aria-describedby={!canSend || !portalHref ? "why-send" : undefined} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
               {fill(claim.openPortal, { airline: form.airline })}
             </Button>
+            {(!canSend || !portalHref) && (
+              <p id="why-send" className="small why">
+                {sample ? claim.why.sample : nameMissing ? claim.why.portal : whyOff ?? claim.why.noPortal}
+              </p>
+            )}
             <p className="small">{claim.portalNote}</p>
           </>
         ) : (
@@ -77,12 +83,18 @@ export function ReasonRequest() {
             <Button
               type="button"
               disabled={!canSend}
+              aria-describedby={!canSend ? "why-send" : undefined}
               onClick={() => {
                 window.location.href = mailtoHref(address, reasonSubject(input), chosen.text);
               }}
             >
               {c.send}
             </Button>
+            {!canSend && (
+              <p id="why-send" className="small why">
+                {sample ? claim.why.sample : nameMissing ? claim.why.send : whyOff}
+              </p>
+            )}
             <p className="small">{c.sendNote}</p>
           </>
         )}
@@ -100,9 +112,6 @@ export function ReasonRequest() {
           }}
         >
           {copied ? claim.copied : c.copy}
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => downloadText(`praapya-reason-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
-          {c.download}
         </Button>
       </div>
       <p className="small">{s.disclaimer}</p>

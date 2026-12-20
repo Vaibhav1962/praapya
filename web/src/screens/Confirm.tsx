@@ -230,10 +230,10 @@ export function Confirm() {
         ) : (
           <p className="confirm__waiting">{c.liveWaiting}</p>
         )}
-        <Button type="button" disabled={decision.status !== "ok" && scope.inScope} onClick={() => navigate("/result", { state: { from: "flip" } })}>
+        <Button type="button" disabled={decision.status !== "ok" && scope.inScope} aria-describedby={decision.status !== "ok" && scope.inScope ? "submit-note" : undefined} onClick={() => navigate("/result", { state: { from: "flip" } })}>
           {scope.inScope ? c.submit : s.scope.seeNotice}
         </Button>
-        {decision.status !== "ok" && scope.inScope && <p className="small submit-note">{c.missingCount}</p>}
+        {decision.status !== "ok" && scope.inScope && <p id="submit-note" className="small submit-note">{c.missingCount}</p>}
       </aside>
       </div>
       <p className="small">{s.disclaimer}</p>

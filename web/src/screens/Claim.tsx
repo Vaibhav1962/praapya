@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
-import { copyText, downloadText } from "../lib/clipboard";
+import { copyText } from "../lib/clipboard";
 import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
@@ -47,6 +47,11 @@ export function Claim() {
   const nameMissing = name.trim().length === 0;
   const canSend = chosen.check.ok && !nameMissing;
   const c = s.claim;
+  // Every button that is off says why, beside the button: the name, or a letter that did not pass the checks.
+  const offLetter = !chosen.check.ok ? c.blocked : null;
+  const whyGmail = nameMissing ? c.why.gmail : offLetter;
+  const whySent = nameMissing ? (isPortal ? c.why.filed : c.why.sent) : offLetter;
+  const whyPortal = nameMissing ? c.why.portal : offLetter ?? (!portalHref ? c.why.noPortal : null);
 
   const recorded = () => {
     setLadder((l) => markSent(l, "customer_care", nowLocal()));
@@ -86,14 +91,19 @@ export function Claim() {
       <div className="actions">
         {isPortal && (
           <>
-            <Button type="button" disabled={!canSend || !portalHref} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
+            <Button type="button" disabled={!canSend || !portalHref} aria-describedby={whyPortal ? "why-portal" : undefined} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
               {fill(c.openPortal, { airline: form.airline })}
             </Button>
+            {whyPortal && (
+              <p id="why-portal" className="small why">
+                {whyPortal}
+              </p>
+            )}
             <p className="small">{c.portalNote}</p>
             {care?.kind === "portal" && !care.portal_url && <p className="small">{fill(c.portalFallback, { airline: form.airline })}</p>}
           </>
         )}
-        <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend}>
+        <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} why={whyGmail ?? undefined} showAddress={false}>
           <Button
             type="button"
             variant="secondary"
@@ -109,13 +119,15 @@ export function Claim() {
           >
             {copied ? c.copied : c.copy}
           </Button>
-          <Button type="button" variant="secondary" onClick={() => downloadText(`praapya-claim-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
-            {c.download}
-          </Button>
         </GmailOpen>
-        <Button type="button" variant="accent" disabled={!canSend} onClick={recorded}>
+        <Button type="button" variant="accent" disabled={!canSend} aria-describedby={whySent ? "why-sent" : undefined} onClick={recorded}>
           {isPortal ? s.follow.iFiled : s.follow.iSent}
         </Button>
+        {whySent && (
+          <p id="why-sent" className="small why">
+            {whySent}
+          </p>
+        )}
       </div>
     </main>
   );

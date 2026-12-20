@@ -186,10 +186,11 @@ describe("the letter: booking reference, the reason in writing, cash or bank tra
     expect(en.claim.pnrNote).toMatch(/not saved/);
   });
 
-  it("one action row: Open in Gmail, Copy, Download", () => {
+  it("one action row: Open in Gmail, Copy (no download)", () => {
     const claim = read("web/src/screens/Claim.tsx");
     const g = claim.indexOf("<GmailOpen");
-    expect(claim.slice(g)).toMatch(/c\.copy[\s\S]*?c\.download[\s\S]*?<\/GmailOpen>/);
+    expect(claim.slice(g)).toMatch(/c\.copy[\s\S]*?<\/GmailOpen>/);
+    expect(claim).not.toMatch(/download/i);
     expect(claim).not.toMatch(/\{c\.send\}/);
   });
 });

@@ -89,7 +89,7 @@ export function Paste() {
                     placeholder={s.start.messagePlaceholder}
                     aria-describedby={notFlight ? "not-flight" : undefined}
                   />
-                  <button type="button" className="pp__upload" disabled={ocr.kind === "reading"} onClick={() => fileInput.current?.click()}>
+                  <button type="button" className="pp__upload" disabled={ocr.kind === "reading"} aria-describedby={ocr.kind === "reading" ? "ocr-reading" : undefined} onClick={() => fileInput.current?.click()}>
                     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
                       <rect x="2" y="3" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                       <circle cx="6.5" cy="7.5" r="1.3" fill="currentColor" />
@@ -104,13 +104,18 @@ export function Paste() {
                   </p>
                 )}
                 <p className="small">{s.ocr.privacy}</p>
-                <Button type="button" className="btn--auto pp__go" disabled={empty || reading || ocr.kind === "reading"} onClick={() => check()}>
+                <Button type="button" className="btn--auto pp__go" disabled={empty || reading || ocr.kind === "reading"} aria-describedby={empty ? "why-go" : undefined} onClick={() => check()}>
                   {reading ? s.start.reading : s.start.check}
                 </Button>
+                {empty && (
+                  <p id="why-go" className="small why">
+                    {s.start.whyGo}
+                  </p>
+                )}
               </>
             )}
             {ocr.kind === "reading" && (
-              <p className="note" role="status">
+              <p id="ocr-reading" className="note" role="status">
                 {s.ocr.reading} {Math.round(ocr.progress * 100)}%
               </p>
             )}

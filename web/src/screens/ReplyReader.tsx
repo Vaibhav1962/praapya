@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { DGCA_SOURCE_URL } from "../lib/links";
-import { copyText, downloadText } from "../lib/clipboard";
+import { copyText } from "../lib/clipboard";
 import { describeOutcome, type ResultView } from "../lib/describe";
 import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
@@ -69,6 +69,7 @@ export function ReplyReader() {
   const portalHref = care?.kind === "portal" ? (care.portal_url ?? care.page_url ?? null) : null;
   const nameMissing = name.trim().length === 0;
   const canSend = !sample && Boolean(followUp?.check.ok) && !nameMissing;
+  const whyOff = sample ? s.claim.why.sample : nameMissing ? null : !followUp?.check.ok ? s.claim.blocked : null;
   const href = followUp ? mailtoHref(address, followUpSubject(input), followUp.text) : "";
 
   return (
@@ -97,9 +98,14 @@ export function ReplyReader() {
           spellCheck={false}
         />
         <div className="actions">
-          <Button type="button" className="btn--auto" disabled={text.length === 0} onClick={() => setRead(text)}>
+          <Button type="button" className="btn--auto" disabled={text.length === 0} aria-describedby={text.length === 0 ? "why-read" : undefined} onClick={() => setRead(text)}>
             {c.read}
           </Button>
+          {text.length === 0 && (
+            <p id="why-read" className="small why">
+              {c.whyRead}
+            </p>
+          )}
         </div>
       </section>
 
@@ -146,9 +152,14 @@ export function ReplyReader() {
             <div className="actions">
               {isPortal ? (
                 <>
-                  <Button type="button" disabled={!canSend || !portalHref} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
+                  <Button type="button" disabled={!canSend || !portalHref} aria-describedby={!canSend || !portalHref ? "why-send" : undefined} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
                     {fill(claim.openPortal, { airline: form.airline })}
                   </Button>
+                  {(!canSend || !portalHref) && (
+                    <p id="why-send" className="small why">
+                      {sample ? claim.why.sample : nameMissing ? claim.why.portal : whyOff ?? claim.why.noPortal}
+                    </p>
+                  )}
                   <p className="small">{claim.portalNote}</p>
                 </>
               ) : (
@@ -156,12 +167,18 @@ export function ReplyReader() {
                   <Button
                     type="button"
                     disabled={!canSend}
+                    aria-describedby={!canSend ? "why-send" : undefined}
                     onClick={() => {
                       window.location.href = href;
                     }}
                   >
                     {claim.send}
                   </Button>
+                  {!canSend && (
+                    <p id="why-send" className="small why">
+                      {sample ? claim.why.sample : nameMissing ? claim.why.send : whyOff}
+                    </p>
+                  )}
                   <p className="small">{claim.sendNote}</p>
                   <GmailOpen
                     airline={form.airline}
@@ -170,6 +187,7 @@ export function ReplyReader() {
                     body={followUp?.text ?? ""}
                     sample={Boolean(sample)}
                     disabled={!followUp?.check.ok || (!sample && nameMissing)}
+                    why={!followUp?.check.ok ? claim.blocked : claim.why.gmail}
                   />
                   {href.length > SAFE_LINK_LENGTH && <p className="small">{claim.tooLong}</p>}
                 </>
@@ -188,9 +206,6 @@ export function ReplyReader() {
                 }}
               >
                 {copied ? claim.copied : claim.copy}
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => downloadText(`praapya-reply-${form.flightNumber.replace(/\s+/g, "-")}.txt`, followUp.text)}>
-                {claim.download}
               </Button>
             </div>
           </section>

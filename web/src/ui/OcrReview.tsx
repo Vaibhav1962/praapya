@@ -34,9 +34,14 @@ export function OcrReview({ text, low, onText, onUse, onAnother }: Props) {
         {o.fixLabel}
       </label>
       <textarea id="ocr-text" className="field-text" value={text} onChange={(e) => onText(e.target.value)} />
-      <Button type="button" disabled={text.trim().length === 0} onClick={onUse}>
+      <Button type="button" disabled={text.trim().length === 0} aria-describedby={text.trim().length === 0 ? "why-use" : undefined} onClick={onUse}>
         {o.use}
       </Button>
+      {text.trim().length === 0 && (
+        <p id="why-use" className="small why">
+          {o.whyUse}
+        </p>
+      )}
       <button type="button" className="link-action" onClick={onAnother}>
         {o.another}
       </button>

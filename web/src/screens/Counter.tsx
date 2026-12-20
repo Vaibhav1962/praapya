@@ -111,6 +111,7 @@ export function Counter() {
               type="button"
               className="btn--auto counter__play"
               disabled={!voice.available}
+              aria-describedby={!voice.available ? "card-voice-why" : undefined}
               onClick={async () => {
                 if (playing) {
                   speech.stop();
@@ -144,7 +145,7 @@ export function Counter() {
         ) : (
           <>
             {!voice.available && (
-              <p className="card__note" role="status">
+              <p id="card-voice-why" className="card__note" role="status">
                 {voice.reason === "unsupported" ? s.card.speechUnsupported : s.card.noHindiVoice}
               </p>
             )}

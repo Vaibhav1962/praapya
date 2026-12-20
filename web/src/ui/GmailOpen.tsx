@@ -15,6 +15,10 @@ interface Props {
   sample?: boolean;
   /** Off while the letter or the name is not ready. */
   disabled?: boolean;
+  /** Why the button is off, said beside it. Shown only while it is off. */
+  why?: string;
+  /** Show the "Goes to" line with the address and where it comes from. The address is used for the draft either way. */
+  showAddress?: boolean;
   /** More buttons for the same row (Copy, Download): one action row, with Open in Gmail first. */
   children?: import("react").ReactNode;
 }
@@ -25,7 +29,7 @@ interface Props {
  * Beside the button it shows where the letter will go and where that address comes from, or says there is no address on
  * file. A letter too long for a link is copied on the click and Gmail opens with only To and the subject.
  */
-export function GmailOpen({ airline, stage, subject, body, sample = false, disabled = false, children }: Props) {
+export function GmailOpen({ airline, stage, subject, body, sample = false, disabled = false, why, showAddress = true, children }: Props) {
   const { s } = useLang();
   const c = s.claim;
   const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
@@ -36,7 +40,7 @@ export function GmailOpen({ airline, stage, subject, body, sample = false, disab
     <div className="gmail">
       <div className="gmail__row">
       {disabled ? (
-        <Button type="button" variant="secondary" disabled>
+        <Button type="button" variant="secondary" disabled aria-describedby={why ? "gmail-why" : undefined}>
           {c.gmail}
         </Button>
       ) : (
@@ -59,13 +63,18 @@ export function GmailOpen({ airline, stage, subject, body, sample = false, disab
       )}
       {children}
       </div>
+      {disabled && why && (
+        <p id="gmail-why" className="small why">
+          {why}
+        </p>
+      )}
       <p className="small">{c.gmailNote}</p>
       {plan.devOverride ? (
         <p className="small">{fill(c.gmailDev, { address: plan.to })}</p>
       ) : sample ? (
         <p className="small">{c.gmailSample}</p>
       ) : plan.recipient ? (
-        <p className="small">
+        !showAddress ? null : <p className="small">
           {fill(c.gmailTo, { address: plan.recipient.address })}{" "}
           <a href={plan.recipient.sourceUrl} target="_blank" rel="noopener noreferrer" className="how-link">
             {c.gmailSource}
