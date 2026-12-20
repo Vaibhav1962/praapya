@@ -8,6 +8,7 @@ import { styleOf } from "../lib/entitlementStyle";
 import { fill, fmtCardDate, fmtRupees, fmtTime, keepTogether } from "../lib/format";
 import { buildCard } from "../lib/card";
 import { cityName } from "../lib/places";
+import { SpeakButton } from "../ui/SpeakButton";
 import { CounterCard } from "../ui/CounterCard";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
@@ -230,7 +231,10 @@ export function Result() {
 
           {showCounter && (
             <section className="res-say" aria-label={s.card.forStaff}>
-              <CounterCard card={card} lang={lang} s={s} tone={view.tone} large={false} />
+              <div className="res-say__card">
+                <CounterCard card={card} lang={lang} s={s} tone={view.tone} large={false} />
+                <SpeakButton card={card} s={s} />
+              </div>
               {!(sample && nothingOwed) && (
                 <Button type="button" className="btn--auto btn--lg" onClick={writeLetter}>
                   {sample ? P.letterSample : P.letter}

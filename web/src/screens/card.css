@@ -185,6 +185,39 @@ html[lang="hi"] .card__big {
   color: var(--sky);
 }
 
+/* The round speaker in the card's top right corner: speaks the message in Hindi. */
+.res-say__card {
+  position: relative;
+  width: 100%;
+}
+.res-say__card .card__for {
+  min-height: 44px;
+  padding-right: 56px;
+}
+.speak {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sky);
+  color: var(--surface);
+  border: 0;
+  cursor: pointer;
+}
+.speak:hover { background: var(--sky-press); }
+.speak:disabled { opacity: 0.4; cursor: not-allowed; }
+.speak--on { background: var(--sky-press); }
+.speak__note {
+  margin: var(--s-2) 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* The claim letter button, under the message. */
 .res-say {
   display: grid;
