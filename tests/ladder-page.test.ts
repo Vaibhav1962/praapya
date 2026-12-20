@@ -169,7 +169,7 @@ describe("the page", () => {
 
   it("the page's addresses are the four, set at build; without them nothing is shown or sent", () => {
     expect(api).toMatch(/VITE_CLAIM_CREATE_URL && env\.VITE_CLAIM_READ_URL && env\.VITE_LADDER_START_URL && env\.VITE_LADDER_EVENT_URL/);
-    expect(panel).toMatch(/if \(!LADDER_API\) return null;/);
+    expect(panel).toMatch(/if \(!LADDER_API \|\| !claimId\) return;/);
     const example = read("web/.env.example");
     for (const k of ["VITE_CLAIM_CREATE_URL", "VITE_CLAIM_READ_URL", "VITE_LADDER_START_URL", "VITE_LADDER_EVENT_URL"]) expect(example, k).toContain(`${k}=`);
   });
@@ -177,5 +177,18 @@ describe("the page", () => {
   it("uses square corners and existing tokens only", () => {
     const css = read("web/src/screens/claim.css");
     expect(css).not.toMatch(/box-shadow|#[0-9a-f]{3,6}\b/i);
+  });
+});
+
+describe("the tracker's timing text", () => {
+  const follow = readFileSync("web/src/screens/Followup.tsx", "utf8");
+  it("re-renders on a timer, so a due step reads 'Ready now' by itself, in demo and real timing", () => {
+    expect(follow).toMatch(/setInterval\(\(\) => setTick\(\(n\) => n \+ 1\), demo \? 1000 : 30000\)/);
+    expect(follow).toMatch(/Date\.now\(\) >= due \? \{ \.\.\.st, status: "ready" as const \}/);
+    expect(en.follow.status.ready).toBe("Ready now.");
+  });
+  it("shows no 'Praapya's record' line, and 'I got a reply' is one button", () => {
+    expect(follow).not.toContain("<LadderPanel");
+    expect(follow.match(/\{f\.reply\}/g)).toHaveLength(1);
   });
 });

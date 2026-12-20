@@ -243,3 +243,18 @@ html[lang="hi"] .pass__amount {
   background: var(--coral-tint);
   color: var(--coral-text);
 }
+
+/* A clause is always read left to right from the left edge: on the result, the counter card, How it works and the reply reader. */
+.proof,
+.proof *,
+.res-row__panel,
+.res-row__panel *,
+.ask__clause,
+.ask__clause *,
+.rule-quote,
+.rule-quote *,
+.hid__message,
+.replycase blockquote,
+.replycase blockquote * {
+  text-align: left;
+}

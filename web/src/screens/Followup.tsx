@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { copyText, downloadText } from "../lib/clipboard";
@@ -7,7 +7,7 @@ import { chooseEscalation, type EscalationInput, type EscalationStep } from "../
 import { fill, fmtDate, fmtTime, fmtLongDate } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { buildIcs } from "../lib/ics";
-import { LadderPanel, useDemoTiming } from "../ui/LadderPanel";
+import { useDemoTiming, useServerNextDue } from "../ui/LadderPanel";
 import { LADDER_API, WORD_FOR_REPLY } from "../lib/ladderApi";
 import { buildLadder, GAP_DAYS, markSent, nowLocal, recordReply, STEP_ORDER, type Reply, type StepKey, type StepView } from "../lib/ladder";
 import { mailtoHref } from "../lib/letter";
@@ -31,10 +31,23 @@ export function Followup() {
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
   const demo = useDemoTiming();
+  // The page re-renders on a timer, so a step that has come due changes from "Ready in…" to "Ready now" by itself.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((n) => n + 1), demo ? 1000 : 30000);
+    return () => window.clearInterval(t);
+  }, [demo]);
+  const serverDue = useServerNextDue(serverClaimId ?? "", demo);
+  // In demo timing the wait is ten seconds, counted from when the previous letter was marked sent (or the server's own due time).
+  const [seenAt] = useState(() => Date.now());
 
   const entry = airlineEntry(form.airline);
   const now = nowLocal();
-  const steps = buildLadder(entry, ladder, now);
+  const steps = buildLadder(entry, ladder, now).map((st) => {
+    if (!demo || st.status !== "waiting") return st;
+    const due = serverDue ?? seenAt + 10_000;
+    return Date.now() >= due ? { ...st, status: "ready" as const } : st;
+  });
   const isPortal = entry?.customer_care.kind === "portal";
   const firstSent = ladder.sent.customer_care ?? "";
   const ready = steps.find((st) => st.number > 1 && st.status === "ready" && st.key !== "consumer_commission");
@@ -141,7 +154,6 @@ export function Followup() {
           ))}
         </ol>
         <p className="small">{fill(f.gapNote, { days: GAP_DAYS })}</p>
-        <LadderPanel claimId={serverClaimId} airline={airline} />
         {!entry && <p className="note">{fill(f.unverified, { airline })}</p>}
       </section>
 
@@ -232,10 +244,7 @@ export function Followup() {
         </section>
       )}
 
-      <section aria-labelledby="reply-title" className="replypanel">
-        <h2 id="reply-title" className="visually-hidden">
-          {f.reply}
-        </h2>
+      <section aria-label={s.reply.title} className="replypanel">
         {ladder.reply && !asking ? (
           <p className="note" role="status">
             {fill(f.replyDone[ladder.reply.outcome], { airline, days: GAP_DAYS })}

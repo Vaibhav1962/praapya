@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { dueText, LADDER_API, LADDER_STAGES, type ServerClaim } from "../lib/ladderApi";
-import { fill } from "../lib/format";
-import { useLang } from "../state/lang";
+import { LADDER_API } from "../lib/ladderApi";
 
 const POLL_MS = 4000;
 
@@ -25,25 +23,19 @@ export function useDemoTiming(): boolean {
   return demo;
 }
 
-export function LadderPanel({ claimId, airline }: { claimId: string; airline: string }) {
-  const { s, lang } = useLang();
-  const f = s.follow;
-  const [record, setRecord] = useState<ServerClaim | null>(null);
-  const [demo, setDemo] = useState(false);
-
-  useEffect(() => {
-    if (!LADDER_API) return;
-    let live = true;
-    void LADDER_API.demo().then((d) => live && setDemo(d));
-    return () => {
-      live = false;
-    };
-  }, []);
-
+/**
+ * When the server says the next step is due (an ISO time), read when the page opens and, in demo timing, every few seconds.
+ * Nothing about it is shown as a line of its own: the steps on the tracker carry the due time and flip to "Ready now" themselves.
+ */
+export function useServerNextDue(claimId: string, demo: boolean): number | null {
+  const [due, setDue] = useState<number | null>(null);
   useEffect(() => {
     if (!LADDER_API || !claimId) return;
     let live = true;
-    const read = () => void LADDER_API!.read(claimId).then((r) => live && r && setRecord(r));
+    const read = () =>
+      void LADDER_API!.read(claimId).then((r) => {
+        if (live && r) setDue(r.nextStepAt ? Date.parse(r.nextStepAt) : null);
+      });
     read();
     const timer = demo ? window.setInterval(read, POLL_MS) : undefined;
     return () => {
@@ -51,18 +43,5 @@ export function LadderPanel({ claimId, airline }: { claimId: string; airline: st
       if (timer) window.clearInterval(timer);
     };
   }, [claimId, demo]);
-
-  if (!LADDER_API) return null;
-  const n = record ? LADDER_STAGES.indexOf(record.stage) + 1 : 0;
-  return (
-    <div className="ladder__record">
-      {record && (
-        <p className="small" role="status">
-          {record.nextStepAt
-            ? fill(f.record, { n, step: fill(f.steps[record.stage], { airline }), date: dueText(record.nextStepAt, lang, demo) })
-            : fill(f.recordNoNext, { n, step: fill(f.steps[record.stage], { airline }) })}
-        </p>
-      )}
-    </div>
-  );
+  return due;
 }
